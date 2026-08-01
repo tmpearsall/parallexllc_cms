@@ -19,12 +19,21 @@ to put `osparna_cms` on your PATH.
 ## Generate a new site
 
 ```bash
-osparna_cms new my_site --with try-on booking commerce
+osparna_cms new my_site --domain mysite.com --with try-on booking commerce auth --admin-email you@mysite.com
 ```
+
+`--domain` is required -- the real domain this site will be deployed at. Wired
+into production's `config.hosts` (Rails' own DNS-rebinding protection) and
+`config.action_mailer.default_url_options` in both environments, since every
+`_url` helper a generated app uses (mailers, Stripe redirect URLs, canonical
+links) needs the real host, not a guess.
 
 `--with` takes every engine you want mounted, space-separated after one flag
 (not repeated `--with` flags -- Thor reads it as one array). Leave it off for
 a bare Rails app with none of them.
+
+`--admin-email` (only relevant with `--with auth`) seeds the site operator's
+account at generation time.
 
 ```bash
 osparna_cms engines   # list what's available
@@ -80,6 +89,24 @@ p.variants.create!(color: "...", length_inches: 18, stock_quantity: 5)
 No card data ever reaches the generated app -- checkout redirects to Stripe's
 own page, and orders are created from the `checkout.session.completed`
 webhook.
+
+### auth (`osparna_cms-auth`)
+
+The *site's own operator* signing in -- Hawthorne for yourwigshop.com, for
+example -- not public registration. There is no signup form; `osparna_cms new
+--admin-email you@mysite.com` seeds the one account, with a random throwaway
+password nobody needs to know, since the real first sign-in is via "forgot
+password" (a genuine emailed reset link). Mounts at `/admin`. Needs SMTP env
+vars set (`SMTP_ADDRESS`/`SMTP_PORT`/`SMTP_USERNAME`/`SMTP_PASSWORD`) for the
+reset email to actually send -- point them at any real provider (Resend,
+Postmark, SendGrid), this isn't tied to one vendor's API.
+
+To gate any other view (in the host app, or another engine) behind this
+login: `include OsparnaCms::Auth::Authentication` in that controller.
+
+```ruby
+OsparnaCms::Auth::User.create!(email_address: "...", password: SecureRandom.hex(20))
+```
 
 ## Pages
 
