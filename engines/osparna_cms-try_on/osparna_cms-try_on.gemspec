@@ -11,9 +11,10 @@ Gem::Specification.new do |spec|
     "or face) using Google's Gemini image model. Started as a working standalone prototype for a " \
     "wig shop; generalized here into a reusable engine so any osparna_cms-generated site can mount it."
   spec.homepage = "https://github.com/Osparna/osparna_cms"
+  spec.license = "Unlicense"
   spec.required_ruby_version = ">= 3.2.0"
 
-  spec.files = Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
+  spec.files = Dir["{app,config,db,lib}/**/*", "LICENSE", "Rakefile", "README.md"]
   spec.require_paths = ["lib"]
 
   spec.add_dependency "rails", ">= 7.1"

@@ -5,6 +5,10 @@ config file you're locked into -- run one command, get an ordinary Rails app in
 a folder, `cd` in, run it, deploy it, own it. No dependency on this tool after
 that.
 
+An Osparna artifact for the developer community, not just an internal tool.
+[Unlicense](LICENSE) -- public domain, no attribution required, use it for
+anything.
+
 ## Install
 
 From this repo:

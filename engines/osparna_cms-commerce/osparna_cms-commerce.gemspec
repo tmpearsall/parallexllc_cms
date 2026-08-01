@@ -12,9 +12,10 @@ Gem::Specification.new do |spec|
     "survives across requests via session, and checkout hands off entirely to Stripe's own " \
     "hosted Checkout page -- no card data ever touches this app."
   spec.homepage = "https://github.com/Osparna/osparna_cms"
+  spec.license = "Unlicense"
   spec.required_ruby_version = ">= 3.2.0"
 
-  spec.files = Dir["{app,config,db,lib}/**/*", "MIT-LICENSE", "Rakefile", "README.md"]
+  spec.files = Dir["{app,config,db,lib}/**/*", "LICENSE", "Rakefile", "README.md"]
   spec.require_paths = ["lib"]
 
   spec.add_dependency "rails", ">= 7.1"
