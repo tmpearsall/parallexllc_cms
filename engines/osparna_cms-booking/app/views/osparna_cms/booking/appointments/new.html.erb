@@ -1,0 +1,116 @@
+<div id="booking-app"
+     data-services-path="<%= osparna_cms_booking.services_path %>"
+     data-availabilities-path="<%= osparna_cms_booking.availabilities_path %>"
+     data-appointments-path="<%= osparna_cms_booking.appointments_path %>">
+  <h1>Book an Appointment</h1>
+
+  <label>
+    Service
+    <select id="serviceSelect"><option value="">Select a service…</option></select>
+  </label>
+
+  <label>
+    Date
+    <input type="date" id="dateInput" />
+  </label>
+
+  <div id="slotGrid"></div>
+
+  <form id="detailsForm" hidden>
+    <label>Name <input type="text" id="customerName" required /></label>
+    <label>Email <input type="email" id="customerEmail" required /></label>
+    <label>Phone <input type="tel" id="customerPhone" /></label>
+    <label>Notes <textarea id="customerNotes"></textarea></label>
+    <button type="submit">Confirm Appointment</button>
+  </form>
+
+  <div id="status"></div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById("booking-app");
+    var serviceSelect = document.getElementById("serviceSelect");
+    var dateInput = document.getElementById("dateInput");
+    var slotGrid = document.getElementById("slotGrid");
+    var detailsForm = document.getElementById("detailsForm");
+    var statusEl = document.getElementById("status");
+    var selectedSlot = null;
+
+    function csrfToken() {
+      var meta = document.querySelector('meta[name="csrf-token"]');
+      return meta ? meta.content : "";
+    }
+
+    fetch(root.dataset.servicesPath)
+      .then(function (res) { return res.json(); })
+      .then(function (services) {
+        services.forEach(function (s) {
+          var opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.name + " (" + s.duration_minutes + " min)";
+          serviceSelect.appendChild(opt);
+        });
+      });
+
+    function loadSlots() {
+      slotGrid.innerHTML = "";
+      detailsForm.hidden = true;
+      selectedSlot = null;
+      if (!serviceSelect.value || !dateInput.value) return;
+
+      var url = root.dataset.availabilitiesPath + "?service_id=" + serviceSelect.value + "&date=" + dateInput.value;
+      fetch(url)
+        .then(function (res) { return res.json(); })
+        .then(function (data) {
+          if (!data.slots || !data.slots.length) {
+            slotGrid.textContent = "No open times that day.";
+            return;
+          }
+          data.slots.forEach(function (iso) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            btn.addEventListener("click", function () {
+              selectedSlot = iso;
+              detailsForm.hidden = false;
+              document.querySelectorAll("#slotGrid button.selected").forEach(function (b) { b.classList.remove("selected"); });
+              btn.classList.add("selected");
+            });
+            slotGrid.appendChild(btn);
+          });
+        });
+    }
+
+    serviceSelect.addEventListener("change", loadSlots);
+    dateInput.addEventListener("change", loadSlots);
+
+    detailsForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      statusEl.textContent = "Booking…";
+
+      fetch(root.dataset.appointmentsPath, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken() },
+        body: JSON.stringify({
+          appointment: {
+            service_id: serviceSelect.value,
+            starts_at: selectedSlot,
+            customer_name: document.getElementById("customerName").value,
+            customer_email: document.getElementById("customerEmail").value,
+            customer_phone: document.getElementById("customerPhone").value,
+            notes: document.getElementById("customerNotes").value
+          }
+        })
+      })
+        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+        .then(function (result) {
+          if (!result.ok) throw new Error(result.data.error || "Booking failed.");
+          statusEl.textContent = "Booked for " + new Date(result.data.starts_at).toLocaleString() + ".";
+          detailsForm.hidden = true;
+          slotGrid.innerHTML = "";
+        })
+        .catch(function (err) { statusEl.textContent = "Error: " + err.message; });
+    });
+  })();
+</script>

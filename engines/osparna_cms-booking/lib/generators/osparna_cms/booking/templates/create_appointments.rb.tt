@@ -1,0 +1,18 @@
+class CreateOsparnaCmsBookingAppointments < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_booking_appointments do |t|
+      t.references :service, null: false, foreign_key: { to_table: :osparna_cms_booking_services }
+      t.string :customer_name, null: false
+      t.string :customer_email, null: false
+      t.string :customer_phone
+      t.text :notes
+      t.datetime :starts_at, null: false
+      t.datetime :ends_at, null: false
+      t.integer :status, null: false, default: 0
+
+      t.timestamps
+    end
+
+    add_index :osparna_cms_booking_appointments, %i[starts_at ends_at]
+  end
+end

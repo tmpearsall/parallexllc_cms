@@ -1,0 +1,14 @@
+<%# Table prefix (osparna_cms_booking_) matches each model's table_name_prefix -- keeps
+    this engine's tables clearly namespaced in a host app that may mount several engines. %>
+class CreateOsparnaCmsBookingServices < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_booking_services do |t|
+      t.string :name, null: false
+      t.integer :duration_minutes, null: false
+      t.text :description
+      t.boolean :active, null: false, default: true
+
+      t.timestamps
+    end
+  end
+end

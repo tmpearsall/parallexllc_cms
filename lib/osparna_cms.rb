@@ -9,7 +9,8 @@ module OsparnaCms
   # Each entry is a real gem name (path-based in this repo's own Gemfile until these
   # are published) plus the install generator it exposes.
   ENGINES = {
-    "try-on" => { gem: "osparna_cms-try_on", generator: "osparna_cms:try_on:install" }
+    "try-on" => { gem: "osparna_cms-try_on", generator: "osparna_cms:try_on:install" },
+    "booking" => { gem: "osparna_cms-booking", generator: "osparna_cms:booking:install" }
     # "stripe" => { gem: "osparna_cms-stripe", generator: "osparna_cms:stripe:install" }
     # "pages"  => { gem: "osparna_cms-pages",  generator: "osparna_cms:pages:install" }
   }.freeze
