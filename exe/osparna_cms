@@ -1,0 +1,5 @@
+#!/usr/bin/env ruby
+
+require "osparna_cms"
+
+OsparnaCms::CLI.start(ARGV)

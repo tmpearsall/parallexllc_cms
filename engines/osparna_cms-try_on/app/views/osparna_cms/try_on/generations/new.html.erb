@@ -1,0 +1,90 @@
+<div id="try-on-app" data-generation-path="<%= osparna_cms_try_on.generation_path %>">
+  <h1>Try It On</h1>
+
+  <label>
+    Upload your photo
+    <input type="file" id="photoInput" accept="image/*" />
+  </label>
+  <img id="photoPreview" hidden style="max-width:240px;" />
+
+  <div id="itemGrid">
+    <% @items.each do |item| %>
+      <div class="try-on-item" data-item-id="<%= item.id %>">
+        <%# image_tag's automatic polymorphic URL resolution reaches for this isolated
+            engine's own (wrong) route set instead of the host app's Active Storage
+            routes -- constructing the blob path explicitly via url_helpers sidesteps
+            that resolution entirely, rather than fighting engine routing internals. %>
+        <% if item.photo.attached? %>
+          <%= image_tag Rails.application.routes.url_helpers.rails_blob_path(item.photo, only_path: true), alt: item.name %>
+        <% end %>
+        <span><%= item.name %></span>
+      </div>
+    <% end %>
+  </div>
+
+  <button id="generateBtn" disabled>Generate</button>
+  <div id="status"></div>
+
+  <div id="resultSection" hidden>
+    <img id="resultImage" />
+  </div>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById("try-on-app");
+    var photoInput = document.getElementById("photoInput");
+    var photoPreview = document.getElementById("photoPreview");
+    var generateBtn = document.getElementById("generateBtn");
+    var statusEl = document.getElementById("status");
+    var resultSection = document.getElementById("resultSection");
+    var resultImage = document.getElementById("resultImage");
+
+    var selectedItemId = null;
+    var hasPhoto = false;
+
+    function updateGenerateEnabled() {
+      generateBtn.disabled = !(hasPhoto && selectedItemId);
+    }
+
+    photoInput.addEventListener("change", function () {
+      var file = photoInput.files[0];
+      if (!file) return;
+      photoPreview.src = URL.createObjectURL(file);
+      photoPreview.hidden = false;
+      hasPhoto = true;
+      updateGenerateEnabled();
+    });
+
+    document.querySelectorAll(".try-on-item").forEach(function (el) {
+      el.addEventListener("click", function () {
+        document.querySelectorAll(".try-on-item.selected").forEach(function (s) { s.classList.remove("selected"); });
+        el.classList.add("selected");
+        selectedItemId = el.dataset.itemId;
+        updateGenerateEnabled();
+      });
+    });
+
+    generateBtn.addEventListener("click", function () {
+      if (!photoInput.files[0] || !selectedItemId) return;
+      generateBtn.disabled = true;
+      statusEl.textContent = "Generating… this can take up to 30 seconds.";
+      resultSection.hidden = true;
+
+      var formData = new FormData();
+      formData.append("photo", photoInput.files[0]);
+      formData.append("item_id", selectedItemId);
+
+      fetch(root.dataset.generationPath, { method: "POST", body: formData })
+        .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
+        .then(function (result) {
+          if (!result.ok) throw new Error(result.data.error || "Generation failed.");
+          resultImage.src = result.data.image;
+          resultSection.hidden = false;
+          statusEl.textContent = "";
+        })
+        .catch(function (err) { statusEl.textContent = "Error: " + err.message; })
+        .finally(updateGenerateEnabled);
+    });
+  })();
+</script>
