@@ -1,0 +1,8 @@
+<h1>Forgot your admin password?</h1>
+
+<%= tag.div(flash[:alert], style: "color:red") if flash[:alert] %>
+
+<%= form_with url: passwords_path, local: true do |form| %>
+  <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", placeholder: "you@email.com", value: params[:email_address] %><br>
+  <%= form.submit "Email reset instructions" %>
+<% end %>

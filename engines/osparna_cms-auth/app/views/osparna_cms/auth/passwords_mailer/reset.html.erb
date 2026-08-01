@@ -1,0 +1,5 @@
+<p>Someone asked to reset the admin password for this account: <%= @user.email_address %></p>
+
+<p><%= link_to "Reset password", @edit_password_url %></p>
+
+<p>This link expires in 15 minutes. If you didn't request this, ignore this email — your password hasn't changed.</p>

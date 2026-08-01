@@ -13,8 +13,15 @@ module OsparnaCms
       desc: "Engines to mount, e.g. --with try-on. Available: #{OsparnaCms::ENGINES.keys.join(', ')}"
     method_option :path, type: :string, default: ".",
       desc: "Directory to generate the app into"
+    method_option :domain, type: :string, required: true,
+      desc: "The real domain this site will be deployed at, e.g. yourwigshop.com -- wired into " \
+        "production's host-authorization allowlist and every _url helper (mailers, Stripe " \
+        "redirect URLs, canonical links)."
+    method_option :admin_email, type: :string, default: nil,
+      desc: "Seeds the site operator's account with this email (only used if --with auth)."
     def new(app_name)
-      AppGenerator.new(app_name: app_name, engines: options[:with], path: options[:path]).call
+      AppGenerator.new(app_name: app_name, engines: options[:with], path: options[:path],
+        domain: options[:domain], admin_email: options[:admin_email]).call
     end
 
     desc "engines", "List available engines"
