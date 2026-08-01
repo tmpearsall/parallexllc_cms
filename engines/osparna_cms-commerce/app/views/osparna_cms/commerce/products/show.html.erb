@@ -1,0 +1,48 @@
+<div id="product-app" data-cart-items-path="<%= cart_items_path %>">
+  <h1><%= @product.name %></h1>
+
+  <div id="productPhotos">
+    <% @product.photos.each do |photo| %>
+      <%= image_tag Rails.application.routes.url_helpers.rails_blob_path(photo, only_path: true), alt: @product.name %>
+    <% end %>
+  </div>
+
+  <p><%= @product.description %></p>
+
+  <%= form_with url: cart_items_path, method: :post, scope: :cart_item, local: true do |f| %>
+    <%= f.hidden_field :variant_id, value: nil, id: "variantIdField" %>
+
+    <% if @product.variants.any? %>
+      <label>
+        Option
+        <select name="variant_select" id="variantSelect">
+          <% @product.variants.each do |v| %>
+            <option value="<%= v.id %>" data-price="<%= v.effective_price_cents %>">
+              <%= v.label.presence || "Standard" %> -- <%= number_to_currency(v.effective_price_cents / 100.0) %>
+            </option>
+          <% end %>
+        </select>
+      </label>
+    <% end %>
+
+    <% if @product.personalization_enabled %>
+      <label>
+        Personalization <%= f.text_field :personalization_text %>
+      </label>
+    <% end %>
+
+    <label>Quantity <%= f.number_field :quantity, value: 1, min: 1 %></label>
+
+    <%= f.submit "Add to Cart" %>
+  <% end %>
+</div>
+
+<script>
+  (function () {
+    var select = document.getElementById("variantSelect");
+    var field = document.getElementById("variantIdField");
+    function sync() { if (select) field.value = select.value; }
+    if (select) { select.addEventListener("change", sync); sync(); }
+    else { field.value = "<%= @product.variants.first&.id %>"; }
+  })();
+</script>

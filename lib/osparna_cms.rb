@@ -10,9 +10,8 @@ module OsparnaCms
   # are published) plus the install generator it exposes.
   ENGINES = {
     "try-on" => { gem: "osparna_cms-try_on", generator: "osparna_cms:try_on:install" },
-    "booking" => { gem: "osparna_cms-booking", generator: "osparna_cms:booking:install" }
-    # "stripe" => { gem: "osparna_cms-stripe", generator: "osparna_cms:stripe:install" }
-    # "pages"  => { gem: "osparna_cms-pages",  generator: "osparna_cms:pages:install" }
+    "booking" => { gem: "osparna_cms-booking", generator: "osparna_cms:booking:install" },
+    "commerce" => { gem: "osparna_cms-commerce", generator: "osparna_cms:commerce:install" }
   }.freeze
 end
 

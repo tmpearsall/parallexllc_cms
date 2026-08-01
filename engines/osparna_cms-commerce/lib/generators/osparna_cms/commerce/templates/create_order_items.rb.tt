@@ -1,0 +1,14 @@
+class CreateOsparnaCmsCommerceOrderItems < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_commerce_order_items do |t|
+      t.references :order, null: false, foreign_key: { to_table: :osparna_cms_commerce_orders }
+      t.string :product_name, null: false
+      t.string :variant_label
+      t.text :personalization_text
+      t.integer :quantity, null: false
+      t.integer :unit_price_cents, null: false
+
+      t.timestamps
+    end
+  end
+end

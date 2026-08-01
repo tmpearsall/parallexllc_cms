@@ -1,0 +1,30 @@
+# frozen_string_literal: true
+
+module OsparnaCms
+  module Commerce
+    class ApplicationController < ActionController::Base
+      # Isolated engine controllers do NOT automatically inherit the host app's
+      # layouts/application -- verified empirically (see osparna_cms-booking and
+      # osparna_cms-try_on, which both hit this). Declared explicitly here from the
+      # start rather than rediscovering it a third time.
+      layout "application"
+      protect_from_forgery with: :exception
+
+      helper_method :current_cart
+
+      private
+
+      def current_cart
+        @current_cart ||= session[:osparna_cms_commerce_cart_id].then { |id| id && Cart.open.find_by(id: id) }
+      end
+
+      def current_cart!
+        current_cart || begin
+          cart = Cart.create!
+          session[:osparna_cms_commerce_cart_id] = cart.id
+          @current_cart = cart
+        end
+      end
+    end
+  end
+end

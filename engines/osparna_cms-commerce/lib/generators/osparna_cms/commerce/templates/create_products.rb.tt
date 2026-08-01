@@ -1,0 +1,16 @@
+<%# Table prefix (osparna_cms_commerce_) matches each model's table_name_prefix -- keeps
+    this engine's tables clearly namespaced in a host app that may mount several engines. %>
+class CreateOsparnaCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_commerce_products do |t|
+      t.string :name, null: false
+      t.string :brand
+      t.text :description
+      t.integer :base_price_cents, null: false, default: 0
+      t.boolean :personalization_enabled, null: false, default: false
+      t.boolean :active, null: false, default: true
+
+      t.timestamps
+    end
+  end
+end

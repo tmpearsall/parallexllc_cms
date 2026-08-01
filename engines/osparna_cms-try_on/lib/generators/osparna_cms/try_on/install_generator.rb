@@ -28,7 +28,7 @@ module OsparnaCms
 
         def ensure_active_storage
           say "Checking Active Storage is installed (this engine stores item photos via has_one_attached)...", :yellow
-          rails_command "active_storage:install" unless File.exist?("db/migrate").then { |dir| Dir.glob("#{dir}/*active_storage*").any? }
+          rails_command "active_storage:install" if Dir.glob("db/migrate/*active_storage*").empty?
         end
 
         def print_post_install

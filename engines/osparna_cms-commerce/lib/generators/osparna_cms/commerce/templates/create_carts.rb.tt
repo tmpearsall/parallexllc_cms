@@ -1,0 +1,9 @@
+class CreateOsparnaCmsCommerceCarts < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_commerce_carts do |t|
+      t.integer :status, null: false, default: 0
+
+      t.timestamps
+    end
+  end
+end

@@ -1,0 +1,52 @@
+# frozen_string_literal: true
+
+require "rails/generators"
+require "rails/generators/active_record"
+
+module OsparnaCms
+  module Commerce
+    module Generators
+      # `bin/rails generate osparna_cms:commerce:install` -- run automatically by
+      # OsparnaCms::AppGenerator when a new app is generated with --with commerce, but
+      # also runnable directly against any existing Rails app.
+      class InstallGenerator < Rails::Generators::Base
+        include Rails::Generators::Migration
+
+        source_root File.expand_path("templates", __dir__)
+
+        def self.next_migration_number(dirname)
+          ActiveRecord::Generators::Base.next_migration_number(dirname)
+        end
+
+        def copy_migrations
+          %w[products variants carts cart_items orders order_items].each do |table|
+            migration_template "create_#{table}.rb.tt", "db/migrate/create_osparna_cms_commerce_#{table}.rb"
+          end
+        end
+
+        def copy_stripe_initializer
+          template "stripe_initializer.rb.tt", "config/initializers/osparna_cms_commerce_stripe.rb"
+        end
+
+        def mount_engine_route
+          route 'mount OsparnaCms::Commerce::Engine => "/shop"'
+        end
+
+        def ensure_active_storage
+          say "Checking Active Storage is installed (this engine stores product photos via has_many_attached)...", :yellow
+          rails_command "active_storage:install" if Dir.glob("db/migrate/*active_storage*").empty?
+        end
+
+        def print_post_install
+          say "\nosparna_cms-commerce installed.", :green
+          say "  1. Run migrations: bin/rails db:migrate"
+          say "  2. Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in your .env (https://dashboard.stripe.com/apikeys)"
+          say "  3. Add a product and at least one variant via the Rails console or a seed:"
+          say "       p = OsparnaCms::Commerce::Product.create!(name: \"...\", base_price_cents: 9900)"
+          say "       p.variants.create!(color: \"...\", length_inches: 18, stock_quantity: 5)"
+          say "  4. Visit /shop\n\n"
+        end
+      end
+    end
+  end
+end

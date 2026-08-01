@@ -1,0 +1,13 @@
+class CreateOsparnaCmsCommerceCartItems < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_commerce_cart_items do |t|
+      t.references :cart, null: false, foreign_key: { to_table: :osparna_cms_commerce_carts }
+      t.references :variant, null: false, foreign_key: { to_table: :osparna_cms_commerce_variants }
+      t.integer :quantity, null: false, default: 1
+      t.integer :unit_price_cents
+      t.text :personalization_text
+
+      t.timestamps
+    end
+  end
+end

@@ -1,0 +1,14 @@
+class CreateOsparnaCmsCommerceVariants < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_commerce_variants do |t|
+      t.references :product, null: false, foreign_key: { to_table: :osparna_cms_commerce_products }
+      t.string :color
+      t.integer :length_inches
+      t.integer :price_cents
+      t.string :sku
+      t.integer :stock_quantity, null: false, default: 0
+
+      t.timestamps
+    end
+  end
+end

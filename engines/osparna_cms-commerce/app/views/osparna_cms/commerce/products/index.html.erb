@@ -1,0 +1,15 @@
+<h1>Shop</h1>
+
+<div id="product-grid">
+  <% @products.each do |product| %>
+    <div class="product-card">
+      <%= link_to product_path(product) do %>
+        <% if product.photos.attached? %>
+          <%= image_tag Rails.application.routes.url_helpers.rails_blob_path(product.photos.first, only_path: true), alt: product.name %>
+        <% end %>
+        <h3><%= product.name %></h3>
+      <% end %>
+      <span><%= number_to_currency(product.base_price_cents / 100.0) %></span>
+    </div>
+  <% end %>
+</div>

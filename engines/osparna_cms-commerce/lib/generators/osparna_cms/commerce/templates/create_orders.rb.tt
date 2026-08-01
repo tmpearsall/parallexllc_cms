@@ -1,0 +1,15 @@
+class CreateOsparnaCmsCommerceOrders < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_commerce_orders do |t|
+      t.string :customer_email, null: false
+      t.string :customer_name
+      t.string :stripe_checkout_session_id, null: false
+      t.integer :total_cents, null: false, default: 0
+      t.integer :status, null: false, default: 0
+
+      t.timestamps
+    end
+
+    add_index :osparna_cms_commerce_orders, :stripe_checkout_session_id, unique: true
+  end
+end
