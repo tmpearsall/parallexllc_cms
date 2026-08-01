@@ -39,6 +39,16 @@ a bare Rails app with none of them.
 `--admin-email` (only relevant with `--with auth`) seeds the site operator's
 account at generation time.
 
+`--palette '#4169ff'` (optional) -- a seed hex color. Writes a real, distinct
+`app/assets/stylesheets/palette.css` of derived CSS custom properties
+(`--primary`, `--primary-deep`, `--primary-soft`, `--accent`, plus neutrals)
+instead of leaving the app unstyled default Rails. Pure Ruby HSL math, no
+external gem or API call. Preview one before committing to it:
+
+```bash
+osparna_cms palette '#4169ff'
+```
+
 ```bash
 osparna_cms engines   # list what's available
 ```

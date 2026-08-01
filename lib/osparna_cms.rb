@@ -16,5 +16,6 @@ module OsparnaCms
   }.freeze
 end
 
+require_relative "osparna_cms/palette"
 require_relative "osparna_cms/app_generator"
 require_relative "osparna_cms/cli"
