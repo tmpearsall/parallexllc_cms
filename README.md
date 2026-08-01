@@ -1,35 +1,110 @@
-# OsparnaCms
+# osparna_cms
 
-TODO: Delete this and the text below, and describe your gem
+A CLI that generates a real, standalone Rails app. Not a hosted platform, not a
+config file you're locked into -- run one command, get an ordinary Rails app in
+a folder, `cd` in, run it, deploy it, own it. No dependency on this tool after
+that.
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/osparna_cms`. To experiment with that code, run `bin/console` for an interactive prompt.
+## Install
 
-## Installation
-
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
-
-Install the gem and add to the application's Gemfile by executing:
-
-```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
-```
-
-If bundler is not being used to manage dependencies, install the gem by executing:
+From this repo:
 
 ```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+bundle install
 ```
 
-## Usage
+Run the CLI directly with `ruby -Ilib exe/osparna_cms`, or `bundle exec rake install`
+to put `osparna_cms` on your PATH.
 
-TODO: Write usage instructions here
+## Generate a new site
 
-## Development
+```bash
+osparna_cms new my_site --with try-on booking commerce
+```
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+`--with` takes every engine you want mounted, space-separated after one flag
+(not repeated `--with` flags -- Thor reads it as one array). Leave it off for
+a bare Rails app with none of them.
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+```bash
+osparna_cms engines   # list what's available
+```
 
-## Contributing
+This runs a real `rails new`, then for each engine: adds it to the generated
+app's Gemfile, `bundle install`s, and runs that engine's own install generator
+(copies its migrations, mounts its route). When it's done:
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/[USERNAME]/osparna_cms.
+```bash
+cd my_site
+bin/rails db:migrate
+bin/rails server
+```
+
+## Available engines
+
+### try-on (`osparna_cms-try_on`)
+
+Upload a photo, see a product composited onto it -- a wig, glasses, a hat.
+Mounts at `/try-on`. Needs `GEMINI_API_KEY` in `.env`
+([aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
+
+```ruby
+OsparnaCms::TryOn::Item.create!(name: "...").photo.attach(io: File.open("..."), filename: "...")
+```
+
+### booking (`osparna_cms-booking`)
+
+A single-resource calendar -- one chair, one room, one consultant. Services
+with durations, weekly recurring open hours, appointments that can't overlap.
+Mounts at `/booking`.
+
+```ruby
+svc = OsparnaCms::Booking::Service.create!(name: "In-Person Fitting", duration_minutes: 60)
+OsparnaCms::Booking::AvailabilityRule.create!(day_of_week: 2, start_time: "10:00", end_time: "18:00")
+```
+
+### commerce (`osparna_cms-commerce`)
+
+Products, variants, cart, and Stripe-hosted Checkout. A product's variants can
+vary along more than one axis (a wig's color *and* length) or have none at
+all -- but every product needs at least one variant row, even a bare one.
+`personalization_enabled` adds a free-text field at checkout instead (a custom
+inscription, not an option). Mounts at `/shop`. Needs `STRIPE_SECRET_KEY` and
+`STRIPE_WEBHOOK_SECRET` in `.env`.
+
+```ruby
+p = OsparnaCms::Commerce::Product.create!(name: "...", base_price_cents: 9900)
+p.variants.create!(color: "...", length_inches: 18, stock_quantity: 5)
+```
+
+No card data ever reaches the generated app -- checkout redirects to Stripe's
+own page, and orders are created from the `checkout.session.completed`
+webhook.
+
+## Pages
+
+There's no "pages" engine on purpose. Home, About, Contact -- these are just
+ordinary views in the app `rails new` already generated for you
+(`app/views/...`). Write them directly. Don't reach for an abstraction until a
+second real site actually needs one.
+
+## How an engine is built, if you're adding one
+
+Each engine in `engines/` is a real Rails Engine gem:
+
+- `isolate_namespace Namespace::Here` in `lib/.../engine.rb`, so its routes,
+  models, and `table_name_prefix`d tables can never collide with the host
+  app's own.
+- `layout "application"` set explicitly in its `ApplicationController` --
+  isolated engines do *not* automatically inherit the host app's layout, so
+  without this every view renders as a bare HTML fragment with no `<head>`,
+  no CSRF meta tag, and any POST from the engine's own JS fails.
+- An install generator (`lib/generators/.../install_generator.rb`) that
+  copies migrations and mounts the engine's route -- this is what
+  `AppGenerator` runs automatically, and what you can also run by hand
+  against any existing Rails app.
+- Registered in `OsparnaCms::ENGINES` (`lib/osparna_cms.rb`) so `--with`
+  and `osparna_cms engines` both pick it up.
+
+Test it for real, not just by reading the code: `osparna_cms new test_app --with your-engine`,
+migrate, seed something, run the server, click through it in a browser.
