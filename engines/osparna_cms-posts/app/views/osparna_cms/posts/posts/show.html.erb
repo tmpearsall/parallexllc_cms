@@ -1,7 +1,5 @@
 <% content_for(:title) { @post.title } %>
-<% content_for(:head) do %>
-  <meta name="description" content="<%= @post.summary %>">
-<% end %>
+<% content_for(:description) { @post.summary.presence || @post.title } %>
 <main class="posts-show">
   <article>
     <h1><%= @post.title %></h1>
