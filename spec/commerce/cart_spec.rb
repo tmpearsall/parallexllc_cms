@@ -50,3 +50,19 @@ RSpec.describe "commerce cart" do
     end
   end
 end
+
+RSpec.describe "commerce made-to-order products" do
+  let(:product) { OsparnaCms::Commerce::Product.create!(name: "Gingerbread man", price_dollars: "12", made_to_order: true) }
+  let(:variant) { product.variants.create!(stock_quantity: 0) }
+  let(:cart) { OsparnaCms::Commerce::Cart.create! }
+
+  it "can be bought with no stock on hand" do
+    item = cart.cart_items.build(variant: variant, quantity: 25)
+    expect(item).to be_valid
+  end
+
+  it "still has a real stock limit when the product is not made to order" do
+    product.update!(made_to_order: false)
+    expect(cart.cart_items.build(variant: variant, quantity: 1)).not_to be_valid
+  end
+end

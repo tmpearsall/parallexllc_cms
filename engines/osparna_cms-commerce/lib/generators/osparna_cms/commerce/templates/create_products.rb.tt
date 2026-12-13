@@ -11,6 +11,8 @@ class CreateOsparnaCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecor
       t.boolean :active, null: false, default: true
       # Show this product on the virtual try-on page (osparna_cms-try_on), using its first photo.
       t.boolean :try_on_enabled, null: false, default: false
+      # Printed or made when ordered, so there is no stock count to run out of.
+      t.boolean :made_to_order, null: false, default: false
 
       t.timestamps
     end

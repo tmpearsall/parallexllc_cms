@@ -32,7 +32,7 @@ module OsparnaCms
               quantity: item.quantity,
               unit_price_cents: item.unit_price_cents
             )
-            item.variant.decrement!(:stock_quantity, item.quantity)
+            item.variant.decrement!(:stock_quantity, item.quantity) unless item.variant.product.made_to_order
           end
 
           cart.update!(status: :converted)

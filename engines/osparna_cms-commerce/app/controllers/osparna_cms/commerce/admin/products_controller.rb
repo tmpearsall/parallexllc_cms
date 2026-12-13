@@ -20,7 +20,11 @@ module OsparnaCms
             attach_photos
             # Every product needs at least one variant row to be buyable, even a bare one.
             @product.variants.create!(stock_quantity: 0)
-            redirect_to edit_admin_product_path(@product), notice: "Saved. Set the stock below so people can buy it."
+            if @product.try(:made_to_order)
+              redirect_to admin_products_path, notice: "Saved. It is for sale now."
+            else
+              redirect_to edit_admin_product_path(@product), notice: "Saved. Set the stock below so people can buy it."
+            end
           else
             render :new, status: :unprocessable_entity
           end
@@ -46,6 +50,7 @@ module OsparnaCms
         def product_params
           permitted = %i[name brand description price_dollars personalization_enabled active]
           permitted << :try_on_enabled if Product.column_names.include?("try_on_enabled")
+          permitted << :made_to_order if Product.column_names.include?("made_to_order")
           params.require(:product).permit(*permitted)
         end
 

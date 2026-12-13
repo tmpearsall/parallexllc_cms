@@ -31,6 +31,8 @@ module OsparnaCms
       end
 
       def in_stock?(quantity = 1)
+        return true if product&.made_to_order
+
         stock_quantity >= quantity
       end
     end

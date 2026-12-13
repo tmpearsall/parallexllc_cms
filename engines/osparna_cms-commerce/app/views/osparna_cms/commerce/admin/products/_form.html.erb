@@ -10,6 +10,9 @@
   <p><%= f.label :price_dollars, "Price (dollars)" %><br><%= f.text_field :price_dollars, inputmode: "decimal" %></p>
   <p><%= f.label :photos, "Add photos" %><br><%= f.file_field :photos, multiple: true, accept: "image/*" %></p>
   <p><label><%= f.check_box :active %> Show in the shop</label></p>
+  <% if product.has_attribute?(:made_to_order) %>
+    <p><label><%= f.check_box :made_to_order %> Made to order (no stock limit)</label></p>
+  <% end %>
   <p><label><%= f.check_box :personalization_enabled %> Let buyers add a personal note at checkout</label></p>
   <% if product.has_attribute?(:try_on_enabled) %>
     <p><label><%= f.check_box :try_on_enabled %> Offer on the virtual try-on (uses the first photo)</label></p>
