@@ -1,0 +1,19 @@
+<% content_for(:title) { "Blog" } %>
+<main class="posts-index">
+  <h1>Blog</h1>
+
+  <% if @posts.empty? %>
+    <p>Nothing here yet.</p>
+  <% else %>
+    <% @posts.each do |post| %>
+      <article class="posts-index-item">
+        <h2><%= link_to post.title, post_path(post.slug) %></h2>
+        <p class="posts-meta">
+          <%= post.published_at.strftime("%B %-d, %Y") %><% if post.author.present? %> · <%= post.author %><% end %>
+        </p>
+        <% if post.summary.present? %><p><%= post.summary %></p><% end %>
+      </article>
+    <% end %>
+  <% end %>
+</main>
+<% content_for(:head) { auto_discovery_link_tag(:atom, feed_path(format: :atom), title: "Blog") } %>

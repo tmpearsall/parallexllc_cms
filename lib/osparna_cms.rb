@@ -12,7 +12,8 @@ module OsparnaCms
     "try-on" => { gem: "osparna_cms-try_on", generator: "osparna_cms:try_on:install" },
     "booking" => { gem: "osparna_cms-booking", generator: "osparna_cms:booking:install" },
     "commerce" => { gem: "osparna_cms-commerce", generator: "osparna_cms:commerce:install" },
-    "auth" => { gem: "osparna_cms-auth", generator: "osparna_cms:auth:install" }
+    "auth" => { gem: "osparna_cms-auth", generator: "osparna_cms:auth:install" },
+    "posts" => { gem: "osparna_cms-posts", generator: "osparna_cms:posts:install" }
   }.freeze
 end
 

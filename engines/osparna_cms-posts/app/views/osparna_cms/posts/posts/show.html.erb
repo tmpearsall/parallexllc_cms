@@ -1,0 +1,17 @@
+<% content_for(:title) { @post.title } %>
+<% content_for(:head) do %>
+  <meta name="description" content="<%= @post.summary %>">
+<% end %>
+<main class="posts-show">
+  <article>
+    <h1><%= @post.title %></h1>
+    <p class="posts-meta">
+      <%= @post.published_at.strftime("%B %-d, %Y") %><% if @post.author.present? %> · <%= @post.author %><% end %>
+    </p>
+    <% if @post.cover_image.attached? %>
+      <%= image_tag main_app.rails_blob_path(@post.cover_image, only_path: true), alt: "", class: "posts-cover" %>
+    <% end %>
+    <div class="posts-body"><%= sanitize(@post.body.to_s) %></div>
+  </article>
+  <p><%= link_to "All posts", root_path %></p>
+</main>

@@ -1,0 +1,33 @@
+<% content_for(:title) { "Posts" } %>
+<main class="posts-admin">
+  <h1>Posts</h1>
+  <p><%= link_to "Write a new post", new_admin_post_path, class: "posts-button" %></p>
+
+  <% if flash[:notice] %><p class="posts-notice"><%= flash[:notice] %></p><% end %>
+
+  <% if @posts.empty? %>
+    <p>No posts yet.</p>
+  <% else %>
+    <table class="posts-table">
+      <thead><tr><th>Title</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+      <tbody>
+        <% @posts.each do |post| %>
+          <tr>
+            <td><%= link_to post.title, edit_admin_post_path(post.slug) %></td>
+            <td><%= post.published? ? "Published" : "Draft" %></td>
+            <td><%= post.updated_at.strftime("%b %-d, %Y") %></td>
+            <td class="posts-actions">
+              <% if post.published? %>
+                <%= link_to "View", post_path(post.slug) %>
+                <%= button_to "Unpublish", unpublish_admin_post_path(post.slug), method: :patch, form: { class: "posts-inline" } %>
+              <% else %>
+                <%= button_to "Publish", publish_admin_post_path(post.slug), method: :patch, form: { class: "posts-inline" } %>
+              <% end %>
+              <%= button_to "Delete", admin_post_path(post.slug), method: :delete, form: { class: "posts-inline", data: { turbo_confirm: "Delete this post for good?" } } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</main>

@@ -122,6 +122,24 @@ login: `include OsparnaCms::Auth::Authentication` in that controller.
 OsparnaCms::Auth::User.create!(email_address: "...", password: SecureRandom.hex(20))
 ```
 
+### posts (`osparna_cms-posts`)
+
+A blog with editing screens, so the site's owner can publish without a developer.
+Public list at `/blog`, one page per post at `/blog/<slug>`, an Atom feed at
+`/blog/feed`. Editing is at `/blog/admin/posts`, behind the auth engine's
+login: write in a simple editor (headings, bold, italic, links, lists), add an optional
+cover image, save as a draft, then Publish or Unpublish. A draft is never visible to
+the public. Bodies are stored as HTML and sanitized when shown.
+
+Install it with `--with auth posts`. Without the auth engine the editing
+screens refuse to open at all (404) instead of opening to everyone. Uses Active
+Storage for the cover image (the install generator sets it up if missing). The
+editor is Trix, loaded from unpkg.
+
+```ruby
+OsparnaCms::Posts::Post.create!(title: "...", body: "<p>...</p>").publish!
+```
+
 ## Pages
 
 There's no "pages" engine on purpose. Home, About, Contact -- these are just
