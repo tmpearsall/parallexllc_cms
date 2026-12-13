@@ -1,0 +1,8 @@
+<% content_for(:title) { "Request received" } %>
+<h1>We got your request</h1>
+<% if @email.present? %>
+  <p>We will reply to <strong><%= @email %></strong> with a price.</p>
+<% else %>
+  <p>We will reply to the email address you gave with a price.</p>
+<% end %>
+<p><%= link_to "Back to the shop", root_path %></p>

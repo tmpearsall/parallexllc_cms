@@ -115,10 +115,17 @@ where to send it, and buttons for **Start production**, **Mark shipped** (with a
 tracking number) and **Cancel**. Cancelling only changes the order here; it does not refund the
 customer or put stock back, so refunds are made in Stripe. Customers are not emailed yet.
 
+For custom and bulk jobs there is a **Request a quote** page at `/shop/quote`: the buyer gives their
+name, email, what they want made, how many, how many colors, and a date if they have one. Nothing is
+charged. A hidden box and a limit of five requests an hour per visitor turn away scripts. The owner reads
+the requests at `/shop/admin/quote_requests`, replies by email with a price, and marks each one New,
+Quoted, Won or Lost, with the price quoted and a private note. Nobody is emailed by the shop yet, so
+the owner has to look at the list.
+
 A shop installed with an older version runs
 `bin/rails generate osparna_cms:commerce:upgrade` and then `bin/rails db:migrate`
-to get the columns added since (the shipping address, shipping and tracking details, "made to order",
-and "show on the try-on page"). It is safe to run more than once. Until a shop does,
+to get what was added since (the shipping address, shipping and tracking details, quote requests,
+"made to order", and "show on the try-on page"). It is safe to run more than once. Until a shop does,
 paid orders still save, just without the address; the address stays visible in
 the Stripe dashboard.
 

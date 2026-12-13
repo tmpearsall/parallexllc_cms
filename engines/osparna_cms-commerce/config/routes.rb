@@ -8,6 +8,11 @@ OsparnaCms::Commerce::Engine.routes.draw do
   post "webhooks/stripe", to: "webhooks#stripe"
   get "checkout/success", to: "checkouts#success", as: :checkout_success
 
+  # "Request a quote" for custom and bulk jobs: no cart, no payment.
+  get "quote", to: "quote_requests#new", as: :quote
+  post "quote", to: "quote_requests#create"
+  get "quote/thanks", to: "quote_requests#thanks", as: :quote_thanks
+
   # The shop owner's screens. Every controller in here sits behind the auth engine's login.
   namespace :admin do
     resources :products, except: %i[show destroy] do
@@ -15,6 +20,7 @@ OsparnaCms::Commerce::Engine.routes.draw do
       resources :photos, only: :destroy
     end
     resources :orders, only: %i[index show update]
+    resources :quote_requests, only: %i[index show update]
   end
 
   root to: "products#index"

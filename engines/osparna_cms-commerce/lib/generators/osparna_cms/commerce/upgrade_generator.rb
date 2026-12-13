@@ -22,6 +22,7 @@ module OsparnaCms
           {
             "add_shipping_address_to_orders" => "add_shipping_address_to_osparna_cms_commerce_orders",
             "add_fulfillment_to_orders" => "add_fulfillment_to_osparna_cms_commerce_orders",
+            "add_quote_requests" => "add_quote_requests_to_osparna_cms_commerce",
             "add_made_to_order_and_try_on_to_products" => "add_made_to_order_and_try_on_to_osparna_cms_commerce_products"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
