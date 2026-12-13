@@ -1,0 +1,45 @@
+# frozen_string_literal: true
+
+# Loads the commerce engine's real models against an in-memory SQLite database whose tables are
+# built from the engine's own migration templates, so a spec fails if a model and its migration
+# drift apart. No Rails app is booted.
+#
+# One stand-in: Active Storage is a Rails framework with its own tables, so `has_many_attached`
+# is made a no-op here. Photo behavior is not covered by these specs.
+
+require "erb"
+require "rails"
+require "active_record"
+
+engine_root = File.expand_path("../../engines/osparna_cms-commerce", __dir__)
+$LOAD_PATH.unshift(File.join(engine_root, "lib"))
+require "osparna_cms/commerce"
+
+ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:")
+ActiveRecord::Migration.verbose = false
+
+ActiveRecord::Base.singleton_class.class_eval do
+  def has_many_attached(*); end
+end
+
+templates = File.join(engine_root, "lib/generators/osparna_cms/commerce/templates")
+
+%w[products variants carts cart_items orders order_items].each do |name|
+  source = ERB.new(File.read(File.join(templates, "create_#{name}.rb.tt"))).result
+  Object.class_eval(source)
+  Object.const_get("CreateOsparnaCmsCommerce#{name.split('_').map(&:capitalize).join}").new.change
+end
+
+models = File.join(engine_root, "app/models/osparna_cms/commerce")
+require File.join(models, "application_record.rb")
+Dir[File.join(models, "*.rb")].sort.each { |file| require file }
+
+# Each example runs in a transaction that is rolled back, so examples cannot see each other's rows.
+RSpec.configure do |config|
+  config.around do |example|
+    ActiveRecord::Base.transaction do
+      example.run
+      raise ActiveRecord::Rollback
+    end
+  end
+end
