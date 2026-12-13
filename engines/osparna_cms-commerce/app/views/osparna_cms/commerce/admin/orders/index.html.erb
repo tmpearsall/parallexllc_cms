@@ -1,0 +1,37 @@
+<% content_for(:title) { "Orders" } %>
+<main class="shop-admin">
+  <h1>Orders</h1>
+  <p><%= link_to "Products", admin_products_path %></p>
+
+  <p>
+    <% { "to_do" => "To do", "shipped" => "Shipped", "cancelled" => "Cancelled", "all" => "All" }.each_with_index do |(key, label), i| %>
+      <%= "|" if i.positive? %>
+      <% text = "#{label} (#{@counts[key]})" %>
+      <% if key == @filter %><strong><%= text %></strong><% else %><%= link_to text, admin_orders_path(show: key) %><% end %>
+    <% end %>
+  </p>
+
+  <% if @orders.empty? %>
+    <p><%= @filter == "to_do" ? "Nothing to do right now." : "No orders here." %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr><th>Order</th><th>Placed</th><th>Customer</th><th>Items</th><th>Ship to</th><th>Total</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% @orders.each do |order| %>
+          <tr>
+            <td><%= link_to "##{order.id}", admin_order_path(order) %></td>
+            <td><%= order.created_at.strftime("%b %-d, %Y") %></td>
+            <td><%= order.customer_name.presence || order.customer_email %></td>
+            <td><%= order.units %></td>
+            <td><%= order.ship_to_summary %></td>
+            <td><%= number_to_currency(order.total_cents / 100.0) %></td>
+            <td><%= order.status_label %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @orders.size == 200 %><p>Showing the newest 200 orders.</p><% end %>
+  <% end %>
+</main>

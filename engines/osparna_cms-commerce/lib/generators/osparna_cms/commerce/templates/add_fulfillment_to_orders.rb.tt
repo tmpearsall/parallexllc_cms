@@ -1,0 +1,16 @@
+# Upgrade for shops installed before orders recorded when and how they shipped. Safe to run on a
+# shop that already has the columns -- it only adds what is missing.
+class AddFulfillmentToOsparnaCmsCommerceOrders < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    unless column_exists?(:osparna_cms_commerce_orders, :shipped_at)
+      add_column :osparna_cms_commerce_orders, :shipped_at, :datetime
+    end
+
+    %i[tracking_carrier tracking_number].each do |column|
+      add_column :osparna_cms_commerce_orders, column, :string unless column_exists?(:osparna_cms_commerce_orders, column)
+    end
+  end
+
+  # Nothing to undo: on a new shop these columns came from the original install.
+  def down; end
+end

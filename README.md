@@ -109,10 +109,16 @@ Checkout asks Stripe for a shipping address and saves it on the order
 States addresses are accepted unless a shop says otherwise, in an initializer:
 `OsparnaCms::Commerce.shipping_countries = %w[US CA]`.
 
+The owner sees orders at `/shop/admin/orders` (behind the auth engine's login, like the product
+screens): a list that opens on what still needs doing, and a page for each order with what to make,
+where to send it, and buttons for **Start production**, **Mark shipped** (with an optional carrier and
+tracking number) and **Cancel**. Cancelling only changes the order here; it does not refund the
+customer or put stock back, so refunds are made in Stripe. Customers are not emailed yet.
+
 A shop installed with an older version runs
 `bin/rails generate osparna_cms:commerce:upgrade` and then `bin/rails db:migrate`
-to get the columns added since (the shipping address, "made to order", and
-"show on the try-on page"). It is safe to run more than once. Until a shop does,
+to get the columns added since (the shipping address, shipping and tracking details, "made to order",
+and "show on the try-on page"). It is safe to run more than once. Until a shop does,
 paid orders still save, just without the address; the address stays visible in
 the Stripe dashboard.
 

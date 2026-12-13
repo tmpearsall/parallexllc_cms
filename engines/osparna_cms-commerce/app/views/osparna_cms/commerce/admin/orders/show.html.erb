@@ -1,0 +1,85 @@
+<% content_for(:title) { "Order ##{@order.id}" } %>
+<main class="shop-admin">
+  <p><%= link_to "All orders", admin_orders_path %></p>
+  <h1>Order #<%= @order.id %> -- <%= @order.status_label %></h1>
+
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if @order.errors.any? %><p role="alert"><%= @order.errors.full_messages.to_sentence %></p><% end %>
+
+  <p>Placed <%= @order.created_at.strftime("%b %-d, %Y at %-l:%M %p %Z") %></p>
+
+  <h2>Customer</h2>
+  <p>
+    <% if @order.customer_name.present? %><%= @order.customer_name %><br><% end %>
+    <%= @order.customer_email %>
+  </p>
+
+  <h2>Ship to</h2>
+  <% if @order.ship_to_lines.any? %>
+    <address><%= safe_join(@order.ship_to_lines, tag.br) %></address>
+  <% else %>
+    <p>No address was saved for this order. Look it up in Stripe using the reference below.</p>
+  <% end %>
+
+  <h2>Items</h2>
+  <table>
+    <thead><tr><th>Item</th><th>Qty</th><th>Each</th><th>Line total</th></tr></thead>
+    <tbody>
+      <% @order.order_items.each do |item| %>
+        <tr>
+          <td>
+            <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %>
+            <% if item.personalization_text.present? %><br><strong>Personalization:</strong> <%= item.personalization_text %><% end %>
+          </td>
+          <td><%= item.quantity %></td>
+          <td><%= number_to_currency(item.unit_price_cents / 100.0) %></td>
+          <td><%= number_to_currency(item.unit_price_cents * item.quantity / 100.0) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p><strong>Total paid: <%= number_to_currency(@order.total_cents / 100.0) %></strong></p>
+  <p>Stripe reference: <code><%= @order.stripe_checkout_session_id %></code></p>
+
+  <% if @order.fulfilled? %>
+    <h2>Shipped</h2>
+    <p>
+      <% if @order.has_attribute?(:shipped_at) && @order.shipped_at %>On <%= @order.shipped_at.strftime("%b %-d, %Y") %>.<% end %>
+      <% if @order.has_attribute?(:tracking_number) && @order.tracking_number.present? %>
+        <%= [@order.tracking_carrier.presence, @order.tracking_number].compact.join(" ") %>
+      <% end %>
+    </p>
+  <% elsif @order.cancelled? %>
+    <h2>Cancelled</h2>
+    <p>This order was cancelled. If the customer paid, refund them in Stripe.</p>
+  <% elsif @order.paid? || @order.in_production? %>
+    <h2>What next</h2>
+
+    <% if @order.paid? %>
+      <%= form_with url: admin_order_path(@order), method: :patch do %>
+        <%= button_tag "Start production", name: "step", value: "start_production", type: "submit" %>
+      <% end %>
+    <% end %>
+
+    <%= form_with url: admin_order_path(@order), method: :patch do %>
+      <h3>Mark shipped</h3>
+      <% if @order.has_attribute?(:tracking_number) %>
+        <p><%= label_tag "order_tracking_carrier", "Carrier (optional)" %><br>
+           <%= text_field_tag "order[tracking_carrier]", params.dig(:order, :tracking_carrier), id: "order_tracking_carrier", maxlength: 50 %></p>
+        <p><%= label_tag "order_tracking_number", "Tracking number (optional)" %><br>
+           <%= text_field_tag "order[tracking_number]", params.dig(:order, :tracking_number), id: "order_tracking_number", maxlength: 100 %></p>
+      <% else %>
+        <p>To record tracking numbers, run <code>bin/rails generate osparna_cms:commerce:upgrade</code> and then <code>bin/rails db:migrate</code>.</p>
+      <% end %>
+      <%= button_tag "Mark shipped", name: "step", value: "ship", type: "submit" %>
+    <% end %>
+
+    <%= form_with url: admin_order_path(@order), method: :patch do %>
+      <h3>Cancel this order</h3>
+      <p>This only changes the order here. It does not refund the customer or put stock back.</p>
+      <p><%= check_box_tag "confirm_cancel", "1", false, id: "confirm_cancel" %>
+         <%= label_tag "confirm_cancel", "Yes, cancel this order" %></p>
+      <%= button_tag "Cancel order", name: "step", value: "cancel", type: "submit" %>
+    <% end %>
+  <% end %>
+</main>

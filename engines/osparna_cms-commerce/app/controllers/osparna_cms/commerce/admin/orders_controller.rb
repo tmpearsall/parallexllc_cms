@@ -1,0 +1,73 @@
+# frozen_string_literal: true
+
+module OsparnaCms
+  module Commerce
+    module Admin
+      # The shop owner's list of orders and the page for one order. The rules for moving an order
+      # between steps live in the Order model; this only reads the request and shows the result.
+      class OrdersController < ApplicationController
+        FILTERS = %w[to_do shipped cancelled all].freeze
+
+        before_action :set_order, only: %i[show update]
+
+        def index
+          @filter = FILTERS.include?(params[:show]) ? params[:show] : "to_do"
+          @counts = {
+            "to_do" => Order.needs_work.count, "shipped" => Order.fulfilled.count,
+            "cancelled" => Order.cancelled.count, "all" => Order.count
+          }
+          @orders = orders_for(@filter).includes(:order_items).order(created_at: :desc).limit(200)
+        end
+
+        def show; end
+
+        def update
+          notice =
+            case params[:step]
+            when "start_production" then "Marked as in production." if @order.start_production
+            when "ship" then "Marked as shipped." if @order.ship(**tracking_params)
+            when "cancel" then cancel_order
+            else
+              @order.errors.add(:base, "That is not something this page can do.")
+              nil
+            end
+
+          if notice
+            redirect_to admin_order_path(@order), notice: notice
+          else
+            render :show, status: :unprocessable_entity
+          end
+        end
+
+        private
+
+        def set_order
+          @order = Order.includes(:order_items).find(params[:id])
+        end
+
+        def orders_for(filter)
+          case filter
+          when "to_do" then Order.needs_work
+          when "shipped" then Order.fulfilled
+          when "cancelled" then Order.cancelled
+          else Order.all
+          end
+        end
+
+        def tracking_params
+          params.fetch(:order, {}).permit(:tracking_number, :tracking_carrier).to_h.symbolize_keys
+        end
+
+        # Cancelling needs the box ticked, because it cannot be undone from this page.
+        def cancel_order
+          unless params[:confirm_cancel] == "1"
+            @order.errors.add(:base, "Tick the box to confirm you want to cancel this order.")
+            return nil
+          end
+
+          "Order cancelled. The customer was not refunded; do that in Stripe." if @order.cancel
+        end
+      end
+    end
+  end
+end

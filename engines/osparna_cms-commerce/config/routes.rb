@@ -14,6 +14,7 @@ OsparnaCms::Commerce::Engine.routes.draw do
       resources :variants, only: %i[create update destroy]
       resources :photos, only: :destroy
     end
+    resources :orders, only: %i[index show update]
   end
 
   root to: "products#index"

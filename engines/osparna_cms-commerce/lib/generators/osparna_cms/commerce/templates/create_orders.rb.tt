@@ -14,6 +14,10 @@ class CreateOsparnaCmsCommerceOrders < ActiveRecord::Migration[<%= ActiveRecord:
       t.string :shipping_state
       t.string :shipping_postal_code
       t.string :shipping_country
+      # Filled in when the shop owner marks the order shipped.
+      t.datetime :shipped_at
+      t.string :tracking_carrier
+      t.string :tracking_number
 
       t.timestamps
     end
