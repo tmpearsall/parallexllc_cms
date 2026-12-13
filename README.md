@@ -124,8 +124,10 @@ Quoted, Won or Lost, with the price quoted and a private note.
 **Email to the owner.** When a quote request comes in, and when an order is paid, the shop emails the
 owner. For a quote request, replying to that email answers the buyer. Where it goes is a setting the
 owner changes at `/shop/admin/settings`, per shop (blank means no emails), and the page has a button
-that sends a test email. Until the owner saves it, a shop uses `SHOP_OWNER_EMAIL` if that is set. No
-address is built in. Customers are not emailed yet.
+that sends a test email. The same page holds the shop's name, which starts every email subject, so one
+person who owns several shops can tell them apart. Until the owner saves them, a shop uses
+`SHOP_OWNER_EMAIL` and `SHOP_NAME` if those are set. No address or name is built in. Passwords and tokens
+are not settings on that page: they stay in the host's environment. Customers are not emailed yet.
 
 Sending needs a mail service, set up with environment variables where the site is hosted (they are
 never kept in the code):

@@ -12,11 +12,12 @@ RSpec.describe "Emails to the shop owner" do
   let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
 
   around do |example|
-    saved = ENV["SHOP_OWNER_EMAIL"]
+    saved = ENV.values_at("SHOP_OWNER_EMAIL", "SHOP_NAME")
     ENV.delete("SHOP_OWNER_EMAIL")
+    ENV.delete("SHOP_NAME")
     example.run
   ensure
-    saved ? ENV["SHOP_OWNER_EMAIL"] = saved : ENV.delete("SHOP_OWNER_EMAIL")
+    %w[SHOP_OWNER_EMAIL SHOP_NAME].zip(saved) { |k, v| v ? ENV[k] = v : ENV.delete(k) }
   end
 
   describe OsparnaCms::Commerce::ShopSetting do
@@ -63,6 +64,41 @@ RSpec.describe "Emails to the shop owner" do
     it "does not pick a person's address for any shop on its own" do
       expect(File.read(File.expand_path("../../engines/osparna_cms-commerce/app/models/osparna_cms/commerce/shop_setting.rb", __dir__)))
         .not_to include("parallex")
+    end
+
+    it "has no shop name until the owner or the shop's environment gives one" do
+      expect(described_class.shop_name).to be_nil
+      ENV["SHOP_NAME"] = "Env Shop"
+      expect(described_class.shop_name).to eq("Env Shop")
+    end
+
+    it "uses the shop name the owner saved, over the environment, and a saved blank means no name" do
+      ENV["SHOP_NAME"] = "Env Shop"
+      described_class.create!(shop_name: "Parallex Prints")
+      expect(described_class.shop_name).to eq("Parallex Prints")
+      described_class.current.update!(shop_name: "  ")
+      expect(described_class.shop_name).to be_nil
+    end
+
+    it "keeps the shop name to one tidy line of at most 80 characters" do
+      expect(described_class.create!(shop_name: "  Parallex \r\n Prints ").shop_name).to eq("Parallex Prints")
+      expect(described_class.new(shop_name: "a" * 81)).not_to be_valid
+    end
+
+    it "saves the shop name and the email together without touching the other" do
+      described_class.create!(owner_email: "troy@example.test")
+      described_class.current.update!(shop_name: "Thea's Wigs")
+      expect([described_class.owner_email, described_class.shop_name]).to eq(["troy@example.test", "Thea's Wigs"])
+    end
+
+    it "adds the shop name column to a shop that got the first version of the table" do
+      conn = ActiveRecord::Base.connection
+      conn.remove_column(:osparna_cms_commerce_shop_settings, :shop_name)
+      source = ERB.new(File.read(File.join(templates, "add_shop_settings.rb.tt"))).result
+      Object.class_eval(source) unless Object.const_defined?(:AddShopSettingsToOsparnaCmsCommerce)
+      2.times { AddShopSettingsToOsparnaCmsCommerce.new.up }
+      described_class.reset_column_information
+      expect(conn.column_exists?(:osparna_cms_commerce_shop_settings, :shop_name)).to be(true)
     end
 
     it "is created by the upgrade migration the same way the install makes it, and the upgrade can run twice" do

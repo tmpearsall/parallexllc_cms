@@ -56,7 +56,7 @@ module OsparnaCms
         end
 
         def setting_params
-          params.fetch(:shop_setting, {}).permit(:owner_email)
+          params.fetch(:shop_setting, {}).permit(:owner_email, :shop_name)
         end
       end
     end
