@@ -1,0 +1,52 @@
+<% content_for(:title) { "Edit #{@product.name}" } %>
+<main class="shop-admin">
+  <h1><%= @product.name %></h1>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p style="color:#b00020"><%= flash[:alert] %></p><% end %>
+
+  <%= render "form", product: @product %>
+
+  <% if @product.photos.attached? %>
+    <h2>Photos</h2>
+    <% @product.photos.each do |photo| %>
+      <div style="display:inline-block;margin-right:1rem">
+        <%= image_tag main_app.rails_blob_path(photo, only_path: true), alt: "", style: "max-width:120px;display:block" %>
+        <%= button_to "Remove", admin_product_photo_path(@product, photo), method: :delete %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <h2>Options and stock</h2>
+  <p>One row per color and length people can buy. Leave the price blank to use the product's price.</p>
+  <style>
+    .shop-admin .variant-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin-bottom: .75rem; }
+    .shop-admin .variant-row form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; margin: 0; }
+    .shop-admin .variant-row label { display: block; font-size: .8rem; }
+  </style>
+
+  <% @product.variants.order(:id).each do |variant| %>
+    <div class="variant-row">
+      <%= form_with model: variant, scope: :variant, url: admin_product_variant_path(@product, variant), method: :patch do |f| %>
+        <div><%= f.label :color %><%= f.text_field :color, size: 12 %></div>
+        <div><%= f.label :length_inches, "Length (in)" %><%= f.number_field :length_inches, style: "width:5rem" %></div>
+        <div><%= f.label :price_dollars, "Price" %><%= f.text_field :price_dollars, size: 7, inputmode: "decimal" %></div>
+        <div><%= f.label :sku, "SKU" %><%= f.text_field :sku, size: 10 %></div>
+        <div><%= f.label :stock_quantity, "Stock" %><%= f.number_field :stock_quantity, min: 0, style: "width:5rem" %></div>
+        <%= f.submit "Save" %>
+      <% end %>
+      <%= button_to "Remove", admin_product_variant_path(@product, variant), method: :delete %>
+    </div>
+  <% end %>
+
+  <h3>Add an option</h3>
+  <div class="variant-row">
+    <%= form_with model: OsparnaCms::Commerce::Variant.new, scope: :variant, url: admin_product_variants_path(@product) do |f| %>
+      <div><%= f.label :color %><%= f.text_field :color, size: 12 %></div>
+      <div><%= f.label :length_inches, "Length (in)" %><%= f.number_field :length_inches, style: "width:5rem" %></div>
+      <div><%= f.label :price_dollars, "Price" %><%= f.text_field :price_dollars, size: 7, inputmode: "decimal" %></div>
+      <div><%= f.label :sku, "SKU" %><%= f.text_field :sku, size: 10 %></div>
+      <div><%= f.label :stock_quantity, "Stock" %><%= f.number_field :stock_quantity, min: 0, value: 0, style: "width:5rem" %></div>
+      <%= f.submit "Add option" %>
+    <% end %>
+  </div>
+</main>

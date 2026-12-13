@@ -1,0 +1,59 @@
+# frozen_string_literal: true
+
+module OsparnaCms
+  module Commerce
+    module Admin
+      class ProductsController < ApplicationController
+        before_action :set_product, only: %i[edit update]
+
+        def index
+          @products = Product.includes(:variants).order(:name)
+        end
+
+        def new
+          @product = Product.new(active: true)
+        end
+
+        def create
+          @product = Product.new(product_params)
+          if @product.save
+            attach_photos
+            # Every product needs at least one variant row to be buyable, even a bare one.
+            @product.variants.create!(stock_quantity: 0)
+            redirect_to edit_admin_product_path(@product), notice: "Saved. Set the stock below so people can buy it."
+          else
+            render :new, status: :unprocessable_entity
+          end
+        end
+
+        def edit; end
+
+        def update
+          if @product.update(product_params)
+            attach_photos
+            redirect_to edit_admin_product_path(@product), notice: "Saved."
+          else
+            render :edit, status: :unprocessable_entity
+          end
+        end
+
+        private
+
+        def set_product
+          @product = Product.find(params[:id])
+        end
+
+        def product_params
+          permitted = %i[name brand description price_dollars personalization_enabled active]
+          permitted << :try_on_enabled if Product.column_names.include?("try_on_enabled")
+          params.require(:product).permit(*permitted)
+        end
+
+        def attach_photos
+          files = Array(params.dig(:product, :photos)).reject(&:blank?)
+          @product.photos.attach(files) if files.any?
+        end
+      end
+    end
+  end
+end

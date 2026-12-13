@@ -13,6 +13,15 @@ module OsparnaCms
 
       validates :stock_quantity, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
+      # Blank means "use the product's price".
+      def price_dollars
+        price_cents && format("%.2f", price_cents / 100.0)
+      end
+
+      def price_dollars=(value)
+        self.price_cents = value.to_s.strip.empty? ? nil : OsparnaCms::Commerce.dollars_to_cents(value)
+      end
+
       def effective_price_cents
         price_cents || product.base_price_cents
       end

@@ -8,5 +8,13 @@ OsparnaCms::Commerce::Engine.routes.draw do
   post "webhooks/stripe", to: "webhooks#stripe"
   get "checkout/success", to: "checkouts#success", as: :checkout_success
 
+  # The shop owner's screens. Every controller in here sits behind the auth engine's login.
+  namespace :admin do
+    resources :products, except: %i[show destroy] do
+      resources :variants, only: %i[create update destroy]
+      resources :photos, only: :destroy
+    end
+  end
+
   root to: "products#index"
 end

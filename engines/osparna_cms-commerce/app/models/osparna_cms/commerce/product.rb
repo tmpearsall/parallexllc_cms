@@ -12,6 +12,15 @@ module OsparnaCms
       validates :base_price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
       scope :active, -> { where(active: true) }
+
+      # The admin form works in dollars; the table stores whole cents.
+      def price_dollars
+        base_price_cents && format("%.2f", base_price_cents / 100.0)
+      end
+
+      def price_dollars=(value)
+        self.base_price_cents = OsparnaCms::Commerce.dollars_to_cents(value)
+      end
     end
   end
 end

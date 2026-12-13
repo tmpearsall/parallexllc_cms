@@ -1,0 +1,18 @@
+<%= form_with model: product, scope: :product,
+      url: (product.persisted? ? admin_product_path(product) : admin_products_path), multipart: true do |f| %>
+  <% if product.errors.any? %>
+    <ul style="color:#b00020"><% product.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul>
+  <% end %>
+
+  <p><%= f.label :name %><br><%= f.text_field :name %></p>
+  <p><%= f.label :brand %><br><%= f.text_field :brand %></p>
+  <p><%= f.label :description %><br><%= f.text_area :description, rows: 5 %></p>
+  <p><%= f.label :price_dollars, "Price (dollars)" %><br><%= f.text_field :price_dollars, inputmode: "decimal" %></p>
+  <p><%= f.label :photos, "Add photos" %><br><%= f.file_field :photos, multiple: true, accept: "image/*" %></p>
+  <p><label><%= f.check_box :active %> Show in the shop</label></p>
+  <p><label><%= f.check_box :personalization_enabled %> Let buyers add a personal note at checkout</label></p>
+  <% if product.has_attribute?(:try_on_enabled) %>
+    <p><label><%= f.check_box :try_on_enabled %> Offer on the virtual try-on (uses the first photo)</label></p>
+  <% end %>
+  <p><%= f.submit "Save" %> <%= link_to "Back to products", admin_products_path %></p>
+<% end %>

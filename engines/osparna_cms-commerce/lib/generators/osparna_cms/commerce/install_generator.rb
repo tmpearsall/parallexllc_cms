@@ -41,7 +41,8 @@ module OsparnaCms
           say "\nosparna_cms-commerce installed.", :green
           say "  1. Run migrations: bin/rails db:migrate"
           say "  2. Set STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET in your .env (https://dashboard.stripe.com/apikeys)"
-          say "  3. Add a product and at least one variant via the Rails console or a seed:"
+          say "  3. Add products, options and photos at /shop/admin/products (needs the auth engine's login),"
+          say "     or from the Rails console or a seed:"
           say "       p = OsparnaCms::Commerce::Product.create!(name: \"...\", base_price_cents: 9900)"
           say "       p.variants.create!(color: \"...\", length_inches: 18, stock_quantity: 5)"
           say "  4. Visit /shop\n\n"

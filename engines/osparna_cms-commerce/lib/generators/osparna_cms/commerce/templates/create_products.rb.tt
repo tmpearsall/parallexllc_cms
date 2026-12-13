@@ -9,6 +9,8 @@ class CreateOsparnaCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecor
       t.integer :base_price_cents, null: false, default: 0
       t.boolean :personalization_enabled, null: false, default: false
       t.boolean :active, null: false, default: true
+      # Show this product on the virtual try-on page (osparna_cms-try_on), using its first photo.
+      t.boolean :try_on_enabled, null: false, default: false
 
       t.timestamps
     end
