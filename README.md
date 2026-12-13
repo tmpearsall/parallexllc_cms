@@ -134,6 +134,12 @@ never kept in the code):
   Postmark has verified. The token is used as both user name and password, so no gem is needed.
 - Any other service: `SMTP_ADDRESS`, `SMTP_PORT` (587 if not set), `SMTP_USERNAME`, `SMTP_PASSWORD`
   and `MAIL_FROM`. If both are set, `SMTP_ADDRESS` wins.
+- Gmail or Google Workspace, fine for a shop with few orders: `SMTP_ADDRESS=smtp.gmail.com`,
+  `SMTP_PORT=587`, `SMTP_USERNAME` the full address, and `SMTP_PASSWORD` an app password (Google
+  Account, Security, 2-Step Verification, App passwords), not the sign-in password. `MAIL_FROM` can be
+  left out; the user name is used. Mail then goes out as that mailbox and shows in its Sent folder.
+  Google limits how many a day (a few hundred for a free account, as far as we know), and a Workspace
+  administrator can turn app passwords off. Not tested against Google's servers yet.
 
 A mail problem never loses anything: the quote request or order is saved first, and a failure to send is
 only written to the log. Because this is set up inside the commerce engine, it also lets the auth engine's
