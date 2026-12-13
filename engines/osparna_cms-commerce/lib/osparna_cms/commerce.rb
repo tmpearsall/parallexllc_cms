@@ -8,6 +8,16 @@ module OsparnaCms
   module Commerce
     class Error < StandardError; end
 
+    # Countries Stripe Checkout will ship to (two-letter codes). United States only until a shop
+    # says otherwise: in an initializer, `OsparnaCms::Commerce.shipping_countries = %w[US CA]`.
+    class << self
+      attr_writer :shipping_countries
+
+      def shipping_countries
+        @shipping_countries || %w[US]
+      end
+    end
+
     # "49.99", "$1,250" or "12" -> whole cents. Returns nil for anything that is not a
     # plain non-negative amount, so the model's own validation rejects it.
     def self.dollars_to_cents(value)

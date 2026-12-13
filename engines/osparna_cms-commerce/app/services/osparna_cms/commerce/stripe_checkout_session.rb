@@ -16,6 +16,7 @@ module OsparnaCms
         Stripe::Checkout::Session.create(
           mode: "payment",
           line_items: line_items,
+          shipping_address_collection: { allowed_countries: OsparnaCms::Commerce.shipping_countries },
           success_url: @success_url,
           cancel_url: @cancel_url,
           metadata: { cart_id: @cart.id }

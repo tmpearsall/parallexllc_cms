@@ -1,0 +1,36 @@
+# frozen_string_literal: true
+
+require "rails/generators"
+require "rails/generators/active_record"
+
+module OsparnaCms
+  module Commerce
+    module Generators
+      # `bin/rails generate osparna_cms:commerce:upgrade` -- for a shop that was installed with an
+      # older version of this engine. It copies the migrations for columns added since, then you run
+      # `bin/rails db:migrate`. A new install does not need it: the install generator already has them.
+      class UpgradeGenerator < Rails::Generators::Base
+        include Rails::Generators::Migration
+
+        source_root File.expand_path("templates", __dir__)
+
+        def self.next_migration_number(dirname)
+          ActiveRecord::Generators::Base.next_migration_number(dirname)
+        end
+
+        def copy_migrations
+          {
+            "add_shipping_address_to_orders" => "add_shipping_address_to_osparna_cms_commerce_orders",
+            "add_made_to_order_and_try_on_to_products" => "add_made_to_order_and_try_on_to_osparna_cms_commerce_products"
+          }.each do |template, file|
+            migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
+          end
+        end
+
+        def print_post_upgrade
+          say "\nNow run: bin/rails db:migrate", :green
+        end
+      end
+    end
+  end
+end

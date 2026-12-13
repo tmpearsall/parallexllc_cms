@@ -104,6 +104,18 @@ No card data ever reaches the generated app -- checkout redirects to Stripe's
 own page, and orders are created from the `checkout.session.completed`
 webhook.
 
+Checkout asks Stripe for a shipping address and saves it on the order
+(`order.ship_to_lines` gives it as lines for a label or an email). Only United
+States addresses are accepted unless a shop says otherwise, in an initializer:
+`OsparnaCms::Commerce.shipping_countries = %w[US CA]`.
+
+A shop installed with an older version runs
+`bin/rails generate osparna_cms:commerce:upgrade` and then `bin/rails db:migrate`
+to get the columns added since (the shipping address, "made to order", and
+"show on the try-on page"). It is safe to run more than once. Until a shop does,
+paid orders still save, just without the address; the address stays visible in
+the Stripe dashboard.
+
 ### auth (`osparna_cms-auth`)
 
 The *site's own operator* signing in -- Hawthorne for yourwigshop.com, for

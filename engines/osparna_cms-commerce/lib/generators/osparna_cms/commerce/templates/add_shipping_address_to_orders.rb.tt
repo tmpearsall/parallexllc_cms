@@ -1,0 +1,18 @@
+# Upgrade for shops installed before orders kept a shipping address. Safe to run on a shop that
+# already has the columns -- it only adds what is missing.
+class AddShippingAddressToOsparnaCmsCommerceOrders < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  COLUMNS = %i[
+    shipping_name shipping_line1 shipping_line2 shipping_city
+    shipping_state shipping_postal_code shipping_country
+  ].freeze
+
+  def up
+    COLUMNS.each do |column|
+      add_column :osparna_cms_commerce_orders, column, :string unless column_exists?(:osparna_cms_commerce_orders, column)
+    end
+  end
+
+  # Nothing to undo: on a new shop these columns came from the original install, and dropping them
+  # here would delete real addresses.
+  def down; end
+end
