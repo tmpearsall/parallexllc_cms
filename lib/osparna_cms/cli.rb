@@ -13,18 +13,41 @@ module OsparnaCms
       desc: "Engines to mount, e.g. --with try-on. Available: #{OsparnaCms::ENGINES.keys.join(', ')}"
     method_option :path, type: :string, default: ".",
       desc: "Directory to generate the app into"
-    method_option :domain, type: :string, required: true,
+    method_option :domain, type: :string,
       desc: "The real domain this site will be deployed at, e.g. yourwigshop.com -- wired into " \
         "production's host-authorization allowlist and every _url helper (mailers, Stripe " \
         "redirect URLs, canonical links)."
+    method_option :host, type: :string,
+      desc: "Where the site will run: #{OsparnaCms::Hosts::NAMES.join(', ')}. Only render gets a host file " \
+        "(render.yaml); the others get plain steps. Asked for if left out."
     method_option :admin_email, type: :string, default: nil,
       desc: "Seeds the site operator's account with this email (only used if --with auth)."
     method_option :palette, type: :string, default: nil,
       desc: "A seed hex color (e.g. --palette '#4169ff') -- writes a real, distinct color palette " \
         "into app/assets/stylesheets/palette.css instead of leaving the app unstyled default Rails."
     def new(app_name)
+      domain = options[:domain].to_s.strip
+      host = OsparnaCms::Hosts.normalize(options[:host])
+      domain = ask("What domain will this site be deployed at (for example yourwigshop.com)?").to_s.strip if domain.empty? && interactive?
+      host = ask_host if host.empty? && interactive?
+      raise OsparnaCms::Error, "Missing --domain (the real domain this site will be deployed at)." if domain.empty?
+      raise OsparnaCms::Error, "Missing --host. Choose one of: #{OsparnaCms::Hosts::NAMES.join(', ')}." if host.empty?
+
       AppGenerator.new(app_name: app_name, engines: options[:with], path: options[:path],
-        domain: options[:domain], admin_email: options[:admin_email], palette: options[:palette]).call
+        domain: domain, host: host, admin_email: options[:admin_email], palette: options[:palette]).call
+    end
+
+    no_commands do
+      def interactive?
+        $stdin.tty?
+      end
+
+      def ask_host
+        puts "Where will this site run?"
+        OsparnaCms::Hosts::NAMES.each_with_index { |name, i| puts "  #{i + 1}. #{OsparnaCms::Hosts::LABELS.fetch(name)}" }
+        answer = ask("Type a number or a name:").to_s.strip
+        answer.match?(/\A\d+\z/) ? OsparnaCms::Hosts::NAMES[answer.to_i - 1].to_s : OsparnaCms::Hosts.normalize(answer)
+      end
     end
 
     desc "engines", "List available engines"

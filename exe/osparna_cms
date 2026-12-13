@@ -2,4 +2,10 @@
 
 require "osparna_cms"
 
-OsparnaCms::CLI.start(ARGV)
+begin
+  OsparnaCms::CLI.start(ARGV)
+rescue OsparnaCms::Error => e
+  # A mistake in what the person typed gets one plain line, not a stack trace.
+  warn e.message
+  exit 1
+end

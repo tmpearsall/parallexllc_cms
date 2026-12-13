@@ -23,10 +23,15 @@ to put `osparna_cms` on your PATH.
 ## Generate a new site
 
 ```bash
-osparna_cms new my_site --domain mysite.com --with try-on booking commerce auth --admin-email you@mysite.com
+osparna_cms new my_site --domain mysite.com --host docker --with try-on booking commerce auth --admin-email you@mysite.com
 ```
 
-`--domain` is required -- the real domain this site will be deployed at. Wired
+`--host` says where the site will run: `render`, `docker` (any host, including a server of your own) or
+`other`. Only `render` gets a host file (`render.yaml`); the others get plain steps and the list of settings
+the site needs. Leave out `--domain` or `--host` and the tool asks for them. The site itself reads its
+settings from environment variables, so nothing in it depends on the host you pick.
+
+`--domain` is required (asked for if left out) -- the real domain this site will be deployed at. Wired
 into production's `config.hosts` (Rails' own DNS-rebinding protection) and
 `config.action_mailer.default_url_options` in both environments, since every
 `_url` helper a generated app uses (mailers, Stripe redirect URLs, canonical

@@ -9,11 +9,12 @@ module OsparnaCms
   # requested engine by adding it to the generated app's Gemfile and running that
   # engine's own install generator.
   class AppGenerator
-    def initialize(app_name:, engines:, path:, domain:, admin_email: nil, palette: nil)
+    def initialize(app_name:, engines:, path:, domain:, host: "other", admin_email: nil, palette: nil)
       @app_name = app_name
       @engines = engines
       @app_path = File.expand_path(File.join(path, app_name))
       @domain = domain.to_s.strip
+      @host = OsparnaCms::Hosts.normalize(host)
       @admin_email = admin_email
       @palette = palette
     end
@@ -21,21 +22,21 @@ module OsparnaCms
     def call
       unknown = @engines - OsparnaCms::ENGINES.keys
       raise OsparnaCms::Error, "Unknown engine(s): #{unknown.join(', ')}. Run `osparna_cms engines` to list available ones." if unknown.any?
+      raise OsparnaCms::Error, "Unknown host \"#{@host}\". Choose one of: #{OsparnaCms::Hosts::NAMES.join(', ')}." unless OsparnaCms::Hosts.valid?(@host)
       raise OsparnaCms::Error, "Missing --domain -- every generated app needs to know where it's actually deployed " \
         "(production's host-authorization allowlist, and every _url helper: mailers, Stripe redirect URLs, canonical links)." if @domain.empty?
 
       run_rails_new
       configure_domain
+      generate_seo_layout
       @engines.each { |name| mount_engine(name) }
       generate_palette unless @palette.to_s.strip.empty?
-      generate_render_blueprint
+      generate_render_blueprint if @host == "render"
 
       puts "\nDone. #{@app_name} is a real Rails app -- cd into it and run it like any other:"
       puts "  cd #{@app_name} && bin/rails server"
-      puts "\nTo publish: push this to a GitHub repo, then Render -> New -> Blueprint -> point at " \
-        "it (render.yaml is already there). Add the CNAME Render shows you at your domain's " \
-        "registrar -- that last step is a human one, on purpose (it's live DNS and real billing, " \
-        "not something this tool touches for you)."
+      puts "\n#{OsparnaCms::Hosts.final_steps(@host, domain: @domain, app_name: @app_name,
+        secrets: @engines.flat_map { |name| ENGINE_SECRETS.fetch(name, []) }.uniq)}"
     end
 
     private
@@ -63,6 +64,19 @@ module OsparnaCms
     # Cable, no external DB service needed) -- disk mount path is Render's own runtime path and may
     # need adjusting; this is a real starting point for a human to review, not a guaranteed-correct
     # unattended deploy.
+    # Secrets each engine reads from ENV. They go into render.yaml as empty `sync: false` slots so
+    # Render asks for the value at setup; the value is never written to any file.
+    ENGINE_SECRETS = {
+      "commerce" => %w[STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET],
+      "try-on" => %w[GEMINI_API_KEY]
+    }.freeze
+
+    def engine_secret_env_vars
+      @engines.flat_map { |name| ENGINE_SECRETS.fetch(name, []) }.uniq.map do |key|
+        "      - key: #{key}\n        sync: false           # set in the Render dashboard"
+      end.join("\n")
+    end
+
     def generate_render_blueprint
       puts "Writing render.yaml"
       File.write(File.join(@app_path, "render.yaml"), <<~YAML)
@@ -105,6 +119,7 @@ module OsparnaCms
                 generateValue: true
               - key: RAILS_MASTER_KEY
                 sync: false           # value = local config/master.key, set in the Render dashboard
+        #{engine_secret_env_vars}
       YAML
     end
 
@@ -117,6 +132,64 @@ module OsparnaCms
       puts "Generating palette from #{@palette}"
       path = File.join(@app_path, "app", "assets", "stylesheets", "palette.css")
       File.write(path, OsparnaCms::Palette.to_css(@palette))
+    end
+
+    # Replaces Rails' own bare-bones application.html.erb with one that actually ranks:
+    # real <title>/description via content_for with sane per-app defaults, a canonical link,
+    # Open Graph/Twitter tags, and a base Organization JSON-LD block plus a `content_for
+    # :jsonld` hook every page-level view can fill in with its own @type (Article,
+    # BlogPosting, Product, etc.) -- the exact gap found and fixed by hand on oluwadi's blog
+    # templates (2026-08-13): `rails new`'s stock layout has none of this, so every app this
+    # generator produces was silently unindexable by default. Operator directive, same day:
+    # "that needs to be the standard across the sites. they only work if they rank." Fixing
+    # it here means every future generated app (including Hawthorne's) has it from the
+    # first commit, not bolted on later per-app.
+    def generate_seo_layout
+      puts "Writing SEO-ready layout (title/description/canonical/OG/JSON-LD)"
+      path = File.join(@app_path, "app", "views", "layouts", "application.html.erb")
+      File.write(path, <<~ERB)
+        <!DOCTYPE html>
+        <html lang="en">
+          <head>
+            <% title = content_for?(:title) ? yield(:title) : "#{@app_name.tr('_', ' ').capitalize}" %>
+            <% description = content_for?(:description) ? yield(:description) : "#{@app_name.tr('_', ' ').capitalize}" %>
+            <% canonical = "https://#{@domain}" + request.fullpath.sub(/\\?.*/, "") %>
+            <title><%= title %></title>
+            <meta name="viewport" content="width=device-width,initial-scale=1">
+            <meta name="description" content="<%= description %>">
+            <link rel="canonical" href="<%= canonical %>">
+            <%= csrf_meta_tags %>
+            <%= csp_meta_tag %>
+
+            <%# Open Graph / Twitter -- per-page overrides via content_for :title / :description %>
+            <meta property="og:type" content="website">
+            <meta property="og:site_name" content="#{@app_name.tr('_', ' ').capitalize}">
+            <meta property="og:title" content="<%= title %>">
+            <meta property="og:description" content="<%= description %>">
+            <meta property="og:url" content="<%= canonical %>">
+            <meta name="twitter:card" content="summary">
+            <meta name="twitter:title" content="<%= title %>">
+            <meta name="twitter:description" content="<%= description %>">
+
+            <%# Base org-level structured data, every page. Per-page views add their own
+                @type (Article, BlogPosting, Product, LocalBusiness, ...) via `content_for
+                :jsonld` -- see [[oluwadi show_blog.html.erb]] for the pattern to copy. %>
+            <%= tag.script type: "application/ld+json" do %>
+              <%= raw({ "@context": "https://schema.org", "@type": "Organization",
+                        name: "#{@app_name.tr('_', ' ').capitalize}", url: "https://#{@domain}",
+                        description: description }.to_json) %>
+            <% end %>
+            <%= yield(:jsonld) if content_for?(:jsonld) %>
+
+            <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+            <%= javascript_importmap_tags %>
+          </head>
+
+          <body>
+            <%= yield %>
+          </body>
+        </html>
+      ERB
     end
 
     def insert_after_configure_block(relative_path, lines)
