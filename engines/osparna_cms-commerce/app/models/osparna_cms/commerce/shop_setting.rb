@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+require "uri"
+
+module OsparnaCms
+  module Commerce
+    # The few things the shop owner may change without a developer. There is one row.
+    class ShopSetting < ApplicationRecord
+      self.table_name_prefix = "osparna_cms_commerce_"
+
+      before_validation { self.owner_email = owner_email.to_s.strip.presence }
+
+      validates :owner_email, length: { maximum: 200 },
+                              format: { with: URI::MailTo::EMAIL_REGEXP, message: "does not look like an email address" },
+                              allow_nil: true
+
+      # The row to show and save. Not saved until the owner saves it.
+      def self.current
+        order(:id).first || new
+      end
+
+      # Where owner emails go. Once the owner has saved the setting, what they saved wins, and a blank
+      # means "send me nothing". Before that, a shop can name an address in SHOP_OWNER_EMAIL.
+      def self.owner_email
+        return nil unless table_exists?
+
+        row = order(:id).first
+        row ? row.owner_email.presence : ENV["SHOP_OWNER_EMAIL"].presence
+      end
+    end
+  end
+end

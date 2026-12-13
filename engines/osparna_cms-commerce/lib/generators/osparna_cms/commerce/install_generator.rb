@@ -19,7 +19,7 @@ module OsparnaCms
         end
 
         def copy_migrations
-          %w[products variants carts cart_items orders order_items quote_requests].each do |table|
+          %w[products variants carts cart_items orders order_items quote_requests shop_settings].each do |table|
             migration_template "create_#{table}.rb.tt", "db/migrate/create_osparna_cms_commerce_#{table}.rb"
           end
         end

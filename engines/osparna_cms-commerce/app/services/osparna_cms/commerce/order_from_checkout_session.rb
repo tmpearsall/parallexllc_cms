@@ -16,7 +16,7 @@ module OsparnaCms
         cart = Cart.find_by(id: @stripe_session.metadata["cart_id"])
         return unless cart
 
-        ActiveRecord::Base.transaction do
+        order = ActiveRecord::Base.transaction do
           order = Order.create!(order_attributes)
 
           cart.cart_items.includes(variant: :product).each do |item|
@@ -31,10 +31,22 @@ module OsparnaCms
           end
 
           cart.update!(status: :converted)
+          order
         end
+
+        notify_owner(order)
+        order
       end
 
       private
+
+      # After the order is saved and the transaction is over: a slow or broken mail server must never
+      # undo a paid order. OwnerNotifier already swallows mail errors; this also covers it not being loaded.
+      def notify_owner(order)
+        OwnerNotifier.notify(:new_order, order)
+      rescue StandardError => e
+        Rails.logger&.error("[osparna_cms commerce] owner email (new_order) skipped: #{e.class}: #{e.message}")
+      end
 
       def order_attributes
         attributes = {

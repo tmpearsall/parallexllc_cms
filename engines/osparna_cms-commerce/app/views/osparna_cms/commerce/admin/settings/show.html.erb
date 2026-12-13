@@ -1,0 +1,36 @@
+<% content_for(:title) { "Settings" } %>
+<main class="shop-admin">
+  <h1>Settings</h1>
+  <%= render "osparna_cms/commerce/admin/shared/nav" %>
+
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+  <% if @setting.errors.any? %><p role="alert"><%= @setting.errors.full_messages.to_sentence %></p><% end %>
+
+  <h2>Where emails go</h2>
+  <p>We email this address when a quote request comes in and when an order is paid. You can change it any time.
+     Leave it blank to get no emails.</p>
+
+  <%= form_with model: @setting, scope: :shop_setting, url: admin_settings_path, method: :patch do |f| %>
+    <p><%= f.label :owner_email, "Your email address" %><br>
+       <%= f.email_field :owner_email, maxlength: 200, autocomplete: "email",
+                         value: params.dig(:shop_setting, :owner_email) || (@setting.persisted? ? @setting.owner_email : OsparnaCms::Commerce::ShopSetting.owner_email) %></p>
+    <p><%= f.submit "Save" %></p>
+  <% end %>
+
+  <h2>Can this site send email?</h2>
+  <% if !OsparnaCms::Commerce::MailSetup.configured? %>
+    <p role="alert">Not yet. Whoever runs this site needs to set <code>POSTMARK_SERVER_TOKEN</code>
+       (or the <code>SMTP_*</code> settings of another mail service) and <code>MAIL_FROM</code> where the
+       site is hosted. Until then no emails go out, and nothing is lost: quote requests and orders still
+       show in the admin.</p>
+  <% elsif OsparnaCms::Commerce::MailSetup.from_address.blank? %>
+    <p role="alert">Almost. The mail service is set up, but <code>MAIL_FROM</code> is not. It must be an
+       address your mail service has verified. Until it is set, emails cannot be sent.</p>
+  <% else %>
+    <p>Yes. Mail is sent from <strong><%= OsparnaCms::Commerce::MailSetup.from_address %></strong>.</p>
+    <%= form_with url: test_email_admin_settings_path, method: :post do %>
+      <p><%= button_tag "Send a test email to the saved address", type: "submit" %></p>
+    <% end %>
+  <% end %>
+</main>

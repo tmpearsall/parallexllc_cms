@@ -119,13 +119,30 @@ For custom and bulk jobs there is a **Request a quote** page at `/shop/quote`: t
 name, email, what they want made, how many, how many colors, and a date if they have one. Nothing is
 charged. A hidden box and a limit of five requests an hour per visitor turn away scripts. The owner reads
 the requests at `/shop/admin/quote_requests`, replies by email with a price, and marks each one New,
-Quoted, Won or Lost, with the price quoted and a private note. Nobody is emailed by the shop yet, so
-the owner has to look at the list.
+Quoted, Won or Lost, with the price quoted and a private note.
+
+**Email to the owner.** When a quote request comes in, and when an order is paid, the shop emails the
+owner. For a quote request, replying to that email answers the buyer. Where it goes is a setting the
+owner changes at `/shop/admin/settings`, per shop (blank means no emails), and the page has a button
+that sends a test email. Until the owner saves it, a shop uses `SHOP_OWNER_EMAIL` if that is set. No
+address is built in. Customers are not emailed yet.
+
+Sending needs a mail service, set up with environment variables where the site is hosted (they are
+never kept in the code):
+
+- Postmark: `POSTMARK_SERVER_TOKEN` (the Server API token) and `MAIL_FROM`, an address or domain
+  Postmark has verified. The token is used as both user name and password, so no gem is needed.
+- Any other service: `SMTP_ADDRESS`, `SMTP_PORT` (587 if not set), `SMTP_USERNAME`, `SMTP_PASSWORD`
+  and `MAIL_FROM`. If both are set, `SMTP_ADDRESS` wins.
+
+A mail problem never loses anything: the quote request or order is saved first, and a failure to send is
+only written to the log. Because this is set up inside the commerce engine, it also lets the auth engine's
+reset-password email send on any shop that has commerce.
 
 A shop installed with an older version runs
 `bin/rails generate osparna_cms:commerce:upgrade` and then `bin/rails db:migrate`
 to get what was added since (the shipping address, shipping and tracking details, quote requests,
-"made to order", and "show on the try-on page"). It is safe to run more than once. Until a shop does,
+the settings table, "made to order", and "show on the try-on page"). It is safe to run more than once. Until a shop does,
 paid orders still save, just without the address; the address stays visible in
 the Stripe dashboard.
 
@@ -135,10 +152,10 @@ The *site's own operator* signing in -- Hawthorne for yourwigshop.com, for
 example -- not public registration. There is no signup form; `osparna_cms new
 --admin-email you@mysite.com` seeds the one account, with a random throwaway
 password nobody needs to know, since the real first sign-in is via "forgot
-password" (a genuine emailed reset link). Mounts at `/admin`. Needs SMTP env
-vars set (`SMTP_ADDRESS`/`SMTP_PORT`/`SMTP_USERNAME`/`SMTP_PASSWORD`) for the
-reset email to actually send -- point them at any real provider (Resend,
-Postmark, SendGrid), this isn't tied to one vendor's API.
+password" (a genuine emailed reset link). Mounts at `/admin`. The reset email
+needs a mail service: see "Email to the owner" under commerce for the environment variables
+(`POSTMARK_SERVER_TOKEN` or `SMTP_*`, and `MAIL_FROM`). That setup lives in the commerce engine, so
+for now a shop that has auth but not commerce cannot send the reset email.
 
 To gate any other view (in the host app, or another engine) behind this
 login: `include OsparnaCms::Auth::Authentication` in that controller.

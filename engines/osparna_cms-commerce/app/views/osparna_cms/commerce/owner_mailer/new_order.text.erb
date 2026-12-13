@@ -1,0 +1,19 @@
+A new order was paid.
+
+Order #<%= @order.id %> -- <%= ActiveSupport::NumberHelper.number_to_currency(@order.total_cents / 100.0) %>
+Customer: <%= [@order.customer_name, @order.customer_email].compact.join(" ") %>
+
+Items:
+<% @order.order_items.each do |item| %>
+- <%= item.quantity %> x <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %><% if item.personalization_text.present? %> (personalization: <%= item.personalization_text %>)<% end %>
+<% end %>
+
+Ship to:
+<% if @order.ship_to_lines.any? %>
+<%= @order.ship_to_lines.join("\n") %>
+<% else %>
+No address was saved. Look it up in Stripe.
+<% end %>
+
+Start production or mark it shipped here:
+<%= @admin_url %>

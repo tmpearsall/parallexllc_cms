@@ -1,7 +1,7 @@
 <% content_for(:title) { "Quote requests" } %>
 <main class="shop-admin">
   <h1>Quote requests</h1>
-  <p><%= link_to "Orders", admin_orders_path %> | <%= link_to "Products", admin_products_path %></p>
+  <%= render "osparna_cms/commerce/admin/shared/nav" %>
 
   <p>
     <% { "open" => "Open", "won" => "Won", "lost" => "Lost", "all" => "All" }.each_with_index do |(key, label), i| %>

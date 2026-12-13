@@ -1,0 +1,16 @@
+A new quote request came in.
+
+From: <%= @quote_request.asker %> <<%= @quote_request.email %>>
+Wants: <%= @quote_request.item %>
+Quantity: <%= @quote_request.quantity || "not said" %>
+Number of colors: <%= @quote_request.color_count || "not said" %>
+Colors: <%= @quote_request.colors.presence || "not said" %>
+Needed by: <%= @quote_request.needed_by ? @quote_request.needed_by.strftime("%b %-d, %Y") : "no date" %>
+<% if @quote_request.details.present? %>
+
+Notes from them:
+<%= @quote_request.details %>
+<% end %>
+
+Reply to this email to answer them. Then mark it Quoted here:
+<%= @admin_url %>

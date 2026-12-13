@@ -24,7 +24,7 @@ end
 
 templates = File.join(engine_root, "lib/generators/osparna_cms/commerce/templates")
 
-%w[products variants carts cart_items orders order_items quote_requests].each do |name|
+%w[products variants carts cart_items orders order_items quote_requests shop_settings].each do |name|
   source = ERB.new(File.read(File.join(templates, "create_#{name}.rb.tt"))).result
   Object.class_eval(source)
   Object.const_get("CreateOsparnaCmsCommerce#{name.split('_').map(&:capitalize).join}").new.change

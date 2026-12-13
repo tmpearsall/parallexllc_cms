@@ -1,0 +1,11 @@
+class CreateOsparnaCmsCommerceShopSettings < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    # One row, kept by the owner in the admin. Settings the owner may change live here, not in code.
+    create_table :osparna_cms_commerce_shop_settings do |t|
+      # Where new quote requests and paid orders are emailed. Blank means no emails.
+      t.string :owner_email
+
+      t.timestamps
+    end
+  end
+end

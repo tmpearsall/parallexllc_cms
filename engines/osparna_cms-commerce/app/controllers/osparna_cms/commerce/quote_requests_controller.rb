@@ -22,6 +22,7 @@ module OsparnaCms
 
         @quote_request = QuoteRequest.new(quote_params)
         if @quote_request.save
+          OwnerNotifier.notify(:new_quote_request, @quote_request)
           flash[:quote_email] = @quote_request.email
           redirect_to quote_thanks_path
         else
