@@ -17,5 +17,13 @@
 
   <p>Total: <%= number_to_currency(@cart.total_cents / 100.0) %></p>
 
-  <%= button_to "Checkout", checkout_path, method: :post %>
+  <%= form_with url: checkout_path, method: :post do %>
+    <% if OsparnaCms::Commerce::Cart.contact_columns? %>
+      <p>
+        <%= label_tag :email, "Your email (for your receipt)" %><br>
+        <%= email_field_tag :email, @cart.email, required: true, autocomplete: "email" %>
+      </p>
+    <% end %>
+    <%= submit_tag "Checkout" %>
+  <% end %>
 <% end %>

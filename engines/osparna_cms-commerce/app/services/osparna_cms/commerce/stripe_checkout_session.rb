@@ -13,14 +13,17 @@ module OsparnaCms
       end
 
       def create
-        Stripe::Checkout::Session.create(
+        arguments = {
           mode: "payment",
           line_items: line_items,
           shipping_address_collection: { allowed_countries: OsparnaCms::Commerce.shipping_countries },
           success_url: @success_url,
           cancel_url: @cancel_url,
           metadata: { cart_id: @cart.id }
-        )
+        }
+        # Fills in the email the shopper already gave on the cart page, so she is not asked twice.
+        arguments[:customer_email] = @cart.email if @cart.respond_to?(:email) && @cart.email.present?
+        Stripe::Checkout::Session.create(arguments)
       end
 
       private

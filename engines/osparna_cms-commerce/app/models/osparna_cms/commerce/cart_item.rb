@@ -13,6 +13,8 @@ module OsparnaCms
       validate :quantity_in_stock
 
       before_validation :snapshot_unit_price, on: :create
+      after_save { cart.record_activity }
+      after_destroy { cart.record_activity }
 
       private
 

@@ -5,12 +5,45 @@ module OsparnaCms
     class Cart < ApplicationRecord
       self.table_name_prefix = "osparna_cms_commerce_"
 
+      # A cart with an email and items, left alone this long, is shown to the owner as abandoned.
+      ABANDONED_AFTER = 1.hour
+      EMAIL_FORMAT = /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/
+
       has_many :cart_items, dependent: :destroy
 
       enum :status, { open: 0, converted: 1 }, default: :open
 
+      # A shop installed before this feature has no email columns until it runs the upgrade.
+      def self.contact_columns?
+        table_exists? && column_names.include?("email")
+      end
+
+      # Unpaid carts the owner can write to: has an email, has items, idle for a while.
+      def self.abandoned
+        where(status: :open).where.not(email: [nil, ""])
+                            .where(last_activity_at: ..ABANDONED_AFTER.ago)
+                            .where(id: CartItem.select(:cart_id))
+      end
+
       def total_cents
         cart_items.sum { |item| item.unit_price_cents * item.quantity }
+      end
+
+      # Returns false, saving nothing, when the text is not an email address.
+      def save_email(value)
+        address = value.to_s.strip
+        return false unless address.match?(EMAIL_FORMAT)
+
+        update!(email: address, last_activity_at: Time.current)
+        true
+      end
+
+      def record_activity
+        update_column(:last_activity_at, Time.current) if self.class.column_names.include?("last_activity_at")
+      end
+
+      def contacted?
+        contacted_at.present?
       end
     end
   end
