@@ -21,10 +21,19 @@ OsparnaCms::Commerce::Engine.routes.draw do
       resources :variants, only: %i[create update destroy]
       resources :photos, only: :destroy
     end
-    resources :orders, only: %i[index show update]
+    resources :orders, only: %i[index show update] do
+      resource :receipt, only: :show do
+        post :email
+      end
+    end
     resources :quote_requests, only: %i[index show update]
     resources :abandoned_carts, only: %i[index update]
     resources :supplier_orders, only: %i[index update]
+    resource :catalog_import, only: %i[new create] do
+      get :template
+      post :preview
+    end
+    resources :phone_orders, only: %i[new create]
     resource :settings, only: %i[show update] do
       post :test_email
     end

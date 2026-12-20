@@ -16,6 +16,8 @@ class CreateOsparnaCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecor
       # Who the shop orders this from when a customer buys it. With made_to_order, the payment is held
       # on the card until the owner confirms the supplier has it (see Order#confirm_and_charge).
       t.string :supplier
+      # A shelf the shop groups things on ("Lace front", "Toppers", "Seasonal"). Free text; blank means none.
+      t.string :category
 
       t.timestamps
     end

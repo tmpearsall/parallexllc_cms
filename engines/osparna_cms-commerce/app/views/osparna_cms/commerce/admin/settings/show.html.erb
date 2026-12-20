@@ -18,6 +18,13 @@
     <p><%= f.label :owner_email, "Your email address" %><br>
        <%= f.email_field :owner_email, maxlength: 200, autocomplete: "email",
                          value: params.dig(:shop_setting, :owner_email) || (@setting.persisted? ? @setting.owner_email : OsparnaCms::Commerce::ShopSetting.owner_email) %></p>
+    <% if @setting.has_attribute?(:shop_address) %>
+      <h2>Receipts</h2>
+      <p>This is printed at the top of every receipt you give a customer.</p>
+      <p><%= f.label :shop_address, "Shop address (one line per row)" %><br><%= f.text_area :shop_address, rows: 3 %></p>
+      <p><%= f.label :shop_phone, "Shop phone" %><br><%= f.text_field :shop_phone, maxlength: 40 %></p>
+      <p><%= f.label :receipt_note, "A line at the bottom (optional)" %><br><%= f.text_field :receipt_note, maxlength: 200 %></p>
+    <% end %>
     <p><%= f.submit "Save" %></p>
   <% end %>
 

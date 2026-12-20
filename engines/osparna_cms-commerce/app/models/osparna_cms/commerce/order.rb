@@ -23,7 +23,8 @@ module OsparnaCms
       # Orders that still need the owner to do something.
       scope :needs_work, -> { where(status: %i[held paid in_production]) }
 
-      validates :customer_email, presence: true
+      # A phone order may have no email (not everyone has one). Every other order must.
+      validates :customer_email, presence: true, unless: :phone_order?
       validates :stripe_checkout_session_id, presence: true, uniqueness: true
       # These columns come from the upgrade; a shop that has not run it has neither the column nor the check.
       validates :tracking_number, length: { maximum: 100 }, if: -> { has_attribute?(:tracking_number) }
@@ -39,6 +40,37 @@ module OsparnaCms
 
       def self.hold_released_by_stripe(payment_intent_id)
         find_by(stripe_payment_intent_id: payment_intent_id, status: :held)&.update(status: :cancelled)
+      end
+
+      def phone_order?
+        has_attribute?(:source) && source == "phone"
+      end
+
+      def self.phone_columns?
+        column_names.include?("source")
+      end
+
+      # What a receipt says about how it was paid.
+      def payment_label
+        (has_attribute?(:payment_method) && payment_method.presence) || "Card (Stripe)"
+      end
+
+      def paid_on
+        (has_attribute?(:paid_at) && paid_at) || created_at
+      end
+
+      # A receipt exists once the money has been taken.
+      def receipt_available?
+        paid? || in_production? || fulfilled?
+      end
+
+      # Lines on a receipt: a line the supplier could not supply was not charged, so it is left off.
+      def receipt_items
+        order_items.reject(&:supplier_out?)
+      end
+
+      def amount_paid_cents
+        captured_cents || total_cents
       end
 
       def status_label
@@ -97,7 +129,7 @@ module OsparnaCms
 
         amount = amount_to_charge_cents
         Stripe::PaymentIntent.capture(stripe_payment_intent_id, { amount_to_capture: amount })
-        update(status: :paid, captured_cents: amount)
+        update({ status: :paid, captured_cents: amount }.merge(has_attribute?(:paid_at) ? { paid_at: Time.current } : {}))
       rescue Stripe::StripeError => e
         refuse("Stripe could not charge this payment: #{e.message} The order is still on hold.")
       end

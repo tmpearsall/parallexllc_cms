@@ -20,4 +20,6 @@ Gem::Specification.new do |spec|
 
   spec.add_dependency "rails", ">= 7.1"
   spec.add_dependency "stripe", "~> 13.0"
+  # The catalog import reads CSV; csv stops being a default gem in Ruby 3.4.
+  spec.add_dependency "csv"
 end

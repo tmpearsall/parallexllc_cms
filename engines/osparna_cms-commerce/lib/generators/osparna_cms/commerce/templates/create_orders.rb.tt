@@ -21,6 +21,12 @@ class CreateOsparnaCmsCommerceOrders < ActiveRecord::Migration[<%= ActiveRecord:
       # Set when the card was only held, not charged: the id of Stripe's payment, and what was finally charged.
       t.string :stripe_payment_intent_id
       t.integer :captured_cents
+      # "web" or "phone". For a phone order paid outside Stripe, how it was paid (Cash, Check...).
+      t.string :source, null: false, default: "web"
+      t.string :customer_phone
+      t.string :payment_method
+      # When the money was taken. Used on receipts.
+      t.datetime :paid_at
 
       t.timestamps
     end

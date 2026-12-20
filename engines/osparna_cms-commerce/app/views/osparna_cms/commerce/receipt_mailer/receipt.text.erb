@@ -1,0 +1,15 @@
+<%= @header.join("\n") %>
+
+RECEIPT -- Order #<%= @order.id %>
+Date paid: <%= @order.paid_on.strftime("%B %-d, %Y") %>
+
+Customer: <%= [@order.customer_name, @order.customer_email].compact_blank.join(", ") %>
+<% if @order.ship_to_lines.any? %>Ship to: <%= @order.ship_to_lines.join(", ") %>
+<% end %>
+<% @order.receipt_items.each do |item| %>
+<%= item.quantity %> x <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %>  <%= ActiveSupport::NumberHelper.number_to_currency(item.unit_price_cents * item.quantity / 100.0) %>
+<% end %>
+
+Total paid: <%= ActiveSupport::NumberHelper.number_to_currency(@order.amount_paid_cents / 100.0) %>
+Paid by: <%= @order.payment_label %>
+<%= @note %>

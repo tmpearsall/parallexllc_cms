@@ -7,6 +7,10 @@
   <p><%= f.label :name %><br><%= f.text_field :name %></p>
   <p><%= f.label :brand %><br><%= f.text_field :brand %></p>
   <p><%= f.label :description %><br><%= f.text_area :description, rows: 5 %></p>
+  <% if product.has_attribute?(:category) %>
+    <p><%= f.label :category, "Category (a shelf to group it on, such as Lace front or Toppers)" %><br><%= f.text_field :category, list: "category_list" %>
+      <datalist id="category_list"><% OsparnaCms::Commerce::Product.categories.each do |c| %><option value="<%= c %>"><% end %></datalist></p>
+  <% end %>
   <p><%= f.label :price_dollars, "Price (dollars)" %><br><%= f.text_field :price_dollars, inputmode: "decimal" %></p>
   <p><%= f.label :photos, "Add photos" %><br><%= f.file_field :photos, multiple: true, accept: "image/*" %></p>
   <p><label><%= f.check_box :active %> Show in the shop</label></p>
@@ -20,6 +24,15 @@
   <p><label><%= f.check_box :personalization_enabled %> Let buyers add a personal note at checkout</label></p>
   <% if product.has_attribute?(:try_on_enabled) %>
     <p><label><%= f.check_box :try_on_enabled %> Offer on the virtual try-on (uses the first photo)</label></p>
+  <% end %>
+  <% if product.new_record? %>
+    <h2>First option</h2>
+    <p>One row per color and length people can buy. You can add more after saving.</p>
+    <p><label>Color <%= text_field_tag "option[color]", params.dig(:option, :color) %></label>
+       <label>Length (inches) <%= number_field_tag "option[length_inches]", params.dig(:option, :length_inches), style: "width:5rem" %></label></p>
+    <p><label>Item number (SKU) <%= text_field_tag "option[sku]", params.dig(:option, :sku) %></label>
+       <label>How many in stock <%= number_field_tag "option[stock_quantity]", params.dig(:option, :stock_quantity) || 0, min: 0, style: "width:5rem" %></label>
+       <label>Price for this option, if different <%= text_field_tag "option[price_dollars]", params.dig(:option, :price_dollars), size: 7, inputmode: "decimal" %></label></p>
   <% end %>
   <p><%= f.submit "Save" %> <%= link_to "Back to products", admin_products_path %></p>
 <% end %>

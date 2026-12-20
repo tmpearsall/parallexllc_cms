@@ -1,5 +1,12 @@
 <h1>Shop</h1>
 
+<% if @categories.any? %>
+  <p>
+    <%= link_to "All", products_path %>
+    <% @categories.each do |name| %> | <%= link_to name, products_path(category: name) %><% end %>
+  </p>
+<% end %>
+
 <div id="product-grid">
   <% @products.each do |product| %>
     <div class="product-card">

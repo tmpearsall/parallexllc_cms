@@ -9,9 +9,16 @@ module OsparnaCms
       has_many_attached :photos
 
       validates :name, presence: true
+      before_validation { self.category = category.to_s.squish.presence if has_attribute?(:category) }
       validates :base_price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
       scope :active, -> { where(active: true) }
+
+      def self.categories
+        return [] unless column_names.include?("category")
+
+        active.where.not(category: [nil, ""]).distinct.order(:category).pluck(:category)
+      end
 
       # Ordered from a supplier when someone buys it, rather than kept on the shelf.
       def supplier_ordered?

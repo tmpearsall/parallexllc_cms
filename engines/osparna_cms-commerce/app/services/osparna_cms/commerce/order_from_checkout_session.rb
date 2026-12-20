@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "order_lines"
+
 module OsparnaCms
   module Commerce
     # Turns a completed Stripe Checkout Session into a real Order -- called from the
@@ -16,13 +18,16 @@ module OsparnaCms
         cart = Cart.find_by(id: @stripe_session.metadata["cart_id"])
         return unless cart
 
+        @cart_source = cart.try(:source)
+        @cart_phone = cart.try(:customer_phone)
+
         order = ActiveRecord::Base.transaction do
           held = cart.needs_hold?
           order = Order.create!(order_attributes(held))
 
           cart.cart_items.includes(variant: :product).each do |item|
-            order.order_items.create!(order_item_attributes(item))
-            item.variant.decrement!(:stock_quantity, item.quantity) unless item.variant.product.made_to_order
+            order.order_items.create!(OrderLines.attributes_for(item))
+            OrderLines.take_from_stock(item)
           end
 
           cart.update!(status: :converted)
@@ -43,24 +48,6 @@ module OsparnaCms
         Rails.logger&.error("[osparna_cms commerce] owner email (new_order) skipped: #{e.class}: #{e.message}")
       end
 
-      # What the line records. Supplier fields are skipped on a shop that has not run the upgrade, because
-      # the customer has already paid and the order must still save.
-      def order_item_attributes(item)
-        product = item.variant.product
-        attributes = {
-          product_name: product.name,
-          variant_label: item.variant.label,
-          personalization_text: item.personalization_text,
-          quantity: item.quantity,
-          unit_price_cents: item.unit_price_cents
-        }
-        if product.supplier_ordered?
-          attributes[:supplier] = product.supplier
-          attributes[:supplier_status] = "needs_ordering"
-        end
-        attributes.slice(*OrderItem.column_names.map(&:to_sym))
-      end
-
       def order_attributes(held = false)
         attributes = {
           customer_email: @stripe_session.customer_details&.email || @stripe_session.customer_email,
@@ -68,6 +55,10 @@ module OsparnaCms
           stripe_checkout_session_id: @stripe_session.id,
           total_cents: @stripe_session.amount_total,
           status: held ? :held : :paid,
+          paid_at: (Time.current unless held),
+          source: @cart_source,
+          customer_phone: @cart_phone,
+          payment_method: "Card (Stripe)",
           stripe_payment_intent_id: (read(@stripe_session, :payment_intent) if held)
         }.merge(shipping_attributes)
 

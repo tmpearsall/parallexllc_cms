@@ -1,6 +1,8 @@
 <p>
   <%= link_to "Products", admin_products_path %> | <%= link_to "Orders", admin_orders_path %>
   <% if OsparnaCms::Commerce::QuoteRequest.table_exists? %> | <%= link_to "Quote requests", admin_quote_requests_path %><% end %>
+  | <%= link_to "Import products", new_admin_catalog_import_path %>
+  <% if OsparnaCms::Commerce::Order.phone_columns? %> | <%= link_to "Take a phone order", new_admin_phone_order_path %><% end %>
   <% if OsparnaCms::Commerce::OrderItem.supplier_columns? %> | <%= link_to "To order from suppliers", admin_supplier_orders_path %><% end %>
   <% if OsparnaCms::Commerce::Cart.contact_columns? %> | <%= link_to "Abandoned carts", admin_abandoned_carts_path %><% end %>
   <% if OsparnaCms::Commerce::ShopSetting.table_exists? %> | <%= link_to "Settings", admin_settings_path %><% end %>

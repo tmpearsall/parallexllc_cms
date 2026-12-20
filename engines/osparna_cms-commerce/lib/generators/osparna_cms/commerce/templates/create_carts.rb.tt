@@ -8,6 +8,9 @@ class CreateOsparnaCmsCommerceCarts < ActiveRecord::Migration[<%= ActiveRecord::
       t.datetime :last_activity_at
       # Set by the owner after she has written to the shopper. Nothing is ever sent automatically.
       t.datetime :contacted_at
+      # "web" for a cart a shopper made, "phone" for one the owner made while taking an order by phone.
+      t.string :source, null: false, default: "web"
+      t.string :customer_phone
 
       t.timestamps
     end

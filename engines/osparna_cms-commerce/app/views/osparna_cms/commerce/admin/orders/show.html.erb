@@ -12,6 +12,7 @@
   <p>
     <% if @order.customer_name.present? %><%= @order.customer_name %><br><% end %>
     <%= @order.customer_email %>
+    <% if @order.has_attribute?(:customer_phone) && @order.customer_phone.present? %><br><%= @order.customer_phone %><% end %>
   </p>
 
   <h2>Ship to</h2>
@@ -44,7 +45,9 @@
   <% else %>
     <p><strong>Total paid: <%= number_to_currency((@order.captured_cents || @order.total_cents) / 100.0) %></strong></p>
   <% end %>
-  <p>Stripe reference: <code><%= @order.stripe_checkout_session_id %></code></p>
+  <p>Stripe reference: <code><%= @order.stripe_checkout_session_id %></code>
+     <% if @order.phone_order? %>(phone order, paid by <%= @order.payment_label %>)<% end %></p>
+  <% if @order.receipt_available? %><p><%= link_to "Print or email a receipt", admin_order_receipt_path(@order) %></p><% end %>
 
   <% if @order.fulfilled? %>
     <h2>Shipped</h2>

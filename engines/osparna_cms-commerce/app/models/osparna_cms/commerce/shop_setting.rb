@@ -14,11 +14,30 @@ module OsparnaCms
         self.shop_name = shop_name.to_s.squish.presence
       end
 
+      before_validation do
+        self.shop_phone = shop_phone.to_s.squish.presence if has_attribute?(:shop_phone)
+        self.receipt_note = receipt_note.to_s.squish.presence if has_attribute?(:receipt_note)
+        self.shop_address = shop_address.to_s.strip.presence if has_attribute?(:shop_address)
+      end
+
       validates :shop_name, length: { maximum: 80 }, allow_nil: true
 
       validates :owner_email, length: { maximum: 200 },
                               format: { with: URI::MailTo::EMAIL_REGEXP, message: "does not look like an email address" },
                               allow_nil: true
+
+      # Lines for the top of a receipt, from what the owner saved in settings.
+      def self.receipt_header
+        row = table_exists? ? order(:id).first : nil
+        lines = [shop_name, (row.shop_address.to_s.lines.map(&:strip) if row&.has_attribute?(:shop_address)),
+                 (row.shop_phone if row&.has_attribute?(:shop_phone))]
+        lines.flatten.compact_blank
+      end
+
+      def self.receipt_note
+        row = table_exists? ? order(:id).first : nil
+        row.receipt_note if row&.has_attribute?(:receipt_note)
+      end
 
       # The row to show and save. Not saved until the owner saves it.
       def self.current

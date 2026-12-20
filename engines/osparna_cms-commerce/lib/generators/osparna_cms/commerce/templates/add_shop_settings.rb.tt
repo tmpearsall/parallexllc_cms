@@ -6,6 +6,9 @@ class AddShopSettingsToOsparnaCmsCommerce < ActiveRecord::Migration[<%= ActiveRe
       create_table :osparna_cms_commerce_shop_settings do |t|
         t.string :owner_email
         t.string :shop_name
+        t.text :shop_address
+        t.string :shop_phone
+        t.string :receipt_note
 
         t.timestamps
       end

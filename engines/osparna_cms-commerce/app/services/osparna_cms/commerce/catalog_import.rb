@@ -1,0 +1,197 @@
+# frozen_string_literal: true
+
+require "csv"
+
+module OsparnaCms
+  module Commerce
+    # Reads a spreadsheet saved as CSV in the shop's catalog format and turns it into products and
+    # options. It first reads the sheet without saving anything (so the owner can check it), then saves.
+    #
+    # One row is one buyable option. The item number (sku) says which option a row is, so the same
+    # sheet can be loaded again later: rows whose sku already exists are skipped, or only their price
+    # and stock are updated, and nothing the owner typed into a product (its name, description,
+    # photos) is ever overwritten.
+    class CatalogImport
+      COLUMNS = {
+        "sku" => "Item number. Required. Must be different for every row.",
+        "product_name" => "Required. Rows with the same name become options of one product.",
+        "brand" => "Optional.",
+        "category" => "Optional. A shelf to group on, such as Lace front or Toppers.",
+        "description" => "Optional.",
+        "price" => "Price in dollars for the product, like 129.00. Required on the first row of a product.",
+        "color" => "Optional.",
+        "length_inches" => "Optional whole number.",
+        "option_price" => "Optional. Use only if this option costs different from the product price.",
+        "stock" => "How many you have. Whole number, default 0. Ignored for items ordered from a supplier.",
+        "order_type" => "stocked (you keep it), supplier (you order it when it sells) or made_here (you make it). Default stocked.",
+        "supplier" => "Required when order_type is supplier.",
+        "active" => "yes or no. no hides it from the shop. Default yes."
+      }.freeze
+      ORDER_TYPES = %w[stocked supplier made_here].freeze
+      MAX_ROWS = 500
+
+      Row = Struct.new(:line, :sku, :product_name, :action, :message, :data, keyword_init: true) do
+        def error?
+          action == :error
+        end
+      end
+
+      Result = Struct.new(:rows, :fatal, keyword_init: true) do
+        def counts
+          rows.group_by(&:action).transform_values(&:size)
+        end
+
+        def errors?
+          fatal.present? || rows.any?(&:error?)
+        end
+      end
+
+      # A sample sheet the owner can start from.
+      def self.template_csv
+        CSV.generate do |csv|
+          csv << COLUMNS.keys
+          csv << ["BOB-BLK-12", "Classic bob", "Acme", "Lace front", "Soft, easy to wear.", "129.00", "Black", "12", "", "3", "stocked", "", "yes"]
+          csv << ["BOB-BRN-12", "Classic bob", "", "", "", "", "Brown", "12", "", "2", "stocked", "", "yes"]
+          csv << ["LONG-BLD-20", "Long wave", "Acme", "Toppers", "", "249.00", "Blonde", "20", "", "", "supplier", "Acme Hair", "yes"]
+        end
+      end
+
+      def initialize(text, update_existing: false)
+        @text = text.to_s.sub(/\A\uFEFF/, "")
+        @update_existing = update_existing
+      end
+
+      # Reads and checks the sheet. Saves nothing.
+      def preview
+        table = parse
+        return table if table.is_a?(Result)
+
+        seen_skus = {}
+        first_price = {}
+        rows = table.each_with_index.map do |raw, index|
+          check(raw.to_h.transform_values { |v| v.to_s.strip }, index + 2, seen_skus, first_price)
+        end
+        Result.new(rows: rows)
+      end
+
+      # Saves what preview found fine. Returns counts. Rows with errors are left out.
+      def apply!
+        result = preview
+        return result if result.fatal
+
+        counts = Hash.new(0)
+        ActiveRecord::Base.transaction do
+          result.rows.each do |row|
+            next if row.error? || row.action == :skip
+
+            row.action == :update ? update_option(row) : create_option(row)
+            counts[row.action] += 1
+          end
+        end
+        counts
+      end
+
+      private
+
+      def parse
+        table = CSV.parse(@text, headers: true, header_converters: ->(h) { h.to_s.strip.downcase.tr(" ", "_") })
+        missing = %w[sku product_name] - table.headers.compact
+        return Result.new(rows: [], fatal: "The sheet has no #{missing.join(' or ')} column. Start from the template.") if missing.any?
+        return Result.new(rows: [], fatal: "The sheet has no rows.") if table.empty?
+        return Result.new(rows: [], fatal: "The sheet has more than #{MAX_ROWS} rows. Load it in parts.") if table.size > MAX_ROWS
+
+        table
+      rescue CSV::MalformedCSVError => e
+        Result.new(rows: [], fatal: "The file could not be read as a CSV (#{e.message}). Save the sheet as CSV and try again.")
+      end
+
+      def check(data, line, seen_skus, first_price)
+        sku = data["sku"].to_s
+        name = data["product_name"].to_s
+        problem =
+          if sku.empty? then "Item number is blank."
+          elsif name.empty? then "Product name is blank."
+          elsif seen_skus[sku.downcase] then "Item number #{sku} is used on line #{seen_skus[sku.downcase]} too."
+          end
+        seen_skus[sku.downcase] ||= line unless sku.empty?
+        problem ||= value_problem(data, name, first_price)
+        return row(line, data, :error, problem) if problem
+
+        existing = Variant.find_by(sku: sku) if sku.present?
+        if existing
+          return row(line, data, :skip, "Already in the shop. Left alone.") unless @update_existing
+
+          row(line, data, :update, "Price and stock will be updated.")
+        else
+          row(line, data, :create, product_exists?(name) ? "Added as an option of #{name}." : "New product.")
+        end
+      end
+
+      def value_problem(data, name, first_price)
+        return "order_type must be stocked, supplier or made_here." unless ORDER_TYPES.include?(order_type(data))
+        return "A supplier name is needed when order_type is supplier." if order_type(data) == "supplier" && data["supplier"].to_s.empty?
+        return "stock must be a whole number." unless data["stock"].to_s.empty? || data["stock"].match?(/\A\d+\z/)
+        return "length_inches must be a whole number." unless data["length_inches"].to_s.empty? || data["length_inches"].match?(/\A\d+\z/)
+        return "active must be yes or no." unless data["active"].to_s.empty? || %w[yes no].include?(data["active"].downcase)
+        return "option_price is not a price like 129.00." if data["option_price"].to_s != "" && dollars(data["option_price"]).nil?
+
+        key = name.downcase
+        price = data["price"].to_s
+        return "price is not a price like 129.00." if price != "" && dollars(price).nil?
+
+        first_price[key] = true if price != ""
+        return "A price is needed on the first row of #{name}." if !first_price[key] && !product_exists?(name)
+
+        nil
+      end
+
+      def row(line, data, action, message)
+        Row.new(line: line, sku: data["sku"], product_name: data["product_name"], action: action, message: message, data: data)
+      end
+
+      def order_type(data)
+        data["order_type"].to_s.empty? ? "stocked" : data["order_type"].downcase
+      end
+
+      def dollars(text)
+        OsparnaCms::Commerce.dollars_to_cents(text.to_s.delete("$,"))
+      end
+
+      def product_exists?(name)
+        Product.where("lower(name) = ?", name.downcase).exists?
+      end
+
+      def create_option(row)
+        data = row.data
+        product = Product.where("lower(name) = ?", data["product_name"].downcase).first || create_product(data)
+        product.variants.create!(variant_attributes(data, product))
+      end
+
+      def create_product(data)
+        attrs = { name: data["product_name"], brand: data["brand"].presence, description: data["description"].presence,
+                  base_price_cents: dollars(data["price"]), active: data["active"].to_s.downcase != "no" }
+        attrs[:category] = data["category"].presence if Product.column_names.include?("category")
+        type = order_type(data)
+        attrs[:made_to_order] = type != "stocked" if Product.column_names.include?("made_to_order")
+        attrs[:supplier] = (data["supplier"] if type == "supplier") if Product.column_names.include?("supplier")
+        Product.create!(attrs.compact)
+      end
+
+      def variant_attributes(data, product)
+        stock = product.made_to_order ? 0 : data["stock"].to_i
+        { sku: data["sku"], color: data["color"].presence, length_inches: data["length_inches"].presence&.to_i,
+          price_cents: data["option_price"].present? ? dollars(data["option_price"]) : nil, stock_quantity: stock }
+      end
+
+      # Only what is about the option itself. The product's own fields are never touched.
+      def update_option(row)
+        data = row.data
+        variant = Variant.find_by!(sku: data["sku"])
+        changes = {}
+        changes[:price_cents] = dollars(data["option_price"]) if data["option_price"].present?
+        changes[:stock_quantity] = data["stock"].to_i if data["stock"].present? && !variant.product.made_to_order
+        variant.update!(changes) if changes.any?
+      end
+    end
+  end
+end

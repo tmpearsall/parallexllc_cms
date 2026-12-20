@@ -19,7 +19,7 @@ module OsparnaCms
           if @product.save
             attach_photos
             # Every product needs at least one variant row to be buyable, even a bare one.
-            @product.variants.create!(stock_quantity: 0)
+            @product.variants.create!(first_option_params)
             if @product.try(:made_to_order)
               redirect_to admin_products_path, notice: "Saved. It is for sale now."
             else
@@ -50,9 +50,17 @@ module OsparnaCms
         def product_params
           permitted = %i[name brand description price_dollars personalization_enabled active]
           permitted << :try_on_enabled if Product.column_names.include?("try_on_enabled")
+          permitted << :category if Product.column_names.include?("category")
           permitted << :supplier if Product.column_names.include?("supplier")
           permitted << :made_to_order if Product.column_names.include?("made_to_order")
           params.require(:product).permit(*permitted)
+        end
+
+        # The first option on the new-product form. Anything left blank falls back to a bare, 0-stock option.
+        def first_option_params
+          option = params.fetch(:option, {}).permit(:color, :length_inches, :sku, :stock_quantity, :price_dollars)
+          option[:stock_quantity] = option[:stock_quantity].presence || 0
+          option
         end
 
         def attach_photos
