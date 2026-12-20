@@ -1,0 +1,5 @@
+# A shopper's account. Orders are matched to it by the email address on the order, and sign-in needs
+# the email confirmed first, so a shopper only ever sees orders placed with an address she owns.
+class Customer < ApplicationRecord
+  devise :database_authenticatable, :registerable, :confirmable, :recoverable, :rememberable, :validatable
+end

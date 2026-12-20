@@ -1,5 +1,12 @@
 <h1>Your Cart</h1>
 
+<% if customer_accounts? %>
+  <p>
+    <% if signed_in_customer %><%= link_to "Your account", account_path %>
+    <% else %>You can check out as a guest, or <%= link_to "sign in", main_app.new_customer_session_path %> or <%= link_to "make an account", main_app.new_customer_registration_path %>.<% end %>
+  </p>
+<% end %>
+
 <% if @cart.nil? || @cart.cart_items.none? %>
   <p>Your cart is empty.</p>
 <% else %>
@@ -21,7 +28,7 @@
     <% if OsparnaCms::Commerce::Cart.contact_columns? %>
       <p>
         <%= label_tag :email, "Your email (for your receipt)" %><br>
-        <%= email_field_tag :email, @cart.email, required: true, autocomplete: "email" %>
+        <%= email_field_tag :email, @cart.email.presence || signed_in_customer&.email, required: true, autocomplete: "email" %>
       </p>
     <% end %>
     <%= submit_tag "Checkout" %>

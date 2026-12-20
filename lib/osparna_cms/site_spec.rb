@@ -10,15 +10,16 @@ module OsparnaCms
     EMAIL_FORMAT = /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/
     HEX_FORMAT = /\A#?([0-9a-f]{3}|[0-9a-f]{6})\z/i
 
-    attr_reader :name, :domain, :host, :engines, :admin_email, :palette, :path
+    attr_reader :name, :domain, :host, :engines, :admin_email, :palette, :path, :customer_accounts
 
-    def initialize(name:, domain:, host:, engines: [], admin_email: nil, palette: nil, path: ".")
+    def initialize(name:, domain:, host:, engines: [], admin_email: nil, palette: nil, path: ".", customer_accounts: false)
       @name = name.to_s.strip
       @domain = domain.to_s.strip.downcase
       @host = OsparnaCms::Hosts.normalize(host)
       @engines = Array(engines).map { |e| e.to_s.strip }.reject(&:empty?).uniq
       @admin_email = admin_email.to_s.strip
       @palette = palette.to_s.strip
+      @customer_accounts = customer_accounts ? true : false
       @path = path.to_s.strip.empty? ? "." : path.to_s.strip
     end
 
@@ -31,6 +32,7 @@ module OsparnaCms
       unknown = engines - OsparnaCms::ENGINES.keys
       list << "Unknown feature(s): #{unknown.join(', ')}. Available: #{OsparnaCms::ENGINES.keys.join(', ')}." if unknown.any?
       list << "The posts feature needs the auth feature, so the owner can sign in to write." if engines.include?("posts") && !engines.include?("auth")
+      list << "Customer accounts need the commerce feature." if customer_accounts && !engines.include?("commerce")
       list << "The admin email does not look like an email address." if !admin_email.empty? && !admin_email.match?(EMAIL_FORMAT)
       list << "The admin email only applies with the auth feature." if !admin_email.empty? && !engines.include?("auth")
       list << "The color should be a hex value such as #4169ff." if !palette.empty? && !palette.match?(HEX_FORMAT)
@@ -50,6 +52,7 @@ module OsparnaCms
     def to_argv
       argv = ["new", name, "--domain", domain, "--host", host, "--path", path]
       argv += ["--with", *engines] if engines.any?
+      argv << "--customer-accounts" if customer_accounts
       argv += ["--admin-email", admin_email] unless admin_email.empty?
       argv += ["--palette", palette.start_with?("#") ? palette : "##{palette}"] unless palette.empty?
       argv

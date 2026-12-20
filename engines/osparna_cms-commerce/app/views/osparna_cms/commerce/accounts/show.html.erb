@@ -1,0 +1,51 @@
+<% content_for(:title) { "Your account" } %>
+<main class="shop-account">
+  <h1>Your account</h1>
+  <p>
+    Signed in as <%= @customer.email %>.
+    <%= link_to "Change email or password", main_app.edit_customer_registration_path %> |
+    <%= button_to "Sign out", main_app.destroy_customer_session_path, method: :delete, form: { style: "display:inline" } %>
+  </p>
+
+  <h2>Your orders</h2>
+  <% if @orders.empty? %>
+    <p>No orders yet.</p>
+  <% else %>
+    <table>
+      <thead><tr><th>Placed</th><th>Items</th><th>Total</th><th>Status</th><th>Tracking</th></tr></thead>
+      <tbody>
+        <% @orders.includes(:order_items).each do |order| %>
+          <tr>
+            <td><%= order.created_at.strftime("%b %-d, %Y") %></td>
+            <td>
+              <% order.order_items.each do |item| %>
+                <%= item.quantity %> x <%= item.product_name %> <%= item.variant_label %><br>
+              <% end %>
+            </td>
+            <td><%= number_to_currency(order.total_cents / 100.0) %></td>
+            <td><%= order.status_label %></td>
+            <td>
+              <% if order.respond_to?(:tracking_number) && order.tracking_number.present? %>
+                <%= [order.tracking_carrier, order.tracking_number].compact_blank.join(" ") %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+
+  <h2>Delivery address</h2>
+  <%= form_with model: @customer, url: account_path, method: :patch, scope: :customer do |f| %>
+    <% { shipping_name: "Name", shipping_line1: "Address", shipping_line2: "Apartment, suite",
+         shipping_city: "City", shipping_state: "State", shipping_postal_code: "ZIP", shipping_country: "Country" }.each do |field, label| %>
+      <p><%= f.label field, label %><br><%= f.text_field field %></p>
+    <% end %>
+    <%= f.submit "Save address" %>
+  <% end %>
+
+  <h2>Delete your account</h2>
+  <p>This removes your sign-in and saved address. Orders you placed stay on record with the shop.</p>
+  <%= button_to "Delete my account", main_app.customer_registration_path, method: :delete,
+        data: { turbo_confirm: "Delete your account? This cannot be undone." } %>
+</main>

@@ -5,6 +5,8 @@ OsparnaCms::Commerce::Engine.routes.draw do
   resource :cart, only: %i[show]
   resources :cart_items, only: %i[create update destroy]
   resource :checkout, only: %i[create]
+  # Shopper accounts (needs the customer_accounts generator; a 404 otherwise).
+  resource :account, only: %i[show update]
   post "webhooks/stripe", to: "webhooks#stripe"
   get "checkout/success", to: "checkouts#success", as: :checkout_success
 

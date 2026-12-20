@@ -17,6 +17,9 @@ module OsparnaCms
         "fulfilled" => "Shipped", "cancelled" => "Cancelled"
       }.freeze
 
+      # A shopper's orders: the ones placed with her email address, whatever the capitals.
+      scope :for_email, ->(email) { where("lower(customer_email) = ?", email.to_s.strip.downcase) }
+
       # Orders that still need the owner to do something.
       scope :needs_work, -> { where(status: %i[paid in_production]) }
 

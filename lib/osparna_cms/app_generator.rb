@@ -9,7 +9,7 @@ module OsparnaCms
   # requested engine by adding it to the generated app's Gemfile and running that
   # engine's own install generator.
   class AppGenerator
-    def initialize(app_name:, engines:, path:, domain:, host: "other", admin_email: nil, palette: nil)
+    def initialize(app_name:, engines:, path:, domain:, host: "other", admin_email: nil, palette: nil, customer_accounts: false)
       @app_name = app_name
       @engines = engines
       @app_path = File.expand_path(File.join(path, app_name))
@@ -17,6 +17,7 @@ module OsparnaCms
       @host = OsparnaCms::Hosts.normalize(host)
       @admin_email = admin_email
       @palette = palette
+      @customer_accounts = customer_accounts
     end
 
     def call
@@ -26,10 +27,13 @@ module OsparnaCms
       raise OsparnaCms::Error, "Missing --domain -- every generated app needs to know where it's actually deployed " \
         "(production's host-authorization allowlist, and every _url helper: mailers, Stripe redirect URLs, canonical links)." if @domain.empty?
 
+      raise OsparnaCms::Error, "Customer accounts need the commerce engine (--with commerce)." if @customer_accounts && !@engines.include?("commerce")
+
       run_rails_new
       configure_domain
       generate_seo_layout
       @engines.each { |name| mount_engine(name) }
+      add_customer_accounts if @customer_accounts
       generate_palette unless @palette.to_s.strip.empty?
       generate_render_blueprint if @host == "render"
 
@@ -204,6 +208,17 @@ module OsparnaCms
     def run_rails_new
       puts "Generating Rails app: #{@app_name}"
       system("rails", "new", @app_path, exception: true)
+    end
+
+    # Devise gives shoppers sign-up, email confirmation, sign-in and password reset. The generator
+    # puts the Customer model in the shop's own app, as Devise expects.
+    def add_customer_accounts
+      puts "Adding customer accounts (Devise)"
+      File.open(File.join(@app_path, "Gemfile"), "a") { |f| f.puts %(gem "devise") }
+      Dir.chdir(@app_path) do
+        system("bundle", "install", exception: true)
+        system("bin/rails", "generate", "osparna_cms:commerce:customer_accounts", exception: true)
+      end
     end
 
     def mount_engine(name)

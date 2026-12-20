@@ -22,6 +22,8 @@ module OsparnaCms
         "(render.yaml); the others get plain steps. Asked for if left out."
     method_option :admin_email, type: :string, default: nil,
       desc: "Seeds the site operator's account with this email (only used if --with auth)."
+    method_option :customer_accounts, type: :boolean, default: false,
+      desc: "Let shoppers make an account (sign in, order history, saved address) using Devise. Needs --with commerce."
     method_option :palette, type: :string, default: nil,
       desc: "A seed hex color (e.g. --palette '#4169ff') -- writes a real, distinct color palette " \
         "into app/assets/stylesheets/palette.css instead of leaving the app unstyled default Rails."
@@ -34,7 +36,8 @@ module OsparnaCms
       raise OsparnaCms::Error, "Missing --host. Choose one of: #{OsparnaCms::Hosts::NAMES.join(', ')}." if host.empty?
 
       AppGenerator.new(app_name: app_name, engines: options[:with], path: options[:path],
-        domain: domain, host: host, admin_email: options[:admin_email], palette: options[:palette]).call
+        domain: domain, host: host, admin_email: options[:admin_email], palette: options[:palette],
+        customer_accounts: options[:customer_accounts]).call
     end
 
     no_commands do

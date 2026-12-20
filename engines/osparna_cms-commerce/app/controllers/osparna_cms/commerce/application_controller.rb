@@ -10,9 +10,18 @@ module OsparnaCms
       layout "application"
       protect_from_forgery with: :exception
 
-      helper_method :current_cart
+      helper_method :current_cart, :customer_accounts?, :signed_in_customer
 
       private
+
+      # True when this shop has shopper accounts set up (Devise with a :customer mapping).
+      def customer_accounts?
+        defined?(::Devise) && ::Devise.mappings.key?(:customer)
+      end
+
+      def signed_in_customer
+        current_customer if customer_accounts?
+      end
 
       def current_cart
         @current_cart ||= session[:osparna_cms_commerce_cart_id].then { |id| id && Cart.open.find_by(id: id) }

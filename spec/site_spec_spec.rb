@@ -22,6 +22,13 @@ RSpec.describe OsparnaCms::SiteSpec do
     expect(build(engines: %w[posts]).errors.join).to include("needs the auth feature")
   end
 
+  it "puts customer accounts on the command line, and needs commerce" do
+    shop = build(engines: %w[commerce], customer_accounts: true)
+    expect(shop.errors).to eq([])
+    expect(shop.to_argv).to include("--customer-accounts")
+    expect(build(customer_accounts: true).errors.join).to include("commerce")
+  end
+
   it "checks the admin email and color" do
     expect(build(admin_email: "bad").errors.join).to include("email address")
     expect(build(palette: "blue").errors.join).to include("hex")
