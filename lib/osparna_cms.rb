@@ -20,4 +20,6 @@ end
 require_relative "osparna_cms/palette"
 require_relative "osparna_cms/hosts"
 require_relative "osparna_cms/app_generator"
+require_relative "osparna_cms/site_spec"
+require_relative "osparna_cms/builder"
 require_relative "osparna_cms/cli"
