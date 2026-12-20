@@ -30,6 +30,7 @@
           <td>
             <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %>
             <% if item.personalization_text.present? %><br><strong>Personalization:</strong> <%= item.personalization_text %><% end %>
+            <% if item.has_attribute?(:supplier) && item.supplier.present? %><br>From <%= item.supplier %>: <%= OsparnaCms::Commerce::OrderItem::SUPPLIER_STATUSES[item.supplier_status] %><% end %>
           </td>
           <td><%= item.quantity %></td>
           <td><%= number_to_currency(item.unit_price_cents / 100.0) %></td>
@@ -38,7 +39,11 @@
       <% end %>
     </tbody>
   </table>
-  <p><strong>Total paid: <%= number_to_currency(@order.total_cents / 100.0) %></strong></p>
+  <% if @order.held? %>
+    <p><strong>Held on the card: <%= number_to_currency(@order.total_cents / 100.0) %></strong> (not charged yet)</p>
+  <% else %>
+    <p><strong>Total paid: <%= number_to_currency((@order.captured_cents || @order.total_cents) / 100.0) %></strong></p>
+  <% end %>
   <p>Stripe reference: <code><%= @order.stripe_checkout_session_id %></code></p>
 
   <% if @order.fulfilled? %>
@@ -52,6 +57,23 @@
   <% elsif @order.cancelled? %>
     <h2>Cancelled</h2>
     <p>This order was cancelled. If the customer paid, refund them in Stripe.</p>
+  <% elsif @order.held? %>
+    <h2>Payment on hold</h2>
+    <p>The customer's card is held, not charged. The hold runs out around <%= @order.hold_expires_at.strftime("%b %-d") %>.</p>
+    <% if @order.hold_ending_soon? %><p role="alert"><strong>The hold is close to running out. Confirm or cancel soon.</strong></p><% end %>
+    <% if @order.amount_to_charge_cents != @order.total_cents %>
+      <p>Lines marked "supplier is out" are left off. Charge would be <%= number_to_currency(@order.amount_to_charge_cents / 100.0) %>.</p>
+    <% end %>
+    <%= form_with url: admin_order_path(@order), method: :patch do %>
+      <%= button_tag "Confirm and charge #{number_to_currency(@order.amount_to_charge_cents / 100.0)}", name: "step", value: "confirm_charge", type: "submit" %>
+    <% end %>
+    <%= form_with url: admin_order_path(@order), method: :patch do %>
+      <h3>Cancel the hold</h3>
+      <p>The customer is not charged and the held money is released.</p>
+      <p><%= check_box_tag "confirm_cancel", "1", false, id: "confirm_cancel" %>
+         <%= label_tag "confirm_cancel", "Yes, release the hold and cancel this order" %></p>
+      <%= button_tag "Cancel hold", name: "step", value: "cancel", type: "submit" %>
+    <% end %>
   <% elsif @order.paid? || @order.in_production? %>
     <h2>What next</h2>
 

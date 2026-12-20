@@ -25,6 +25,12 @@ module OsparnaCms
                             .where(id: CartItem.select(:cart_id))
       end
 
+      # Does anything in the cart have to be ordered from a supplier? Then the card is only held at
+      # checkout, and the owner charges it once she knows the item can be had.
+      def needs_hold?
+        cart_items.includes(variant: :product).any? { |item| item.variant.product.supplier_ordered? }
+      end
+
       def total_cents
         cart_items.sum { |item| item.unit_price_cents * item.quantity }
       end

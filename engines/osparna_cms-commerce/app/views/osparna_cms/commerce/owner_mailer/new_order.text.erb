@@ -1,4 +1,4 @@
-A new order was paid.
+<%= @order.held? ? "A new order came in. The customer's card is on hold, not charged yet." : "A new order was paid." %>
 
 Order #<%= @order.id %> -- <%= ActiveSupport::NumberHelper.number_to_currency(@order.total_cents / 100.0) %>
 Customer: <%= [@order.customer_name, @order.customer_email].compact.join(" ") %>

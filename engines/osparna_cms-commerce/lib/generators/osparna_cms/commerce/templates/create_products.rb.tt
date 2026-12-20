@@ -13,6 +13,9 @@ class CreateOsparnaCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecor
       t.boolean :try_on_enabled, null: false, default: false
       # Printed or made when ordered, so there is no stock count to run out of.
       t.boolean :made_to_order, null: false, default: false
+      # Who the shop orders this from when a customer buys it. With made_to_order, the payment is held
+      # on the card until the owner confirms the supplier has it (see Order#confirm_and_charge).
+      t.string :supplier
 
       t.timestamps
     end

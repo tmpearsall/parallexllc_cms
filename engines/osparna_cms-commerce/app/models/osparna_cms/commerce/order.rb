@@ -10,10 +10,10 @@ module OsparnaCms
       # An order is made when the customer has paid, so it starts at "paid". The shop owner moves it
       # to "in production" while it is being made, then "fulfilled" (shown as Shipped) or "cancelled".
       # The numbers are stored, so new steps get new numbers and old ones never change.
-      enum :status, { pending: 0, paid: 1, fulfilled: 2, cancelled: 3, in_production: 4 }, default: :pending
+      enum :status, { pending: 0, paid: 1, fulfilled: 2, cancelled: 3, in_production: 4, held: 5 }, default: :pending
 
       STATUS_LABELS = {
-        "pending" => "Waiting for payment", "paid" => "New", "in_production" => "In production",
+        "pending" => "Waiting for payment", "held" => "Payment on hold", "paid" => "New", "in_production" => "In production",
         "fulfilled" => "Shipped", "cancelled" => "Cancelled"
       }.freeze
 
@@ -21,7 +21,7 @@ module OsparnaCms
       scope :for_email, ->(email) { where("lower(customer_email) = ?", email.to_s.strip.downcase) }
 
       # Orders that still need the owner to do something.
-      scope :needs_work, -> { where(status: %i[paid in_production]) }
+      scope :needs_work, -> { where(status: %i[held paid in_production]) }
 
       validates :customer_email, presence: true
       validates :stripe_checkout_session_id, presence: true, uniqueness: true
@@ -31,6 +31,14 @@ module OsparnaCms
 
       def self.tracking_columns?
         column_names.include?("tracking_number")
+      end
+
+      # Stripe keeps a card hold for about seven days; the warning starts on day five.
+      HOLD_DAYS = 7
+      HOLD_WARNING_DAYS = 5
+
+      def self.hold_released_by_stripe(payment_intent_id)
+        find_by(stripe_payment_intent_id: payment_intent_id, status: :held)&.update(status: :cancelled)
       end
 
       def status_label
@@ -48,6 +56,7 @@ module OsparnaCms
         return refuse("This order is already shipped.") if fulfilled?
         return refuse("A cancelled order cannot be shipped.") if cancelled?
         return refuse("This order is not paid yet.") if pending?
+        return refuse("The payment is still on hold. Confirm and charge first.") if held?
 
         changes = { status: :fulfilled }
         changes[:shipped_at] = Time.current if has_attribute?(:shipped_at)
@@ -59,10 +68,38 @@ module OsparnaCms
       # Only changes the order's step. It does not refund the customer or put stock back: refunds are
       # made in Stripe, and stock is set by hand on the product.
       def cancel
+        return release_hold if held?
         return refuse("This order is already cancelled.") if cancelled?
         return refuse("A shipped order cannot be cancelled here. Refund it in Stripe.") if fulfilled?
 
         update(status: :cancelled)
+      end
+
+      # When the held card payment stops being good.
+      def hold_expires_at
+        created_at + HOLD_DAYS.days
+      end
+
+      def hold_ending_soon?
+        held? && Time.current >= created_at + HOLD_WARNING_DAYS.days
+      end
+
+      # What will be charged: the total, less any line the supplier cannot supply.
+      def amount_to_charge_cents
+        total_cents - order_items.select(&:supplier_out?).sum(&:line_total_cents)
+      end
+
+      # The owner has confirmed the goods can be had: take the money that was held. A line marked
+      # "supplier is out" is left off, so the customer is charged only for what will ship.
+      def confirm_and_charge
+        return refuse("Only an order with its payment on hold can be charged.") unless held?
+        return refuse("Nothing is left to charge. Cancel the hold instead.") unless amount_to_charge_cents.positive?
+
+        amount = amount_to_charge_cents
+        Stripe::PaymentIntent.capture(stripe_payment_intent_id, { amount_to_capture: amount })
+        update(status: :paid, captured_cents: amount)
+      rescue Stripe::StripeError => e
+        refuse("Stripe could not charge this payment: #{e.message} The order is still on hold.")
       end
 
       # A shop that has not yet run `osparna_cms:commerce:upgrade` has no address columns.
@@ -95,6 +132,14 @@ module OsparnaCms
       end
 
       private
+
+      # Gives the customer's held money back: the card is never charged.
+      def release_hold
+        Stripe::PaymentIntent.cancel(stripe_payment_intent_id) if stripe_payment_intent_id.present?
+        update(status: :cancelled)
+      rescue Stripe::StripeError => e
+        refuse("Stripe could not release the hold: #{e.message} The order is still on hold.")
+      end
 
       def refuse(message)
         errors.add(:base, message)

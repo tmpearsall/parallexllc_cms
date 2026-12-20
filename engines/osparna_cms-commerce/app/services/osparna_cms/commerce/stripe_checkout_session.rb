@@ -21,6 +21,8 @@ module OsparnaCms
           cancel_url: @cancel_url,
           metadata: { cart_id: @cart.id }
         }
+        # A card hold lasts about seven days, so the owner has to confirm stock inside that.
+        arguments[:payment_intent_data] = { capture_method: "manual" } if @cart.needs_hold?
         # Fills in the email the shopper already gave on the cart page, so she is not asked twice.
         arguments[:customer_email] = @cart.email if @cart.respond_to?(:email) && @cart.email.present?
         Stripe::Checkout::Session.create(arguments)

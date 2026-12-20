@@ -13,6 +13,10 @@
   <% if product.has_attribute?(:made_to_order) %>
     <p><label><%= f.check_box :made_to_order %> Made to order (no stock limit)</label></p>
   <% end %>
+  <% if product.has_attribute?(:supplier) %>
+    <p><%= f.label :supplier, "Supplier (if you order this from one when it sells)" %><br><%= f.text_field :supplier %><br>
+       <small>With "made to order" ticked and a supplier named, the customer's card is held at checkout and charged when you confirm the item.</small></p>
+  <% end %>
   <p><label><%= f.check_box :personalization_enabled %> Let buyers add a personal note at checkout</label></p>
   <% if product.has_attribute?(:try_on_enabled) %>
     <p><label><%= f.check_box :try_on_enabled %> Offer on the virtual try-on (uses the first photo)</label></p>

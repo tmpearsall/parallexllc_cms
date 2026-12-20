@@ -24,6 +24,7 @@ OsparnaCms::Commerce::Engine.routes.draw do
     resources :orders, only: %i[index show update]
     resources :quote_requests, only: %i[index show update]
     resources :abandoned_carts, only: %i[index update]
+    resources :supplier_orders, only: %i[index update]
     resource :settings, only: %i[show update] do
       post :test_email
     end

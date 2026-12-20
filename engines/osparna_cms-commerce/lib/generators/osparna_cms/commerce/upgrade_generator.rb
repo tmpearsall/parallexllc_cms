@@ -25,7 +25,8 @@ module OsparnaCms
             "add_quote_requests" => "add_quote_requests_to_osparna_cms_commerce",
             "add_shop_settings" => "add_shop_settings_to_osparna_cms_commerce",
             "add_made_to_order_and_try_on_to_products" => "add_made_to_order_and_try_on_to_osparna_cms_commerce_products",
-            "add_contact_to_carts" => "add_contact_to_osparna_cms_commerce_carts"
+            "add_contact_to_carts" => "add_contact_to_osparna_cms_commerce_carts",
+            "add_supplier_ordering_and_payment_hold" => "add_supplier_ordering_and_payment_hold_to_osparna_cms_commerce"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end

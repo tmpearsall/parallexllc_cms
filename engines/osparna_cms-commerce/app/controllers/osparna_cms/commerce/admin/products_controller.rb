@@ -50,6 +50,7 @@ module OsparnaCms
         def product_params
           permitted = %i[name brand description price_dollars personalization_enabled active]
           permitted << :try_on_enabled if Product.column_names.include?("try_on_enabled")
+          permitted << :supplier if Product.column_names.include?("supplier")
           permitted << :made_to_order if Product.column_names.include?("made_to_order")
           params.require(:product).permit(*permitted)
         end

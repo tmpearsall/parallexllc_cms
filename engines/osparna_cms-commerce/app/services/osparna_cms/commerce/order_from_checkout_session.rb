@@ -17,16 +17,11 @@ module OsparnaCms
         return unless cart
 
         order = ActiveRecord::Base.transaction do
-          order = Order.create!(order_attributes)
+          held = cart.needs_hold?
+          order = Order.create!(order_attributes(held))
 
           cart.cart_items.includes(variant: :product).each do |item|
-            order.order_items.create!(
-              product_name: item.variant.product.name,
-              variant_label: item.variant.label,
-              personalization_text: item.personalization_text,
-              quantity: item.quantity,
-              unit_price_cents: item.unit_price_cents
-            )
+            order.order_items.create!(order_item_attributes(item))
             item.variant.decrement!(:stock_quantity, item.quantity) unless item.variant.product.made_to_order
           end
 
@@ -48,13 +43,32 @@ module OsparnaCms
         Rails.logger&.error("[osparna_cms commerce] owner email (new_order) skipped: #{e.class}: #{e.message}")
       end
 
-      def order_attributes
+      # What the line records. Supplier fields are skipped on a shop that has not run the upgrade, because
+      # the customer has already paid and the order must still save.
+      def order_item_attributes(item)
+        product = item.variant.product
+        attributes = {
+          product_name: product.name,
+          variant_label: item.variant.label,
+          personalization_text: item.personalization_text,
+          quantity: item.quantity,
+          unit_price_cents: item.unit_price_cents
+        }
+        if product.supplier_ordered?
+          attributes[:supplier] = product.supplier
+          attributes[:supplier_status] = "needs_ordering"
+        end
+        attributes.slice(*OrderItem.column_names.map(&:to_sym))
+      end
+
+      def order_attributes(held = false)
         attributes = {
           customer_email: @stripe_session.customer_details&.email || @stripe_session.customer_email,
           customer_name: read(shipping, :name) || read(@stripe_session.customer_details, :name),
           stripe_checkout_session_id: @stripe_session.id,
           total_cents: @stripe_session.amount_total,
-          status: :paid
+          status: held ? :held : :paid,
+          stripe_payment_intent_id: (read(@stripe_session, :payment_intent) if held)
         }.merge(shipping_attributes)
 
         # The customer has already paid by the time this runs, so an order must never fail to save

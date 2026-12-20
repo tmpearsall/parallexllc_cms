@@ -7,6 +7,10 @@ class CreateOsparnaCmsCommerceOrderItems < ActiveRecord::Migration[<%= ActiveRec
       t.text :personalization_text
       t.integer :quantity, null: false
       t.integer :unit_price_cents, null: false
+      # Copied from the product at order time. Where the owner is in ordering this line from its
+      # supplier; blank for items the shop keeps in stock. One of OrderItem::SUPPLIER_STATUSES.
+      t.string :supplier
+      t.string :supplier_status
 
       t.timestamps
     end

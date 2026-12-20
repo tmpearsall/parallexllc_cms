@@ -26,6 +26,7 @@ module OsparnaCms
             case params[:step]
             when "start_production" then "Marked as in production." if @order.start_production
             when "ship" then "Marked as shipped." if @order.ship(**tracking_params)
+            when "confirm_charge" then "Charged. The order is now new, ready to make or ship." if @order.confirm_and_charge
             when "cancel" then cancel_order
             else
               @order.errors.add(:base, "That is not something this page can do.")
@@ -65,7 +66,7 @@ module OsparnaCms
             return nil
           end
 
-          "Order cancelled. The customer was not refunded; do that in Stripe." if @order.cancel
+          (@order.held? ? "Hold released. The customer was not charged." : "Order cancelled. The customer was not refunded; do that in Stripe.") if @order.cancel
         end
       end
     end

@@ -1,0 +1,20 @@
+# Upgrade for shops installed before supplier ordering and holding a payment until stock is confirmed.
+# Safe to run on a shop that already has the columns. Keep the columns the same as the create_* templates.
+class AddSupplierOrderingAndPaymentHoldToOsparnaCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    add_missing :osparna_cms_commerce_products, :supplier, :string
+    add_missing :osparna_cms_commerce_order_items, :supplier, :string
+    add_missing :osparna_cms_commerce_order_items, :supplier_status, :string
+    add_missing :osparna_cms_commerce_orders, :stripe_payment_intent_id, :string
+    add_missing :osparna_cms_commerce_orders, :captured_cents, :integer
+  end
+
+  # Nothing to undo: on a new shop these columns came from the original install.
+  def down; end
+
+  private
+
+  def add_missing(table, column, type)
+    add_column table, column, type unless column_exists?(table, column)
+  end
+end

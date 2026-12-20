@@ -18,6 +18,9 @@ class CreateOsparnaCmsCommerceOrders < ActiveRecord::Migration[<%= ActiveRecord:
       t.datetime :shipped_at
       t.string :tracking_carrier
       t.string :tracking_number
+      # Set when the card was only held, not charged: the id of Stripe's payment, and what was finally charged.
+      t.string :stripe_payment_intent_id
+      t.integer :captured_cents
 
       t.timestamps
     end
