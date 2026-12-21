@@ -2,7 +2,11 @@
 <main class="posts-admin">
   <h1>Posts</h1>
   <p><%= link_to "Write a new post", new_admin_post_path, class: "posts-button" %>
+    | <%= link_to "Ideas", admin_ideas_path %>
+    | <%= link_to "Reminders", admin_settings_path %>
     | <%= link_to "Import from WordPress", new_admin_wordpress_import_path %></p>
+  <% nudge = ParallexCms::Posts::Reminder.banner %>
+  <% if nudge %><p class="posts-notice"><%= nudge %> <%= link_to "Write one now", new_admin_post_path %></p><% end %>
 
   <% if flash[:notice] %><p class="posts-notice"><%= flash[:notice] %></p><% end %>
 

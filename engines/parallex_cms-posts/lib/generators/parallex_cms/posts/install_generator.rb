@@ -19,6 +19,12 @@ module ParallexCms
 
         def copy_migrations
           migration_template "create_posts.rb.tt", "db/migrate/create_parallex_cms_posts_posts.rb"
+          migration_template "add_ideas_and_reminders.rb.tt", "db/migrate/add_ideas_and_reminders_to_parallex_cms_posts.rb"
+        end
+
+        def schedule_reminders
+          require_relative "upgrade_generator"
+          ParallexCms::Posts::Generators.add_reminder_schedule(self)
         end
 
         def mount_engine_route
@@ -34,7 +40,9 @@ module ParallexCms
           say "\nparallex_cms-posts installed.", :green
           say "  1. Run migrations: bin/rails db:migrate"
           say "  2. Needs parallex_cms-auth for the editing screens (without it they stay closed)."
-          say "  3. Public blog at /blog, editing at /blog/admin/posts, feed at /blog/feed\n\n"
+          say "  3. Public blog at /blog, editing at /blog/admin/posts, feed at /blog/feed"
+          say "  4. Ideas inbox at /blog/admin/ideas. First drafts by AI need ANTHROPIC_API_KEY in the site's environment."
+          say "     Posting reminders go out by email once a day (Solid Queue must run: set SOLID_QUEUE_IN_PUMA=true).\n\n"
         end
       end
     end

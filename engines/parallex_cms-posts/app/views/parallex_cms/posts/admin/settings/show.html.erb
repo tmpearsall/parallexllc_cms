@@ -1,0 +1,24 @@
+<% content_for(:title) { "Reminders and writing style" } %>
+<main class="posts-admin">
+  <h1>Reminders and writing style</h1>
+  <p><%= link_to "Back to posts", admin_posts_path %></p>
+  <% if flash[:notice] %><p class="posts-notice"><%= flash[:notice] %></p><% end %>
+  <% if @setting.errors.any? %><p class="posts-errors"><%= @setting.errors.full_messages.to_sentence %></p><% end %>
+
+  <%= form_with model: @setting, url: admin_settings_path, method: :patch, scope: :setting, class: "posts-form" do |f| %>
+    <%= f.label :reminder_days, "Email me when it has been this many days since the last post (0 turns reminders off)" %>
+    <%= f.number_field :reminder_days, min: 0, max: 365 %>
+
+    <%= f.label :voice_notes, "How you sound, and who you write for (used by the writing helper)" %>
+    <%= f.text_area :voice_notes, rows: 5 %>
+    <p>Example: "Warm and plain. I write for women who are losing their hair and feel nervous about wigs."</p>
+    <p><%= f.submit "Save", class: "posts-button" %></p>
+  <% end %>
+
+  <h2>The writing helper</h2>
+  <% if @ai_ready %>
+    <p>It is turned on. When you ask for a draft or ideas, the idea, your notes above and the titles of your recent posts are sent to an AI service to write the text. Nothing is ever published for you.</p>
+  <% else %>
+    <p>It is not turned on. Whoever runs the site can turn it on by adding a key named ANTHROPIC_API_KEY. Until then, ideas and reminders still work.</p>
+  <% end %>
+</main>

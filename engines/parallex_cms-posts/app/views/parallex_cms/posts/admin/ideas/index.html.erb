@@ -1,0 +1,45 @@
+<% content_for(:title) { "Ideas" } %>
+<main class="posts-admin">
+  <h1>Ideas for posts</h1>
+  <p><%= link_to "Back to posts", admin_posts_path %> | <%= link_to "Reminders and writing style", admin_settings_path %></p>
+  <% if flash[:notice] %><p class="posts-notice"><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p class="posts-errors"><%= flash[:alert] %></p><% end %>
+
+  <%= form_with model: ParallexCms::Posts::Idea.new, url: admin_ideas_path, class: "posts-form" do |f| %>
+    <%= f.label :title, "A thing you could write about" %>
+    <%= f.text_field :title, maxlength: 200, required: true %>
+    <%= f.label :notes, "Anything you want to remember (optional)" %>
+    <%= f.text_area :notes, rows: 3 %>
+    <p><%= f.submit "Save this idea", class: "posts-button" %></p>
+  <% end %>
+
+  <% if @ai_ready %>
+    <p><%= button_to "Give me some ideas", suggest_admin_ideas_path, method: :post, form: { class: "posts-inline" } %></p>
+  <% end %>
+
+  <% if @ideas.empty? %>
+    <p>No ideas yet. Jot down anything: a question a customer asked, something new in stock, a story.</p>
+  <% else %>
+    <ul class="posts-ideas">
+      <% @ideas.each do |idea| %>
+        <li>
+          <strong><%= idea.title %></strong>
+          <% if idea.notes.present? %><br><span><%= idea.notes %></span><% end %>
+          <br>
+          <% if idea.post %>
+            <%= link_to "Open the draft", edit_admin_post_path(idea.post.slug) %>
+          <% end %>
+          <% if @ai_ready && idea.status == "new" %>
+            <%= button_to "Write a first draft for me", draft_admin_idea_path(idea), method: :post, form: { class: "posts-inline" } %>
+          <% end %>
+          <% if idea.status == "new" %>
+            <%= link_to "Write it myself", new_admin_post_path(title: idea.title) %>
+            <%= button_to "I used this", admin_idea_path(idea), method: :patch, params: { idea: { status: "used" } }, form: { class: "posts-inline" } %>
+          <% end %>
+          <%= button_to "Not now", admin_idea_path(idea), method: :patch, params: { idea: { status: "dismissed" } }, form: { class: "posts-inline" } %>
+          <%= button_to "Delete", admin_idea_path(idea), method: :delete, form: { class: "posts-inline", data: { turbo_confirm: "Delete this idea?" } } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</main>

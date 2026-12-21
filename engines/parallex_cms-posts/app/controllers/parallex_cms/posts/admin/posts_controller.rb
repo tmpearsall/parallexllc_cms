@@ -11,7 +11,7 @@ module ParallexCms
         end
 
         def new
-          @post = Post.new
+          @post = Post.new(title: params[:title].to_s.first(200))
         end
 
         def create

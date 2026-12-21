@@ -75,8 +75,16 @@ module ParallexCms
     # Render asks for the value at setup; the value is never written to any file.
     ENGINE_SECRETS = {
       "commerce" => %w[STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET],
-      "try-on" => %w[GEMINI_API_KEY]
+      "try-on" => %w[GEMINI_API_KEY],
+      "posts" => %w[ANTHROPIC_API_KEY]
     }.freeze
+
+    # The daily posting reminder is a Solid Queue recurring job; this runs the queue inside the web process.
+    def queue_env_var
+      return "" unless @engines.include?("posts")
+
+      "      - key: SOLID_QUEUE_IN_PUMA\n        value: \"true\""
+    end
 
     def engine_secret_env_vars
       @engines.flat_map { |name| ENGINE_SECRETS.fetch(name, []) }.uniq.map do |key|
@@ -126,6 +134,7 @@ module ParallexCms
                 generateValue: true
               - key: RAILS_MASTER_KEY
                 sync: false           # value = local config/master.key, set in the Render dashboard
+        #{queue_env_var}
         #{engine_secret_env_vars}
       YAML
     end

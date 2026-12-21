@@ -9,6 +9,11 @@ ParallexCms::Posts::Engine.routes.draw do
     resource :wordpress_import, only: %i[new create] do
       post :preview
     end
+    resources :ideas, only: %i[index create update destroy] do
+      post :draft, on: :member
+      post :suggest, on: :collection
+    end
+    resource :settings, only: %i[show update]
     resources :posts, except: :show do
       member do
         patch :publish

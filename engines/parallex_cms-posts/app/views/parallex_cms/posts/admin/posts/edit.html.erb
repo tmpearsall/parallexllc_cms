@@ -2,5 +2,8 @@
 <main class="posts-admin">
   <h1>Edit post</h1>
   <% if flash[:notice] %><p class="posts-notice"><%= flash[:notice] %></p><% end %>
+  <% if @post.ai_drafted? && !@post.published? %>
+    <p class="posts-errors"><strong>A computer wrote this first draft.</strong> Read it, fix anything that is not true, fill in the [brackets], and make it yours before publishing.</p>
+  <% end %>
   <%= render "form", post: @post %>
 </main>

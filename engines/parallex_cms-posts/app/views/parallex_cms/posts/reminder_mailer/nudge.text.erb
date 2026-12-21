@@ -1,0 +1,14 @@
+It has been <%= @days %> <%= "day".pluralize(@days) %> since the last post on <%= @site %>.
+
+A short one is fine. A few sentences and a photo keep people coming back.
+<% if @drafts.any? %>
+You already have a draft waiting:
+<% @drafts.each do |title| %>  - <%= title %>
+<% end %><% end %><% if @ideas.any? %>
+Ideas in your inbox:
+<% @ideas.each do |title| %>  - <%= title %>
+<% end %><% end %>
+Write a post: <%= @write_url %>
+Pick an idea: <%= @ideas_url %>
+
+To change how often these come, or turn them off: <%= @settings_url %>

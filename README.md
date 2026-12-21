@@ -282,6 +282,28 @@ editor is Trix, loaded from unpkg.
 ParallexCms::Posts::Post.create!(title: "...", body: "<p>...</p>").publish!
 ```
 
+**Import.** `/blog/admin/wordpress_import` reads a WordPress export file (WXR) and brings
+in posts and pages. Running it twice does not duplicate anything.
+
+**Ideas, first drafts and reminders.** Owners who do not post often get help:
+
+- `/blog/admin/ideas` is an inbox. Jot down a thing to write about; it waits there.
+- Optional AI first drafts. Set `ANTHROPIC_API_KEY` in the site's environment (never in the
+  database or the repo; `POSTS_AI_MODEL` changes the model). Then "Write a first draft for me"
+  and "Give me some ideas" appear. A draft is always saved as a **draft**, flagged
+  "a computer wrote this", cleaned to a few safe tags, and never published for anyone. The
+  prompt tells the model not to invent facts and to leave `[brackets]` for details only the
+  owner knows. Requests are capped at 20 a day. What is sent: the idea, its notes, the
+  owner's "how I sound" text, and the titles of recent posts. Without a key the feature is
+  simply hidden.
+- Reminders: when no post has gone out for N days (default 14, set at `/blog/admin/settings`,
+  0 turns them off), people who can write posts get one gentle email per period, and the
+  posts screen shows a line at the top. The email goes through a daily Solid Queue job
+  (`config/recurring.yml`; set `SOLID_QUEUE_IN_PUMA=true` or run `bin/jobs`). Generated
+  `render.yaml` files set it for you.
+
+Existing sites: `bin/rails generate parallex_cms:posts:upgrade && bin/rails db:migrate`.
+
 ## Pages
 
 There's no "pages" engine on purpose. Home, About, Contact -- these are just
