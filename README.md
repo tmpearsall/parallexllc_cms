@@ -248,6 +248,12 @@ Static pages (About, Contact, Returns), a home page, a menu, and a coming-soon s
 written at `/manage/pages` behind the auth engine's login. One published page is the home page. Pages
 marked "show in menu" appear where the layout calls `osparna_pages_menu` (the generated layout does).
 
+A page can sit under one other page, two levels deep: About, then About/Team at `/about/team`. Pick the
+parent on the page's form. A sub-page is public only while its parent is published, the parent's menu
+entry lists its menu sub-pages, and a page with sub-pages cannot be deleted until they are moved or
+deleted. A site installed before this release runs `bin/rails generate osparna_cms:pages:upgrade`, then
+`bin/rails db:migrate`.
+
 Coming soon is at `/manage/settings`. While it is on, visitors get the announcement (HTTP 503, so
 search engines know it is temporary). The owner's screens, health checks, files and the Stripe webhook
 stay open. A private link (`/?preview=<token>`) sets a cookie so the owner, or anyone the owner trusts,

@@ -10,10 +10,13 @@ class CreateOsparnaCmsPagesPages < ActiveRecord::Migration[<%= ActiveRecord::Mig
       t.boolean :show_in_menu, null: false, default: false
       t.string :menu_label
       t.integer :position, null: false, default: 0
+      t.bigint :parent_id
 
       t.timestamps
     end
-    add_index :osparna_cms_pages_pages, :slug, unique: true
+    # A web address is unique among the pages under the same parent (top-level pages have no parent).
+    add_index :osparna_cms_pages_pages, %i[parent_id slug], unique: true
+    add_index :osparna_cms_pages_pages, :slug
 
     # One row. Coming soon is off until the owner turns it on.
     create_table :osparna_cms_pages_settings do |t|

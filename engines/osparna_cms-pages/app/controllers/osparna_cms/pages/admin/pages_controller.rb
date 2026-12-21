@@ -7,7 +7,7 @@ module OsparnaCms
         before_action :set_page, only: %i[edit update destroy publish unpublish]
 
         def index
-          @pages = Page.order(:position, :id)
+          @rows = Page.tree
         end
 
         def new
@@ -44,18 +44,22 @@ module OsparnaCms
         end
 
         def destroy
-          @page.destroy!
-          redirect_to admin_pages_path, notice: "Deleted."
+          if @page.destroy
+            redirect_to admin_pages_path, notice: "Deleted."
+          else
+            redirect_to admin_pages_path, notice: "Not deleted. Move or delete its sub-pages first."
+          end
         end
 
         private
 
         def set_page
-          @page = Page.find_by!(slug: params[:id])
+          @page = Page.find(params[:id])
         end
 
         def page_params
-          params.require(:page).permit(:title, :slug, :body, :meta_description, :show_in_menu, :menu_label, :position, :home)
+          params.require(:page).permit(:title, :slug, :body, :meta_description, :show_in_menu, :menu_label, :position, :home,
+            :parent_id)
         end
       end
     end

@@ -14,6 +14,6 @@ OsparnaCms::Pages::Engine.routes.draw do
     resource :settings, only: %i[show update]
   end
 
-  # Last on purpose: any other single-word address is a page.
-  get ":slug", to: "pages#show", as: :page
+  # Last on purpose: any other address is a page, "about" or "about/team".
+  get "*path", to: "pages#show", as: :page, format: false
 end

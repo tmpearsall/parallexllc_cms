@@ -11,7 +11,7 @@ module OsparnaCms
       end
 
       def show
-        @page = Page.published.find_by!(slug: params[:slug])
+        @page = Page.find_public(params[:path]) || raise(ActiveRecord::RecordNotFound)
         redirect_to "/", status: :moved_permanently if @page.home?
         render :show unless performed?
       end

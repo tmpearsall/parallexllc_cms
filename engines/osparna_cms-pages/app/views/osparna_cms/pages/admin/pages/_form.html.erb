@@ -9,7 +9,7 @@
 </style>
 <script>document.addEventListener("trix-file-accept", function (e) { e.preventDefault() })</script>
 
-<%= form_with model: page, url: (page.persisted? ? admin_page_path(page.slug_was || page.slug) : admin_pages_path), scope: :page, class: "pages-form" do |f| %>
+<%= form_with model: page, url: (page.persisted? ? admin_page_path(page) : admin_pages_path), scope: :page, class: "pages-form" do |f| %>
   <% if page.errors.any? %>
     <ul class="pages-errors"><% page.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
   <% end %>
@@ -26,6 +26,12 @@
 
   <%= f.label :slug, "Web address (leave blank to build it from the title)" %>
   <%= f.text_field :slug %>
+
+  <% if page.children.none? && !page.home? %>
+    <%= f.label :parent_id, "Put it under another page (for example About, then Team under it)" %>
+    <%= f.collection_select :parent_id, OsparnaCms::Pages::Page.top_level.where.not(id: page.id).order(:position, :id),
+          :id, :title, include_blank: "None. This is a top-level page" %>
+  <% end %>
 
   <p><label class="inline"><%= f.check_box :home %> This is the home page</label></p>
   <p><label class="inline"><%= f.check_box :show_in_menu %> Show it in the menu</label></p>

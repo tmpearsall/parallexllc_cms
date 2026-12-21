@@ -33,6 +33,87 @@ RSpec.describe "Pages engine" do
     end
   end
 
+  describe "sub-pages" do
+    let!(:about) { pages::Page.create!(title: "About", status: "published", show_in_menu: true, position: 1) }
+
+    def sub(title, **over)
+      pages::Page.create!({ title: title, parent: about, status: "published" }.merge(over))
+    end
+
+    it "gives a sub-page the address parent/child" do
+      team = sub("Team")
+      expect(team.path).to eq("about/team")
+      expect(team.url_path).to eq("/about/team")
+    end
+
+    it "lets two parents each have a sub-page with the same address" do
+      other = pages::Page.create!(title: "Help", status: "published")
+      sub("Contact")
+      expect(pages::Page.new(title: "Contact", parent: other)).to be_valid
+      expect(pages::Page.new(title: "Contact", parent: about)).not_to be_valid
+    end
+
+    it "lets a sub-page use a word a top-level page cannot, but not a top-level word twice" do
+      expect(pages::Page.new(title: "Shop", slug: "shop", parent: about)).to be_valid
+      expect(pages::Page.new(title: "About", slug: "about")).not_to be_valid
+    end
+
+    it "goes two levels deep and no more" do
+      team = sub("Team")
+      deeper = pages::Page.new(title: "Founders", parent: team)
+      expect(deeper).not_to be_valid
+      expect(deeper.errors.full_messages.join).to include("two levels")
+    end
+
+    it "does not let a page with sub-pages, the home page, or a page itself go under another page" do
+      sub("Team")
+      other = pages::Page.create!(title: "Help")
+      expect(about.tap { |p| p.parent = other }).not_to be_valid
+      home = pages::Page.create!(title: "Home", home: true)
+      expect(home.tap { |p| p.parent = about }).not_to be_valid
+      expect(other.tap { |p| p.parent_id = other.id }).not_to be_valid
+    end
+
+    it "finds a sub-page only while it and its parent are published" do
+      team = sub("Team")
+      expect(pages::Page.find_public("about/team")).to eq(team)
+      about.unpublish!
+      expect(pages::Page.find_public("about/team")).to be_nil
+      about.publish!
+      team.unpublish!
+      expect(pages::Page.find_public("about/team")).to be_nil
+      expect(pages::Page.find_public("about")).to eq(about)
+    end
+
+    it "refuses a path of three parts, or a sub-page under the wrong parent" do
+      sub("Team")
+      pages::Page.create!(title: "Help", status: "published")
+      expect(pages::Page.find_public("about/team/more")).to be_nil
+      expect(pages::Page.find_public("help/team")).to be_nil
+    end
+
+    it "keeps the sub-pages from being orphaned by deleting the parent" do
+      sub("Team")
+      expect(about.destroy).to be(false)
+      expect(pages::Page.exists?(about.id)).to be(true)
+    end
+
+    it "lists the tree with each sub-page under its parent" do
+      help = pages::Page.create!(title: "Help", position: 2)
+      sub("Team", position: 1)
+      expect(pages::Page.tree.map { |page, depth| [page.title, depth] }).to eq([["About", 0], ["Team", 1], ["Help", 0]])
+      expect(help.children).to be_empty
+    end
+
+    it "shows menu sub-pages under their parent, and only published ones" do
+      sub("Team", show_in_menu: true)
+      sub("Jobs", show_in_menu: true, status: "draft")
+      sub("History")
+      expect(pages::Page.in_menu.map(&:title)).to eq(["About"])
+      expect(about.menu_children.map(&:title)).to eq(["Team"])
+    end
+  end
+
   describe OsparnaCms::Pages::ComingSoon do
     let(:inner) { ->(_env) { [200, { "content-type" => "text/plain" }, ["real site"]] } }
     let(:app) { described_class.new(inner) }
