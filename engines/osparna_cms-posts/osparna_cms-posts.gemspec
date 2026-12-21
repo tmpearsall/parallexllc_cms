@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.description = "Write, edit, publish and unpublish posts from a screen behind the site operator's " \
     "login (osparna_cms-auth). Public blog index, post pages and an Atom feed. Bodies are stored as " \
     "HTML and sanitized when shown. No developer needed to publish."
-  spec.homepage = "https://github.com/Osparna/osparna_cms"
+  spec.homepage = "https://github.com/tmpearsall/osparna_cms"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 

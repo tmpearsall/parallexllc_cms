@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
     "try-on feature ship as mountable Rails Engines on standard ActiveRecord naming " \
     "conventions, so what comes out is a codebase any Rails developer (including a first-time " \
     "one) can own and deploy independently, with no platform lock-in."
-  spec.homepage = "https://github.com/Osparna/osparna_cms"
+  spec.homepage = "https://github.com/tmpearsall/osparna_cms"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
   spec.metadata["homepage_uri"] = spec.homepage

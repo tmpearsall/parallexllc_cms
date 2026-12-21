@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
     "Devise, no third-party gem), the same pattern proven end-to-end in doayni's own registration " \
     "before being generalized here. Not public registration -- osparna_cms new seeds the first " \
     "admin account from --admin-email; there is no public signup form."
-  spec.homepage = "https://github.com/Osparna/osparna_cms"
+  spec.homepage = "https://github.com/tmpearsall/osparna_cms"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 

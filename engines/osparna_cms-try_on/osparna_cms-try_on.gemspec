@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.description = "AI-composited virtual try-on (wigs, glasses, hats -- anything worn on the head " \
     "or face) using Google's Gemini image model. Started as a working standalone prototype for a " \
     "wig shop; generalized here into a reusable engine so any osparna_cms-generated site can mount it."
-  spec.homepage = "https://github.com/Osparna/osparna_cms"
+  spec.homepage = "https://github.com/tmpearsall/osparna_cms"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 

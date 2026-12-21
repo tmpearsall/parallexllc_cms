@@ -10,7 +10,7 @@ Gem::Specification.new do |spec|
   spec.description = "About, Contact, Returns and any other page the owner writes behind the sign-in " \
     "(osparna_cms-auth). One page is the home page. Pages can appear in the menu. A coming-soon switch " \
     "shows visitors an announcement while the owner builds the real site and previews it with a private link."
-  spec.homepage = "https://github.com/Osparna/osparna_cms"
+  spec.homepage = "https://github.com/tmpearsall/osparna_cms"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 

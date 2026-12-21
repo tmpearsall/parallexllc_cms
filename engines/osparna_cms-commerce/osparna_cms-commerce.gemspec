@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
     "more than one axis (a wig's color and length, a print's color) or none at all, a cart " \
     "survives across requests via session, and checkout hands off entirely to Stripe's own " \
     "hosted Checkout page -- no card data ever touches this app."
-  spec.homepage = "https://github.com/Osparna/osparna_cms"
+  spec.homepage = "https://github.com/tmpearsall/osparna_cms"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
