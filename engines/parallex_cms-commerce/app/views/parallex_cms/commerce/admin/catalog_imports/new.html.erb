@@ -1,0 +1,31 @@
+<% content_for(:title) { "Import products" } %>
+<main class="shop-admin">
+  <h1>Import products from a spreadsheet</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+
+  <p>Fill in a spreadsheet, save it as <strong>CSV</strong>, and load it here. You see what will happen before anything is saved.
+     <%= link_to "Download a sample sheet", template_admin_catalog_import_path %> to start from.</p>
+
+  <p>Moving from <strong>Shopify</strong> or <strong>WooCommerce</strong>? Load the product export from there as it is. It is recognised and converted, and you see the result before anything is saved.</p>
+
+  <%= form_with url: preview_admin_catalog_import_path, method: :post, multipart: true do %>
+    <p><%= label_tag :file, "Your CSV file" %><br><%= file_field_tag :file, accept: ".csv,text/csv" %></p>
+    <p><label><%= check_box_tag :update_existing, "1" %> Update price and stock of items already in the shop (otherwise they are left alone)</label></p>
+    <p><%= submit_tag "Check the sheet" %></p>
+  <% end %>
+
+  <h2>The columns</h2>
+  <p>One row is one thing a person can buy (one color, one size, one material, or whatever you sell by). Rows with the same product name become options of one product.
+     The first row of a product needs its price. Photos are added on the product afterward.</p>
+  <table>
+    <thead><tr><th>Column</th><th>What goes in it</th></tr></thead>
+    <tbody>
+      <% ParallexCms::Commerce::CatalogImport::COLUMNS.each do |name, help| %>
+        <tr><td><code><%= name %></code></td><td><%= help %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+  <p>Loading the same sheet again is safe: the item number says which row is which, so nothing is doubled, and the name, description and photos you typed are never overwritten.</p>
+</main>

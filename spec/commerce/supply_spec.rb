@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 require "support/commerce_db"
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/catalog_import", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/catalog_import", __dir__)
 
 RSpec.describe "how a product is supplied, and its lead time" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
 
   def make(**attrs)
     commerce::Product.create!({ name: "Thing", price_dollars: "10" }.merge(attrs))
@@ -85,7 +85,7 @@ RSpec.describe "how a product is supplied, and its lead time" do
     let(:header) { "sku,product_name,price,stock,supply,supplier,lead_days_min,lead_days_max\n" }
 
     def import(rows)
-      OsparnaCms::Commerce::CatalogImport.new(header + rows)
+      ParallexCms::Commerce::CatalogImport.new(header + rows)
     end
 
     it "sets supply and lead time on the new product" do
@@ -99,7 +99,7 @@ RSpec.describe "how a product is supplied, and its lead time" do
 
     it "still reads an older sheet that says order_type and made_here" do
       text = "sku,product_name,price,order_type\nD1,Duck coaster,12.00,made_here\n"
-      expect(OsparnaCms::Commerce::CatalogImport.new(text).apply![:create]).to eq(1)
+      expect(ParallexCms::Commerce::CatalogImport.new(text).apply![:create]).to eq(1)
       expect(commerce::Product.find_by!(name: "Duck coaster").supply).to eq("made_to_order")
     end
 
@@ -110,7 +110,7 @@ RSpec.describe "how a product is supplied, and its lead time" do
     end
 
     it "the sample sheet carries the new columns" do
-      expect(OsparnaCms::Commerce::CatalogImport.template_csv.lines.first).to include("supply", "lead_days_min", "lead_days_max")
+      expect(ParallexCms::Commerce::CatalogImport.template_csv.lines.first).to include("supply", "lead_days_min", "lead_days_max")
     end
   end
 end

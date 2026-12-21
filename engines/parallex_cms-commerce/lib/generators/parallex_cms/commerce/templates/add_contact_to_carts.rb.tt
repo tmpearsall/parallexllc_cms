@@ -1,0 +1,20 @@
+# Upgrade for shops installed before carts kept the shopper's email (for abandoned-cart follow-up).
+# Safe to run on a shop that already has the columns. Keep the columns the same as create_carts.rb.tt.
+class AddContactToParallexCmsCommerceCarts < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    unless column_exists?(:parallex_cms_commerce_carts, :email)
+      add_column :parallex_cms_commerce_carts, :email, :string
+    end
+
+    unless column_exists?(:parallex_cms_commerce_carts, :last_activity_at)
+      add_column :parallex_cms_commerce_carts, :last_activity_at, :datetime
+    end
+
+    unless column_exists?(:parallex_cms_commerce_carts, :contacted_at)
+      add_column :parallex_cms_commerce_carts, :contacted_at, :datetime
+    end
+  end
+
+  # Nothing to undo: on a new shop these columns came from the original install.
+  def down; end
+end

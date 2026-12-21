@@ -1,0 +1,36 @@
+class CreateParallexCmsCommerceOrders < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :parallex_cms_commerce_orders do |t|
+      t.string :customer_email, null: false
+      t.string :customer_name
+      t.string :stripe_checkout_session_id, null: false
+      t.integer :total_cents, null: false, default: 0
+      t.integer :status, null: false, default: 0
+      # Where to ship it, as collected by Stripe Checkout. Blank on orders placed before this existed.
+      t.string :shipping_name
+      t.string :shipping_line1
+      t.string :shipping_line2
+      t.string :shipping_city
+      t.string :shipping_state
+      t.string :shipping_postal_code
+      t.string :shipping_country
+      # Filled in when the shop owner marks the order shipped.
+      t.datetime :shipped_at
+      t.string :tracking_carrier
+      t.string :tracking_number
+      # Set when the card was only held, not charged: the id of Stripe's payment, and what was finally charged.
+      t.string :stripe_payment_intent_id
+      t.integer :captured_cents
+      # "web" or "phone". For a phone order paid outside Stripe, how it was paid (Cash, Check...).
+      t.string :source, null: false, default: "web"
+      t.string :customer_phone
+      t.string :payment_method
+      # When the money was taken. Used on receipts.
+      t.datetime :paid_at
+
+      t.timestamps
+    end
+
+    add_index :parallex_cms_commerce_orders, :stripe_checkout_session_id, unique: true
+  end
+end

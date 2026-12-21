@@ -1,0 +1,52 @@
+class CreateParallexCmsPagesPages < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :parallex_cms_pages_pages do |t|
+      t.string :title, null: false
+      t.string :slug, null: false
+      t.text :body
+      t.text :meta_description
+      t.string :status, null: false, default: "draft"
+      t.boolean :home, null: false, default: false
+      t.boolean :show_in_menu, null: false, default: false
+      t.string :menu_label
+      t.integer :position, null: false, default: 0
+      t.bigint :parent_id
+      t.string :meta_title
+      t.string :layout, null: false, default: "standard"
+      t.boolean :show_title, null: false, default: true
+      t.bigint :social_image_id
+
+      t.timestamps
+    end
+
+    # Old address -> current address. Made by hand, or by itself when a published page's address changes.
+    create_table :parallex_cms_pages_redirects do |t|
+      t.string :from_path, null: false
+      t.string :to_path, null: false
+
+      t.timestamps
+    end
+    add_index :parallex_cms_pages_redirects, :from_path, unique: true
+
+    # The owner's pictures. The file itself is kept by Active Storage.
+    create_table :parallex_cms_pages_media do |t|
+      t.string :title
+      t.string :alt_text
+
+      t.timestamps
+    end
+    # A web address is unique among the pages under the same parent (top-level pages have no parent).
+    add_index :parallex_cms_pages_pages, %i[parent_id slug], unique: true
+    add_index :parallex_cms_pages_pages, :slug
+
+    # One row. Coming soon is off until the owner turns it on.
+    create_table :parallex_cms_pages_settings do |t|
+      t.boolean :coming_soon, null: false, default: false
+      t.string :headline
+      t.text :message
+      t.string :preview_token
+
+      t.timestamps
+    end
+  end
+end

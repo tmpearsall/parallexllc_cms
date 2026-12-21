@@ -1,0 +1,50 @@
+<% content_for(:title) { "To order from suppliers" } %>
+<main class="shop-admin">
+  <h1>To order from suppliers</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+
+  <p>
+    <% if @filter == "open" %><strong>Still open</strong> | <%= link_to "All", admin_supplier_orders_path(show: "all") %>
+    <% else %><%= link_to "Still open", admin_supplier_orders_path %> | <strong>All</strong><% end %>
+  </p>
+  <p>Set the status by hand as you call or write to each supplier. Nothing is sent from here.</p>
+
+  <% if @by_supplier.empty? %>
+    <p>Nothing to order right now.</p>
+  <% end %>
+
+  <% @by_supplier.each do |supplier, lines| %>
+    <h2><%= supplier %></h2>
+    <table>
+      <thead><tr><th>Order</th><th>Item</th><th>Qty</th><th>Customer</th><th>Status</th></tr></thead>
+      <tbody>
+        <% lines.each do |line| %>
+          <tr>
+            <td><%= link_to "##{line.order_id}", admin_order_path(line.order) %><%= " (card on hold)" if line.order.held? %></td>
+            <td><%= [line.product_name, line.variant_label.presence].compact.join(" - ") %></td>
+            <td><%= line.quantity %></td>
+            <td><%= line.order.customer_name.presence || line.order.customer_email %></td>
+            <td>
+              <%= form_with url: admin_supplier_order_path(line), method: :patch do %>
+                <%= hidden_field_tag :show, @filter %>
+                <%= select_tag :supplier_status, options_for_select(ParallexCms::Commerce::OrderItem::SUPPLIER_STATUSES.map { |k, label| [label, k] }, line.supplier_status), "aria-label": "Status" %>
+                <%= submit_tag "Save" %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <% out = lines.select(&:supplier_out?) %>
+    <% out.each do |line| %>
+      <p><label for="msg_<%= line.id %>">Message to <%= line.order.customer_name.presence || line.order.customer_email %> about order #<%= line.order_id %> (select and copy):</label><br>
+      <textarea id="msg_<%= line.id %>" rows="5" cols="70" readonly>Hello<%= " #{line.order.customer_name}" if line.order.customer_name.present? %>,
+
+Thank you for your order. I am sorry: the <%= [line.product_name, line.variant_label.presence].compact.join(" - ") %> is not available from the maker right now. You have not been charged for it. Would you like to choose another, wait until it is back, or cancel it? Please call or write to me and I will help.</textarea></p>
+    <% end %>
+  <% end %>
+</main>

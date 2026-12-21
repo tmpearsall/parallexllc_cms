@@ -1,0 +1,15 @@
+class CreateParallexCmsCommerceVariants < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :parallex_cms_commerce_variants do |t|
+      t.references :product, null: false, foreign_key: { to_table: :parallex_cms_commerce_products }
+      # What makes this one different from the product's other options, in the shop's own words:
+      # {"Color" => "Black", "Length" => "14 in"}, {"Material" => "PETG"}. Nothing is fixed.
+      t.json :options, null: false, default: {}
+      t.integer :price_cents
+      t.string :sku
+      t.integer :stock_quantity, null: false, default: 0
+
+      t.timestamps
+    end
+  end
+end

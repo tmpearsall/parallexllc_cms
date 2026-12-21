@@ -5,36 +5,36 @@ require "erb"
 require "rails"
 require "active_record"
 
-engine_root = File.expand_path("../../engines/osparna_cms-pages", __dir__)
+engine_root = File.expand_path("../../engines/parallex_cms-pages", __dir__)
 $LOAD_PATH.unshift(File.join(engine_root, "lib"))
 
 ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:") unless ActiveRecord::Base.connected?
 ActiveRecord::Migration.verbose = false
 
-source = ERB.new(File.read(File.join(engine_root, "lib/generators/osparna_cms/pages/templates/create_pages.rb.tt"))).result
+source = ERB.new(File.read(File.join(engine_root, "lib/generators/parallex_cms/pages/templates/create_pages.rb.tt"))).result
 Object.class_eval(source)
-CreateOsparnaCmsPagesPages.new.change
+CreateParallexCmsPagesPages.new.change
 
 require "action_view"
-require "osparna_cms/pages/coming_soon"
-require "osparna_cms/pages/redirector"
-require "osparna_cms/pages/sitemap"
-module OsparnaCms
+require "parallex_cms/pages/coming_soon"
+require "parallex_cms/pages/redirector"
+require "parallex_cms/pages/sitemap"
+module ParallexCms
   module Pages; end
 end
-models = File.join(engine_root, "app/models/osparna_cms/pages")
+models = File.join(engine_root, "app/models/parallex_cms/pages")
 require File.join(models, "application_record.rb")
 # Medium keeps its file with Active Storage, which these in-memory specs do not load. It is checked on a real
 # generated site instead.
 Dir[File.join(models, "*.rb")].sort.reject { |file| file.end_with?("/medium.rb") }.each { |file| require file }
-module OsparnaCms
+module ParallexCms
   module Pages
     class Medium < ApplicationRecord
-      self.table_name = "osparna_cms_pages_media"
+      self.table_name = "parallex_cms_pages_media"
     end
   end
 end
-require File.join(engine_root, "app/helpers/osparna_cms/pages/menu_helper.rb")
+require File.join(engine_root, "app/helpers/parallex_cms/pages/menu_helper.rb")
 
 RSpec.configure do |config|
   config.around do |example|

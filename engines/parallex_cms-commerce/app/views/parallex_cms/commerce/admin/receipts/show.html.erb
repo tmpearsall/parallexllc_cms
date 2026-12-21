@@ -1,0 +1,52 @@
+<% content_for(:title) { "Receipt for order ##{@order.id}" } %>
+<style>
+  .receipt table { border-collapse: collapse; width: 100%; max-width: 40rem; }
+  .receipt th, .receipt td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #ccc; }
+  .receipt .money { text-align: right; }
+  @media print { .no-print { display: none !important; } }
+</style>
+<main class="receipt">
+  <div class="no-print">
+    <p><%= link_to "Back to the order", admin_order_path(@order) %></p>
+    <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+    <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+    <p><button type="button" onclick="window.print()">Print this receipt</button>
+       <% if @order.customer_email.present? %>
+         <%= button_to "Email it to #{@order.customer_email}", email_admin_order_receipt_path(@order), method: :post, form: { style: "display:inline" } %>
+       <% end %></p>
+  </div>
+
+  <% header = ParallexCms::Commerce::ShopSetting.receipt_header %>
+  <% header.each_with_index do |line, i| %><%= i.zero? ? tag.h1(line) : tag.div(line) %><% end %>
+
+  <h2>Receipt</h2>
+  <p>Order #<%= @order.id %><br>
+     Date paid: <%= @order.paid_on.strftime("%B %-d, %Y") %><br>
+     Paid by: <%= @order.payment_label %></p>
+
+  <p><strong>Customer</strong><br>
+     <% if @order.customer_name.present? %><%= @order.customer_name %><br><% end %>
+     <% if @order.customer_email.present? %><%= @order.customer_email %><br><% end %>
+     <% if @order.has_attribute?(:customer_phone) && @order.customer_phone.present? %><%= @order.customer_phone %><br><% end %>
+     <% if @order.ship_to_lines.any? %><%= safe_join(@order.ship_to_lines, tag.br) %><% end %></p>
+
+  <table>
+    <thead><tr><th>Item</th><th class="money">Qty</th><th class="money">Each</th><th class="money">Amount</th></tr></thead>
+    <tbody>
+      <% @order.receipt_items.each do |item| %>
+        <tr>
+          <td><%= [item.product_name, item.variant_label.presence].compact.join(" - ") %></td>
+          <td class="money"><%= item.quantity %></td>
+          <td class="money"><%= number_to_currency(item.unit_price_cents / 100.0) %></td>
+          <td class="money"><%= number_to_currency(item.unit_price_cents * item.quantity / 100.0) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+    <tfoot>
+      <tr><th colspan="3">Total paid</th><th class="money"><%= number_to_currency(@order.amount_paid_cents / 100.0) %></th></tr>
+    </tfoot>
+  </table>
+  <p>Paid in full.</p>
+  <% note = ParallexCms::Commerce::ShopSetting.receipt_note %>
+  <% if note.present? %><p><%= note %></p><% end %>
+</main>

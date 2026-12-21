@@ -1,0 +1,132 @@
+<% content_for(:title) { "Order ##{@order.id}" } %>
+<main class="shop-admin">
+  <p><%= link_to "All orders", admin_orders_path %></p>
+  <h1>Order #<%= @order.id %> -- <%= @order.status_label %></h1>
+
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if @order.errors.any? %><p role="alert"><%= @order.errors.full_messages.to_sentence %></p><% end %>
+
+  <p>Placed <%= @order.created_at.strftime("%b %-d, %Y at %-l:%M %p %Z") %></p>
+
+  <h2>Customer</h2>
+  <p>
+    <% if @order.customer_name.present? %><%= @order.customer_name %><br><% end %>
+    <%= @order.customer_email %>
+    <% if @order.has_attribute?(:customer_phone) && @order.customer_phone.present? %><br><%= @order.customer_phone %><% end %>
+  </p>
+
+  <h2>Ship to</h2>
+  <% if @order.ship_to_lines.any? %>
+    <address><%= safe_join(@order.ship_to_lines, tag.br) %></address>
+  <% else %>
+    <p>No address was saved for this order. Look it up in Stripe using the reference below.</p>
+  <% end %>
+
+  <h2>Items</h2>
+  <table>
+    <thead><tr><th>Item</th><th>Qty</th><th>Each</th><th>Line total</th></tr></thead>
+    <tbody>
+      <% @order.order_items.each do |item| %>
+        <tr>
+          <td>
+            <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %>
+            <% if item.personalization_summary.present? %><br><strong>Personalization:</strong> <%= item.personalization_summary %><% end %>
+            <% if item.has_attribute?(:supplier) && item.supplier.present? %><br>From <%= item.supplier %>: <%= ParallexCms::Commerce::OrderItem::SUPPLIER_STATUSES[item.supplier_status] %><% end %>
+          </td>
+          <td><%= item.quantity %></td>
+          <td><%= number_to_currency(item.unit_price_cents / 100.0) %></td>
+          <td><%= number_to_currency(item.unit_price_cents * item.quantity / 100.0) %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @order.held? %>
+    <p><strong>Held on the card: <%= number_to_currency(@order.total_cents / 100.0) %></strong> (not charged yet)</p>
+  <% else %>
+    <p><strong>Total paid: <%= number_to_currency((@order.captured_cents || @order.total_cents) / 100.0) %></strong></p>
+  <% end %>
+  <p>Stripe reference: <code><%= @order.stripe_checkout_session_id %></code>
+     <% if @order.phone_order? %>(phone order, paid by <%= @order.payment_label %>)<% end %></p>
+  <% if @order.receipt_available? %><p><%= link_to "Print or email a receipt", admin_order_receipt_path(@order) %></p><% end %>
+
+  <% if @order.fulfilled? %>
+    <h2>Shipped</h2>
+    <p>
+      <% if @order.has_attribute?(:shipped_at) && @order.shipped_at %>On <%= @order.shipped_at.strftime("%b %-d, %Y") %>.<% end %>
+      <% if @order.has_attribute?(:tracking_number) && @order.tracking_number.present? %>
+        <%= [@order.tracking_carrier.presence, @order.tracking_number].compact.join(" ") %>
+      <% end %>
+    </p>
+  <% elsif @order.cancelled? %>
+    <h2>Cancelled</h2>
+    <p>This order was cancelled. If the customer paid, refund them in Stripe.</p>
+  <% elsif @order.held? %>
+    <h2>Payment on hold</h2>
+    <p>The customer's card is held, not charged. The hold runs out around <%= @order.hold_expires_at.strftime("%b %-d") %>.</p>
+    <% if @order.hold_ending_soon? %><p role="alert"><strong>The hold is close to running out. Confirm or cancel soon.</strong></p><% end %>
+    <% if @order.amount_to_charge_cents != @order.total_cents %>
+      <p>Lines marked "supplier is out" are left off. Charge would be <%= number_to_currency(@order.amount_to_charge_cents / 100.0) %>.</p>
+    <% end %>
+    <%= form_with url: admin_order_path(@order), method: :patch do %>
+      <%= button_tag "Confirm and charge #{number_to_currency(@order.amount_to_charge_cents / 100.0)}", name: "step", value: "confirm_charge", type: "submit" %>
+    <% end %>
+    <%= form_with url: admin_order_path(@order), method: :patch do %>
+      <h3>Cancel the hold</h3>
+      <p>The customer is not charged and the held money is released.</p>
+      <p><%= check_box_tag "confirm_cancel", "1", false, id: "confirm_cancel" %>
+         <%= label_tag "confirm_cancel", "Yes, release the hold and cancel this order" %></p>
+      <%= button_tag "Cancel hold", name: "step", value: "cancel", type: "submit" %>
+    <% end %>
+  <% elsif @order.paid? || @order.in_production? %>
+    <h2>What next</h2>
+
+    <% if @order.paid? %>
+      <%= form_with url: admin_order_path(@order), method: :patch do %>
+        <%= button_tag "Start production", name: "step", value: "start_production", type: "submit" %>
+      <% end %>
+    <% end %>
+
+    <%= form_with url: admin_order_path(@order), method: :patch do %>
+      <h3>Mark shipped</h3>
+      <% if @order.has_attribute?(:tracking_number) %>
+        <p><%= label_tag "order_tracking_carrier", "Carrier (optional)" %><br>
+           <%= text_field_tag "order[tracking_carrier]", params.dig(:order, :tracking_carrier), id: "order_tracking_carrier", maxlength: 50 %></p>
+        <p><%= label_tag "order_tracking_number", "Tracking number (optional)" %><br>
+           <%= text_field_tag "order[tracking_number]", params.dig(:order, :tracking_number), id: "order_tracking_number", maxlength: 100 %></p>
+      <% else %>
+        <p>To record tracking numbers, run <code>bin/rails generate parallex_cms:commerce:upgrade</code> and then <code>bin/rails db:migrate</code>.</p>
+      <% end %>
+      <% if ParallexCms::Commerce::ShipmentNotice.available? && @order.customer_email.present? %>
+        <p><label><%= check_box_tag :notify, "1", true %> Email <%= @order.customer_email %> that it shipped</label></p>
+      <% end %>
+      <%= button_tag "Mark shipped", name: "step", value: "ship", type: "submit" %>
+    <% end %>
+
+    <%= form_with url: admin_order_path(@order), method: :patch do %>
+      <h3>Cancel this order</h3>
+      <p>This only changes the order here. It does not refund the customer or put stock back.</p>
+      <p><%= check_box_tag "confirm_cancel", "1", false, id: "confirm_cancel" %>
+         <%= label_tag "confirm_cancel", "Yes, cancel this order" %></p>
+      <%= button_tag "Cancel order", name: "step", value: "cancel", type: "submit" %>
+    <% end %>
+  <% end %>
+  <% if @order.has_attribute?(:refunded_cents) %>
+    <h2>Refunds</h2>
+    <% if @order.refunds.any? %>
+      <ul><% @order.refunds.order(:created_at).each do |refund| %>
+        <li><%= refund.created_at.strftime("%b %-d, %Y") %>: <%= number_to_currency(refund.amount_cents / 100.0) %><%= " (#{refund.reason})" if refund.reason.present? %></li>
+      <% end %></ul>
+    <% end %>
+    <% if @order.refundable? %>
+      <%= form_with url: admin_order_refunds_path(@order), method: :post do %>
+        <p><%= label_tag :amount, "Refund this much (up to #{number_to_currency(@order.refundable_cents / 100.0)})" %><br>
+          <%= text_field_tag :amount, format("%.2f", @order.refundable_cents / 100.0) %></p>
+        <p><%= label_tag :reason, "Reason (for your records)" %><br><%= text_field_tag :reason %></p>
+        <p><label><%= check_box_tag :restock, "1" %> Put the items back in stock (only for a refund of the whole order)</label></p>
+        <p><label><%= check_box_tag :confirm_refund, "1" %> Yes, give this money back to the customer's card. This cannot be undone.</label></p>
+        <%= submit_tag "Refund" %>
+      <% end %>
+    <% end %>
+  <% end %>
+
+</main>

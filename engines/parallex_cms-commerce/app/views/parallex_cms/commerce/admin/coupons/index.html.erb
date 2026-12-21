@@ -1,0 +1,19 @@
+<% content_for(:title) { "Discount codes" } %>
+<main class="shop-admin">
+  <h1>Discount codes</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+  <p><%= link_to "Add a discount code", new_admin_coupon_path %></p>
+  <% if @records.empty? %><p>No discount codes yet.</p><% else %>
+  <table><thead><tr><th>Code</th><th>Gives</th><th>Used</th><th>Good from</th><th>Until</th><th>On</th><th></th></tr></thead><tbody>
+    <% @records.each do |coupon| %>
+      <tr><td><%= coupon.code %></td>
+        <td><%= coupon.kind == "percent" ? "#{coupon.amount_text}% off" : "#{number_to_currency(coupon.value / 100.0)} off" %><%= " + free shipping" if coupon.free_shipping %></td>
+        <td><%= coupon.uses_count %><%= " of #{coupon.max_uses}" if coupon.max_uses %></td>
+        <td><%= coupon.starts_at&.strftime("%b %-d, %Y") %></td><td><%= coupon.ends_at&.strftime("%b %-d, %Y") %></td>
+        <td><%= coupon.active ? "Yes" : "No" %></td>
+        <td><%= link_to "Change", edit_admin_coupon_path(coupon) %> <%= button_to "Remove", admin_coupon_path(coupon), method: :delete, form: { data: { turbo_confirm: "Remove this code?" } } %></td></tr>
+    <% end %>
+  </tbody></table><% end %>
+</main>

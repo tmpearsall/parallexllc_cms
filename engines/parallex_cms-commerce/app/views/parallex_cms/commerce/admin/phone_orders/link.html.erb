@@ -1,0 +1,10 @@
+<% content_for(:title) { "Payment link" } %>
+<main class="shop-admin">
+  <h1>Payment link ready</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+  <p>Give this link to the customer (read it out, text it or email it). They pay by card on Stripe's own page and their address is taken there.
+     The order appears in your orders list, marked as a phone order, when they have paid. The link works for 24 hours.</p>
+  <p><label for="pay_link">The link (select and copy):</label><br>
+     <textarea id="pay_link" rows="4" cols="70" readonly><%= @link %></textarea></p>
+  <p><%= link_to "Take another phone order", new_admin_phone_order_path %> | <%= link_to "Orders", admin_orders_path %></p>
+</main>

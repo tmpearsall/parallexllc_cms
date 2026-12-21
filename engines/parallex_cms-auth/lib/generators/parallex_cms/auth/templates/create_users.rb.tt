@@ -1,0 +1,13 @@
+<%# Table prefix (parallex_cms_auth_) matches each model's table_name_prefix -- keeps this
+    engine's tables clearly namespaced in a host app that may mount several engines. %>
+class CreateParallexCmsAuthUsers < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :parallex_cms_auth_users do |t|
+      t.string :email_address, null: false
+      t.string :password_digest, null: false
+
+      t.timestamps
+    end
+    add_index :parallex_cms_auth_users, :email_address, unique: true
+  end
+end

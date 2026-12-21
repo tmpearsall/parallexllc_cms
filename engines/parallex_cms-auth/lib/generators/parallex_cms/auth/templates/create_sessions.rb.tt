@@ -1,0 +1,11 @@
+class CreateParallexCmsAuthSessions < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :parallex_cms_auth_sessions do |t|
+      t.references :user, null: false, foreign_key: { to_table: :parallex_cms_auth_users }
+      t.string :ip_address
+      t.string :user_agent
+
+      t.timestamps
+    end
+  end
+end

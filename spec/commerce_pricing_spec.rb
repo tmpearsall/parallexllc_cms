@@ -3,8 +3,8 @@
 require "spec_helper"
 require_relative "support/commerce_db"
 
-RSpec.describe OsparnaCms::Commerce::Pricing do
-  let(:commerce) { OsparnaCms::Commerce }
+RSpec.describe ParallexCms::Commerce::Pricing do
+  let(:commerce) { ParallexCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Wig", base_price_cents: 10_000, weight_oz: 12) }
   let(:variant) { commerce::Variant.create!(product: product, sku: "W1", stock_quantity: 10) }
   let(:cart) { commerce::Cart.create! }
@@ -117,7 +117,7 @@ RSpec.describe OsparnaCms::Commerce::Pricing do
 end
 
 RSpec.describe "commerce store models" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
 
   it "builds categories from a path and allows only one level of sub-groups" do
     short = commerce::Category.from_path("Wigs > Short wigs")
@@ -142,8 +142,8 @@ RSpec.describe "commerce store models" do
   end
 end
 
-RSpec.describe OsparnaCms::Commerce::PackageProfile do
-  let(:commerce) { OsparnaCms::Commerce }
+RSpec.describe ParallexCms::Commerce::PackageProfile do
+  let(:commerce) { ParallexCms::Commerce }
 
   it "describes the box and lends its size and weight to products" do
     box = commerce::PackageProfile.create!(name: "Coaster box", length_in: 6, width_in: 6, height_in: 2.5, weight_oz: 4.5)
@@ -177,7 +177,7 @@ RSpec.describe OsparnaCms::Commerce::PackageProfile do
 end
 
 RSpec.describe "product types, tags and categories" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
 
   it "needs an address for a link-out product and refuses to put one in a cart" do
     bad = commerce::Product.new(name: "Book", base_price_cents: 100, product_type: "external", external_url: "javascript:alert(1)")

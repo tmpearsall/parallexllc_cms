@@ -1,0 +1,18 @@
+class CreateParallexCmsPostsPosts < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :parallex_cms_posts_posts do |t|
+      t.string :title, null: false
+      t.string :slug, null: false
+      t.text :summary
+      t.text :body
+      t.string :author
+      t.string :status, null: false, default: "draft"
+      t.datetime :published_at
+
+      t.timestamps
+    end
+
+    add_index :parallex_cms_posts_posts, :slug, unique: true
+    add_index :parallex_cms_posts_posts, %i[status published_at]
+  end
+end

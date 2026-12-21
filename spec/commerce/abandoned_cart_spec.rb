@@ -4,10 +4,10 @@ require "support/commerce_db"
 require "erb"
 
 RSpec.describe "commerce abandoned carts" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
   let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
-  let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
+  let(:templates) { File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__) }
 
   def cart_with_item(email: "pat@example.test", idle_for: 2.hours)
     cart = commerce::Cart.create!
@@ -73,12 +73,12 @@ RSpec.describe "commerce abandoned carts" do
 
   it "has an upgrade migration that adds the columns when missing and can run twice" do
     columns = %i[email last_activity_at contacted_at]
-    columns.each { |c| ActiveRecord::Base.connection.remove_column(:osparna_cms_commerce_carts, c) }
+    columns.each { |c| ActiveRecord::Base.connection.remove_column(:parallex_cms_commerce_carts, c) }
     commerce::Cart.reset_column_information
     expect(commerce::Cart.contact_columns?).to be(false)
     source = ERB.new(File.read(File.join(templates, "add_contact_to_carts.rb.tt"))).result
-    Object.class_eval(source) unless Object.const_defined?("AddContactToOsparnaCmsCommerceCarts")
-    2.times { AddContactToOsparnaCmsCommerceCarts.new.up }
+    Object.class_eval(source) unless Object.const_defined?("AddContactToParallexCmsCommerceCarts")
+    2.times { AddContactToParallexCmsCommerceCarts.new.up }
     commerce::Cart.reset_column_information
     expect(commerce::Cart.column_names).to include(*columns.map(&:to_s))
   ensure

@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 require "support/commerce_db"
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/catalog_import", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/catalog_import", __dir__)
 
-RSpec.describe OsparnaCms::Commerce::CatalogImport do
-  let(:commerce) { OsparnaCms::Commerce }
+RSpec.describe ParallexCms::Commerce::CatalogImport do
+  let(:commerce) { ParallexCms::Commerce }
   let(:header) { "sku,product_name,brand,category,description,price,option1_name,option1_value,option2_name,option2_value,option3_name,option3_value,option_price,stock,order_type,supplier,active\n" }
 
   def import(rows, **options)

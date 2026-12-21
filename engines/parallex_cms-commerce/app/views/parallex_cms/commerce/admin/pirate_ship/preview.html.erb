@@ -1,0 +1,25 @@
+<% content_for(:title) { "Check tracking" } %>
+<main class="shop-admin">
+  <h1>Check tracking</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+  <table>
+    <thead><tr><th>Line</th><th>Order</th><th>Customer</th><th>Carrier</th><th>Tracking</th><th>What happens</th></tr></thead>
+    <tbody>
+      <% @import.rows.each do |row| %>
+        <tr><td><%= row.line %></td><td><%= row.order ? "##{row.order.id}" : "" %></td>
+          <td><%= row.order&.customer_name.presence || row.order&.customer_email %></td>
+          <td><%= row.carrier %></td><td><%= row.tracking %></td><td><%= row.note %></td></tr>
+      <% end %>
+    </tbody>
+  </table>
+  <% if @import.ready_rows.any? %>
+    <%= form_with url: apply_admin_pirate_ship_path, method: :post do %>
+      <%= hidden_field_tag :text, @text %>
+      <p><label><%= check_box_tag :notify, "1", @notify && @mail_available, disabled: !@mail_available %> Email each customer her tracking number</label>
+        <% unless @mail_available %><br><small>This site can't send email yet, so customers won't be told. Set that up under Settings.</small><% end %></p>
+      <p><%= submit_tag "Mark #{pluralize(@import.ready_rows.size, 'order')} shipped" %> <%= link_to "Cancel", admin_pirate_ship_path %></p>
+    <% end %>
+  <% else %>
+    <p>Nothing here can be shipped. <%= link_to "Back", admin_pirate_ship_path %></p>
+  <% end %>
+</main>

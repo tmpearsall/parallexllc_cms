@@ -3,7 +3,7 @@
 require "support/commerce_db"
 
 RSpec.describe "Free-form product options" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Coaster", price_dollars: "6.99", made_to_order: true) }
 
   it "keeps whatever the shop calls its choices, in order" do
@@ -38,7 +38,7 @@ RSpec.describe "Free-form product options" do
   it "reads options from the catalog sheet under any names" do
     csv = "sku,product_name,price,option1_name,option1_value,option2_name,option2_value,stock,supply\n" \
           "P1,Duck cover,25.00,Material,PLA,Color,Red,,made_to_order\n"
-    require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/catalog_import", __dir__)
+    require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/catalog_import", __dir__)
     commerce::CatalogImport.new(csv).apply!
     expect(commerce::Variant.find_by!(sku: "P1").options).to eq("Material" => "PLA", "Color" => "Red")
   end

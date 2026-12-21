@@ -2,7 +2,7 @@
 
 source "https://rubygems.org"
 
-# Specify your gem's dependencies in osparna_cms.gemspec
+# Specify your gem's dependencies in parallex_cms.gemspec
 gemspec
 
 gem "irb"

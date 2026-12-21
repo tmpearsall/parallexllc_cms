@@ -1,11 +1,11 @@
-# osparna_cms
+# parallex_cms
 
 A CLI that generates a real, standalone Rails app. Not a hosted platform, not a
 config file you're locked into -- run one command, get an ordinary Rails app in
 a folder, `cd` in, run it, deploy it, own it. No dependency on this tool after
 that.
 
-An Osparna artifact for the developer community, not just an internal tool.
+A Parallex artifact for the developer community, not just an internal tool.
 [MIT](LICENSE) -- use it, change it and sell it, as long as the copyright notice
 stays with it.
 
@@ -17,13 +17,13 @@ From this repo:
 bundle install
 ```
 
-Run the CLI directly with `ruby -Ilib exe/osparna_cms`, or `bundle exec rake install`
-to put `osparna_cms` on your PATH.
+Run the CLI directly with `ruby -Ilib exe/parallex_cms`, or `bundle exec rake install`
+to put `parallex_cms` on your PATH.
 
 ## Generate a new site
 
 ```bash
-osparna_cms new my_site --domain mysite.com --host docker --with try-on booking commerce auth --admin-email you@mysite.com
+parallex_cms new my_site --domain mysite.com --host docker --with try-on booking commerce auth --admin-email you@mysite.com
 ```
 
 `--host` says where the site will run: `render`, `docker` (any host, including a server of your own) or
@@ -51,11 +51,11 @@ instead of leaving the app unstyled default Rails. Pure Ruby HSL math, no
 external gem or API call. Preview one before committing to it:
 
 ```bash
-osparna_cms palette '#4169ff'
+parallex_cms palette '#4169ff'
 ```
 
 ```bash
-osparna_cms engines   # list what's available
+parallex_cms engines   # list what's available
 ```
 
 This runs a real `rails new`, then for each engine: adds it to the generated
@@ -70,28 +70,28 @@ bin/rails server
 
 ## Available engines
 
-### try-on (`osparna_cms-try_on`)
+### try-on (`parallex_cms-try_on`)
 
 Upload a photo, see a product composited onto it -- a wig, glasses, a hat.
 Mounts at `/try-on`. Needs `GEMINI_API_KEY` in `.env`
 ([aistudio.google.com/apikey](https://aistudio.google.com/apikey)).
 
 ```ruby
-OsparnaCms::TryOn::Item.create!(name: "...").photo.attach(io: File.open("..."), filename: "...")
+ParallexCms::TryOn::Item.create!(name: "...").photo.attach(io: File.open("..."), filename: "...")
 ```
 
-### booking (`osparna_cms-booking`)
+### booking (`parallex_cms-booking`)
 
 A single-resource calendar -- one chair, one room, one consultant. Services
 with durations, weekly recurring open hours, appointments that can't overlap.
 Mounts at `/booking`.
 
 ```ruby
-svc = OsparnaCms::Booking::Service.create!(name: "In-Person Fitting", duration_minutes: 60)
-OsparnaCms::Booking::AvailabilityRule.create!(day_of_week: 2, start_time: "10:00", end_time: "18:00")
+svc = ParallexCms::Booking::Service.create!(name: "In-Person Fitting", duration_minutes: 60)
+ParallexCms::Booking::AvailabilityRule.create!(day_of_week: 2, start_time: "10:00", end_time: "18:00")
 ```
 
-### commerce (`osparna_cms-commerce`)
+### commerce (`parallex_cms-commerce`)
 
 Products, variants, cart, and Stripe-hosted Checkout. A product's variants carry
 up to three choices the shop names itself (Color and Length, or Material and
@@ -114,7 +114,7 @@ give the time as a range of days, shown on the product page and in the cart
 ("Ships in 3 to 5 days", "Ready in 3 to 5 days"). Both are optional.
 
 ```ruby
-p = OsparnaCms::Commerce::Product.create!(name: "...", base_price_cents: 9900,
+p = ParallexCms::Commerce::Product.create!(name: "...", base_price_cents: 9900,
                                           supply: "made_to_order", lead_days_min: 3, lead_days_max: 5,
                                           personalization: "choices",
                                           personalization_choices_text: "Base color: Tan | Brown\nTrim color: White | Cream")
@@ -131,7 +131,7 @@ webhook.
 Until the owner sets up shipping zones or tax rates, checkout asks Stripe for a shipping address and
 saves it on the order (`order.ship_to_lines` gives it as lines for a label or an email). Only United
 States addresses are accepted unless a shop says otherwise, in an initializer:
-`OsparnaCms::Commerce.shipping_countries = %w[US CA]`.
+`ParallexCms::Commerce.shipping_countries = %w[US CA]`.
 
 **Shipping, tax and discount codes.** Once the owner adds a shipping zone (under Shipping in the admin) or a
 tax rate, the cart asks for the address first and shows the whole price before the buyer pays:
@@ -200,17 +200,17 @@ only written to the log. Because this is set up inside the commerce engine, it a
 reset-password email send on any shop that has commerce.
 
 A shop installed with an older version runs
-`bin/rails generate osparna_cms:commerce:upgrade` and then `bin/rails db:migrate`
+`bin/rails generate parallex_cms:commerce:upgrade` and then `bin/rails db:migrate`
 to get what was added since (the shipping address, shipping and tracking details, quote requests,
 the settings table, "made to order", "show on the try-on page", and the shipping, tax, coupon, box size,
 refund, review and category tables). It is safe to run more than once. Until a shop does,
 paid orders still save, just without the address; the address stays visible in
 the Stripe dashboard.
 
-### auth (`osparna_cms-auth`)
+### auth (`parallex_cms-auth`)
 
 The *site's own operator* signing in -- the shop owner, for
-example -- not public registration. There is no signup form; `osparna_cms new
+example -- not public registration. There is no signup form; `parallex_cms new
 --admin-email you@mysite.com` seeds the one account, with a random throwaway
 password nobody needs to know, since the real first sign-in is via "forgot
 password" (a genuine emailed reset link). Mounts at `/admin`. The reset email
@@ -219,13 +219,13 @@ needs a mail service: see "Email to the owner" under commerce for the environmen
 for now a shop that has auth but not commerce cannot send the reset email.
 
 To gate any other view (in the host app, or another engine) behind this
-login: `include OsparnaCms::Auth::Authentication` in that controller.
+login: `include ParallexCms::Auth::Authentication` in that controller.
 
 ```ruby
-OsparnaCms::Auth::User.create!(email_address: "...", password: SecureRandom.hex(20))
+ParallexCms::Auth::User.create!(email_address: "...", password: SecureRandom.hex(20))
 ```
 
-### posts (`osparna_cms-posts`)
+### posts (`parallex_cms-posts`)
 
 A blog with editing screens, so the site's owner can publish without a developer.
 Public list at `/blog`, one page per post at `/blog/<slug>`, an Atom feed at
@@ -240,7 +240,7 @@ Storage for the cover image (the install generator sets it up if missing). The
 editor is Trix, loaded from unpkg.
 
 ```ruby
-OsparnaCms::Posts::Post.create!(title: "...", body: "<p>...</p>").publish!
+ParallexCms::Posts::Post.create!(title: "...", body: "<p>...</p>").publish!
 ```
 
 ## Pages
@@ -265,22 +265,22 @@ Each engine in `engines/` is a real Rails Engine gem:
   copies migrations and mounts the engine's route -- this is what
   `AppGenerator` runs automatically, and what you can also run by hand
   against any existing Rails app.
-- Registered in `OsparnaCms::ENGINES` (`lib/osparna_cms.rb`) so `--with`
-  and `osparna_cms engines` both pick it up.
+- Registered in `ParallexCms::ENGINES` (`lib/parallex_cms.rb`) so `--with`
+  and `parallex_cms engines` both pick it up.
 
-Test it for real, not just by reading the code: `osparna_cms new test_app --with your-engine`,
+Test it for real, not just by reading the code: `parallex_cms new test_app --with your-engine`,
 migrate, seed something, run the server, click through it in a browser.
 
-### pages (`osparna_cms-pages`)
+### pages (`parallex_cms-pages`)
 
 Static pages (About, Contact, Returns), a home page, a menu, and a coming-soon switch. Pages are
 written at `/manage/pages` behind the auth engine's login. One published page is the home page. Pages
-marked "show in menu" appear where the layout calls `osparna_pages_menu` (the generated layout does).
+marked "show in menu" appear where the layout calls `parallex_pages_menu` (the generated layout does).
 
 A page can sit under one other page, two levels deep: About, then About/Team at `/about/team`. Pick the
 parent on the page's form. A sub-page is public only while its parent is published, the parent's menu
 entry lists its menu sub-pages, and a page with sub-pages cannot be deleted until they are moved or
-deleted. A site installed before this release runs `bin/rails generate osparna_cms:pages:upgrade`, then
+deleted. A site installed before this release runs `bin/rails generate parallex_cms:pages:upgrade`, then
 `bin/rails db:migrate`.
 
 Search and sharing: each page has its own title and description for search results (blank uses the page
@@ -294,7 +294,7 @@ one). Add your own at `/manage/redirects`. A live page always beats a redirect a
 Pictures live at `/manage/media` (JPEG, PNG, GIF or WebP up to 10 MB; SVG is refused because it can carry
 script). Each has a name and the words a screen reader says. On a page's form, click a picture to put it
 in the text. The pictures are kept by Active Storage, which the installer sets up. A site installed before
-these features runs `bin/rails generate osparna_cms:pages:upgrade`, then `bin/rails db:migrate`.
+these features runs `bin/rails generate parallex_cms:pages:upgrade`, then `bin/rails db:migrate`.
 
 Coming soon is at `/manage/settings`. While it is on, visitors get the announcement (HTTP 503, so
 search engines know it is temporary). The owner's screens, health checks, files and the Stripe webhook

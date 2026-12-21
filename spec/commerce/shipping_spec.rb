@@ -2,15 +2,15 @@
 
 require "support/commerce_db"
 require "ostruct"
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/order_from_checkout_session", __dir__)
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/stripe_checkout_session", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/order_from_checkout_session", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/stripe_checkout_session", __dir__)
 
 RSpec.describe "Shipping address on orders" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
   let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
   let(:cart) { commerce::Cart.create! }
-  let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
+  let(:templates) { File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__) }
 
   let(:address) do
     OpenStruct.new(line1: "12 Main St", line2: "Apt 4", city: "Reston", state: "VA", postal_code: "20190", country: "US")
@@ -75,7 +75,7 @@ RSpec.describe "Shipping address on orders" do
 
   describe "a shop that has not run the upgrade yet" do
     it "still saves a paid order, without the address" do
-      without_columns(:osparna_cms_commerce_orders, :shipping_name, :shipping_line1, :shipping_line2,
+      without_columns(:parallex_cms_commerce_orders, :shipping_name, :shipping_line1, :shipping_line2,
                       :shipping_city, :shipping_state, :shipping_postal_code, :shipping_country) do
         commerce::OrderFromCheckoutSession.new(stripe_session(shipping_details: shipping_details)).call
         order = commerce::Order.last
@@ -88,17 +88,17 @@ RSpec.describe "Shipping address on orders" do
   describe "the upgrade migrations" do
     it "add the missing address columns, and can run twice" do
       columns = %i[shipping_name shipping_line1 shipping_line2 shipping_city shipping_state shipping_postal_code shipping_country]
-      without_columns(:osparna_cms_commerce_orders, *columns) do
-        2.times { run_migration("add_shipping_address_to_orders.rb.tt", "AddShippingAddressToOsparnaCmsCommerceOrders") }
+      without_columns(:parallex_cms_commerce_orders, *columns) do
+        2.times { run_migration("add_shipping_address_to_orders.rb.tt", "AddShippingAddressToParallexCmsCommerceOrders") }
         commerce::Order.reset_column_information
         expect(commerce::Order.column_names).to include(*columns.map(&:to_s))
       end
     end
 
     it "add the product columns when missing, and can run twice" do
-      without_columns(:osparna_cms_commerce_products, :made_to_order, :try_on_enabled) do
+      without_columns(:parallex_cms_commerce_products, :made_to_order, :try_on_enabled) do
         2.times do
-          run_migration("add_made_to_order_and_try_on_to_products.rb.tt", "AddMadeToOrderAndTryOnToOsparnaCmsCommerceProducts")
+          run_migration("add_made_to_order_and_try_on_to_products.rb.tt", "AddMadeToOrderAndTryOnToParallexCmsCommerceProducts")
         end
         commerce::Product.reset_column_information
         expect(commerce::Product.column_names).to include("made_to_order", "try_on_enabled")

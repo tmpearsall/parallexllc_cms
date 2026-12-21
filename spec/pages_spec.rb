@@ -4,9 +4,9 @@ require "support/pages_db"
 require "rack/mock"
 
 RSpec.describe "Pages engine" do
-  let(:pages) { OsparnaCms::Pages }
+  let(:pages) { ParallexCms::Pages }
 
-  describe OsparnaCms::Pages::Page do
+  describe ParallexCms::Pages::Page do
     it "builds the address from the title" do
       expect(pages::Page.create!(title: "About Us").slug).to eq("about-us")
     end
@@ -160,7 +160,7 @@ RSpec.describe "Pages engine" do
 
     describe "the middleware" do
       let(:inner) { ->(_env) { [200, { "content-type" => "text/plain" }, ["real site"]] } }
-      let(:request) { Rack::MockRequest.new(OsparnaCms::Pages::Redirector.new(inner)) }
+      let(:request) { Rack::MockRequest.new(ParallexCms::Pages::Redirector.new(inner)) }
 
       before { redirect.create!(from_path: "/old", to_path: "/new") }
 
@@ -205,24 +205,24 @@ RSpec.describe "Pages engine" do
       pages::Page.create!(title: "Team", parent: about, status: "published")
       draft = pages::Page.create!(title: "Soon")
       pages::Page.create!(title: "Plans", parent: draft, status: "published")
-      paths = OsparnaCms::Pages::Sitemap.entries.map(&:first)
+      paths = ParallexCms::Pages::Sitemap.entries.map(&:first)
       expect(paths).to eq(["/", "/about", "/about/team"])
-      xml = OsparnaCms::Pages::Sitemap.xml("https://shop.test/")
+      xml = ParallexCms::Pages::Sitemap.xml("https://shop.test/")
       expect(xml).to include("<loc>https://shop.test/about/team</loc>")
     end
 
     it "takes addresses from other features, and survives one that fails" do
       source = ->() { [["/blog", nil]] }
       broken = -> { raise "boom" }
-      OsparnaCms::Pages::Sitemap.sources.push(source, broken)
-      expect(OsparnaCms::Pages::Sitemap.entries.map(&:first)).to include("/blog")
+      ParallexCms::Pages::Sitemap.sources.push(source, broken)
+      expect(ParallexCms::Pages::Sitemap.entries.map(&:first)).to include("/blog")
     ensure
-      OsparnaCms::Pages::Sitemap.sources.delete(source)
-      OsparnaCms::Pages::Sitemap.sources.delete(broken)
+      ParallexCms::Pages::Sitemap.sources.delete(source)
+      ParallexCms::Pages::Sitemap.sources.delete(broken)
     end
   end
 
-  describe OsparnaCms::Pages::ComingSoon do
+  describe ParallexCms::Pages::ComingSoon do
     let(:inner) { ->(_env) { [200, { "content-type" => "text/plain" }, ["real site"]] } }
     let(:app) { described_class.new(inner) }
     let(:request) { Rack::MockRequest.new(app) }
@@ -252,14 +252,14 @@ RSpec.describe "Pages engine" do
       it "opens the real site for the private link, then remembers with a cookie" do
         redirect = request.get("/?preview=#{setting.preview_token}")
         expect(redirect.status).to eq(302)
-        cookie = redirect.headers["set-cookie"].to_s[/osparna_preview=[0-9a-f]+/]
+        cookie = redirect.headers["set-cookie"].to_s[/parallex_preview=[0-9a-f]+/]
         expect(cookie).to be_present
         expect(request.get("/", "HTTP_COOKIE" => cookie).body).to eq("real site")
       end
 
       it "refuses a wrong private link" do
         expect(request.get("/?preview=wrong").status).to eq(503)
-        expect(request.get("/", "HTTP_COOKIE" => "osparna_preview=wrong").status).to eq(503)
+        expect(request.get("/", "HTTP_COOKIE" => "parallex_preview=wrong").status).to eq(503)
       end
 
       it "stops an old private link working after a new one is made" do

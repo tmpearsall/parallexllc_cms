@@ -11,9 +11,9 @@ require "erb"
 require "rails"
 require "active_record"
 
-engine_root = File.expand_path("../../engines/osparna_cms-commerce", __dir__)
+engine_root = File.expand_path("../../engines/parallex_cms-commerce", __dir__)
 $LOAD_PATH.unshift(File.join(engine_root, "lib"))
-require "osparna_cms/commerce"
+require "parallex_cms/commerce"
 
 ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:") unless ActiveRecord::Base.connected?
 ActiveRecord::Migration.verbose = false
@@ -28,26 +28,26 @@ ActiveRecord::Base.singleton_class.class_eval do
   end
 end
 
-templates = File.join(engine_root, "lib/generators/osparna_cms/commerce/templates")
+templates = File.join(engine_root, "lib/generators/parallex_cms/commerce/templates")
 
 %w[products variants carts cart_items orders order_items quote_requests shop_settings].each do |name|
   source = ERB.new(File.read(File.join(templates, "create_#{name}.rb.tt"))).result
   Object.class_eval(source)
-  Object.const_get("CreateOsparnaCmsCommerce#{name.split('_').map(&:capitalize).join}").new.change
+  Object.const_get("CreateParallexCmsCommerce#{name.split('_').map(&:capitalize).join}").new.change
 end
 
 # Shipping, tax, coupons, refunds, reviews and categories come from one add-on migration.
 Object.class_eval(ERB.new(File.read(File.join(templates, "add_store_features.rb.tt"))).result)
-AddStoreFeaturesToOsparnaCmsCommerce.new.up
+AddStoreFeaturesToParallexCmsCommerce.new.up
 
-models = File.join(engine_root, "app/models/osparna_cms/commerce")
+models = File.join(engine_root, "app/models/parallex_cms/commerce")
 require File.join(models, "application_record.rb")
-require File.join(engine_root, "app/services/osparna_cms/commerce/pricing.rb")
-require File.join(engine_root, "app/services/osparna_cms/commerce/pirate_ship_export.rb")
-require File.join(engine_root, "app/services/osparna_cms/commerce/tracking_import.rb")
-require File.join(engine_root, "app/services/osparna_cms/commerce/refunder.rb")
-require File.join(engine_root, "app/services/osparna_cms/commerce/importers.rb")
-require File.join(engine_root, "app/services/osparna_cms/commerce/catalog_import.rb")
+require File.join(engine_root, "app/services/parallex_cms/commerce/pricing.rb")
+require File.join(engine_root, "app/services/parallex_cms/commerce/pirate_ship_export.rb")
+require File.join(engine_root, "app/services/parallex_cms/commerce/tracking_import.rb")
+require File.join(engine_root, "app/services/parallex_cms/commerce/refunder.rb")
+require File.join(engine_root, "app/services/parallex_cms/commerce/importers.rb")
+require File.join(engine_root, "app/services/parallex_cms/commerce/catalog_import.rb")
 Dir[File.join(models, "*.rb")].sort.each { |file| require file }
 
 # Each example runs in a transaction that is rolled back, so examples cannot see each other's rows.

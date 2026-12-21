@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe OsparnaCms::Hosts do
+RSpec.describe ParallexCms::Hosts do
   it "offers render, docker and other, and no host is assumed" do
     expect(described_class::NAMES).to eq(%w[render docker other])
     expect(described_class.valid?("fly")).to be(false)
@@ -34,17 +34,17 @@ RSpec.describe OsparnaCms::Hosts do
   end
 end
 
-RSpec.describe OsparnaCms::AppGenerator do
+RSpec.describe ParallexCms::AppGenerator do
   def build(host)
     described_class.new(app_name: "x", engines: [], path: Dir.tmpdir, domain: "shop.test", host: host)
   end
 
   it "refuses a host it does not know, before generating anything" do
-    expect { build("fly").call }.to raise_error(OsparnaCms::Error, /Unknown host "fly"/)
+    expect { build("fly").call }.to raise_error(ParallexCms::Error, /Unknown host "fly"/)
   end
 
   it "refuses a missing domain" do
     gen = described_class.new(app_name: "x", engines: [], path: Dir.tmpdir, domain: "", host: "docker")
-    expect { gen.call }.to raise_error(OsparnaCms::Error, /Missing --domain/)
+    expect { gen.call }.to raise_error(ParallexCms::Error, /Missing --domain/)
   end
 end

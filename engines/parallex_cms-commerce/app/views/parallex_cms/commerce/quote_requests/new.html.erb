@@ -1,0 +1,50 @@
+<% content_for(:title) { "Request a quote" } %>
+<h1>Request a quote</h1>
+<p>Tell us what you need and we will reply by email with a price. Nothing is charged until you agree to it.</p>
+
+<% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+<% if @quote_request.errors.any? %>
+  <div role="alert">
+    <p>Please fix this and send it again:</p>
+    <ul>
+      <% @quote_request.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @quote_request, scope: :quote_request, url: quote_path, method: :post do |f| %>
+  <p><%= f.label :name, "Your name" %><br>
+     <%= f.text_field :name, required: true, maxlength: 120, autocomplete: "name" %></p>
+
+  <p><%= f.label :email, "Your email" %><br>
+     <%= f.email_field :email, required: true, maxlength: 200, autocomplete: "email" %></p>
+
+  <p><%= f.label :organization, "Organization, school or business (if any)" %><br>
+     <%= f.text_field :organization, maxlength: 200, autocomplete: "organization" %></p>
+
+  <p><%= f.label :item, "What do you want made?" %><br>
+     <%= f.text_field :item, required: true, maxlength: 200, placeholder: "For example: coasters with our logo" %></p>
+
+  <p><%= f.label :quantity, "How many?" %><br>
+     <%= f.number_field :quantity, min: 1, max: ParallexCms::Commerce::QuoteRequest::MAX_QUANTITY, step: 1 %></p>
+
+  <p><%= f.label :color_count, "How many colors?" %><br>
+     <%= f.number_field :color_count, min: 1, max: ParallexCms::Commerce::QuoteRequest::MAX_COLORS, step: 1 %></p>
+
+  <p><%= f.label :colors, "Which colors?" %><br>
+     <%= f.text_field :colors, maxlength: 200, placeholder: "For example: blue and white" %></p>
+
+  <p><%= f.label :needed_by, "Date you need it by (if any)" %><br>
+     <%= f.date_field :needed_by, min: Date.current %></p>
+
+  <p><%= f.label :details, "Anything else we should know?" %><br>
+     <%= f.text_area :details, rows: 5, maxlength: 4000 %></p>
+
+  <%# Hidden from people. A script that fills in every box fills this one too. %>
+  <div style="position: absolute; left: -10000px;" aria-hidden="true">
+    <%= label_tag :website, "Leave this empty" %>
+    <%= text_field_tag :website, nil, tabindex: -1, autocomplete: "off" %>
+  </div>
+
+  <p><%= f.submit "Send request" %></p>
+<% end %>

@@ -3,9 +3,9 @@
 require "support/commerce_db"
 
 RSpec.describe "commerce cart" do
-  let(:product) { OsparnaCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
+  let(:product) { ParallexCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
   let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 3) }
-  let(:cart) { OsparnaCms::Commerce::Cart.create! }
+  let(:cart) { ParallexCms::Commerce::Cart.create! }
 
   it "starts open" do
     expect(cart).to be_open
@@ -52,9 +52,9 @@ RSpec.describe "commerce cart" do
 end
 
 RSpec.describe "commerce made-to-order products" do
-  let(:product) { OsparnaCms::Commerce::Product.create!(name: "Gingerbread man", price_dollars: "12", made_to_order: true) }
+  let(:product) { ParallexCms::Commerce::Product.create!(name: "Gingerbread man", price_dollars: "12", made_to_order: true) }
   let(:variant) { product.variants.create!(stock_quantity: 0) }
-  let(:cart) { OsparnaCms::Commerce::Cart.create! }
+  let(:cart) { ParallexCms::Commerce::Cart.create! }
 
   it "can be bought with no stock on hand" do
     item = cart.cart_items.build(variant: variant, quantity: 25)

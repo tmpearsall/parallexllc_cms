@@ -1,0 +1,9 @@
+# Upgrade for shops installed before products had a category. Safe to run twice.
+class AddCategoryToParallexCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    add_column :parallex_cms_commerce_products, :category, :string unless column_exists?(:parallex_cms_commerce_products, :category)
+  end
+
+  # Nothing to undo: on a new shop this column came from the original install.
+  def down; end
+end

@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe OsparnaCms::SiteSpec do
+RSpec.describe ParallexCms::SiteSpec do
   def build(**over)
     described_class.new(**{ name: "my_site", domain: "mysite.com", host: "render", engines: %w[auth posts] }.merge(over))
   end

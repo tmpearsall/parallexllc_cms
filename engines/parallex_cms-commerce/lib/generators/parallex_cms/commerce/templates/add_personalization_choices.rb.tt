@@ -1,0 +1,20 @@
+# Upgrade for shops installed before personalization could be a pick-from-lists choice. Safe to run twice.
+# Products already set to take a typed note keep working with no data change.
+class AddPersonalizationChoicesToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    add_missing :parallex_cms_commerce_products, :personalization_mode, :string
+    add_missing :parallex_cms_commerce_products, :personalization_prompt, :string
+    add_missing :parallex_cms_commerce_products, :personalization_choices, :json, null: false, default: []
+    add_missing :parallex_cms_commerce_cart_items, :personalization_choices, :json, null: false, default: {}
+    add_missing :parallex_cms_commerce_order_items, :personalization_choices, :json, null: false, default: {}
+  end
+
+  # Nothing to undo: on a new shop these columns came from the original install.
+  def down; end
+
+  private
+
+  def add_missing(table, column, type, **options)
+    add_column table, column, type, **options unless column_exists?(table, column)
+  end
+end

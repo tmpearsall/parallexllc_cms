@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "osparna_cms"
+require "parallex_cms"
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure

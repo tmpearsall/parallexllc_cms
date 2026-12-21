@@ -3,7 +3,7 @@
 require "support/commerce_db"
 
 RSpec.describe "commerce shopper accounts" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
 
   def order(email, session)
     commerce::Order.create!(customer_email: email, stripe_checkout_session_id: session, total_cents: 100, status: :paid)

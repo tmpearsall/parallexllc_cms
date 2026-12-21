@@ -1,0 +1,43 @@
+<% content_for(:title) { "Quote request ##{@quote_request.id}" } %>
+<main class="shop-admin">
+  <p><%= link_to "All quote requests", admin_quote_requests_path %></p>
+  <h1>Quote request #<%= @quote_request.id %> -- <%= @quote_request.status_label %></h1>
+
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if @quote_request.errors.any? %><p role="alert"><%= @quote_request.errors.full_messages.to_sentence %></p><% end %>
+
+  <p>Received <%= @quote_request.created_at.strftime("%b %-d, %Y at %-l:%M %p %Z") %></p>
+
+  <h2>From</h2>
+  <p>
+    <%= @quote_request.name %><br>
+    <% if @quote_request.organization.present? %><%= @quote_request.organization %><br><% end %>
+    <%= @quote_request.email %> (reply to this address with the price)
+  </p>
+
+  <h2>What they want</h2>
+  <p><strong><%= @quote_request.item %></strong></p>
+  <ul>
+    <li>Quantity: <%= @quote_request.quantity || "not said" %></li>
+    <li>Number of colors: <%= @quote_request.color_count || "not said" %></li>
+    <li>Colors: <%= @quote_request.colors.presence || "not said" %></li>
+    <li>Needed by: <%= @quote_request.needed_by ? @quote_request.needed_by.strftime("%b %-d, %Y") : "no date" %></li>
+  </ul>
+  <% if @quote_request.details.present? %>
+    <h3>Notes from them</h3>
+    <%= simple_format(h(@quote_request.details)) %>
+  <% end %>
+
+  <h2>Your side</h2>
+  <%= form_with url: admin_quote_request_path(@quote_request), method: :patch, scope: :quote_request do |f| %>
+    <p><%= f.label :status, "Status" %><br>
+       <%= f.select :status, ParallexCms::Commerce::QuoteRequest::STATUS_LABELS.map { |key, label| [label, key] }, selected: @quote_request.status %></p>
+    <p><%= f.label :quoted_dollars, "Price you quoted, in dollars (optional)" %><br>
+       <%= f.text_field :quoted_dollars,
+                        value: params.dig(:quote_request, :quoted_dollars) ||
+                               (@quote_request.quoted_total_cents && format("%.2f", @quote_request.quoted_total_cents / 100.0)) %></p>
+    <p><%= f.label :owner_note, "Private note (the buyer never sees this)" %><br>
+       <%= f.text_area :owner_note, rows: 4, maxlength: 4000, value: params.dig(:quote_request, :owner_note) || @quote_request.owner_note %></p>
+    <p><%= f.submit "Save" %></p>
+  <% end %>
+</main>

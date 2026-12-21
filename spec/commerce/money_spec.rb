@@ -3,7 +3,7 @@
 require "support/commerce_db"
 
 RSpec.describe "commerce prices" do
-  describe OsparnaCms::Commerce, ".dollars_to_cents" do
+  describe ParallexCms::Commerce, ".dollars_to_cents" do
     {
       "49.99" => 4999,
       "12" => 1200,
@@ -33,7 +33,7 @@ RSpec.describe "commerce prices" do
     end
   end
 
-  describe OsparnaCms::Commerce::Product do
+  describe ParallexCms::Commerce::Product do
     it "stores the dollar amount it is given as cents and shows it back with two places" do
       product = described_class.new(name: "Bob wig", price_dollars: "149.5")
       expect(product.base_price_cents).to eq(14_950)
@@ -57,8 +57,8 @@ RSpec.describe "commerce prices" do
     end
   end
 
-  describe OsparnaCms::Commerce::Variant do
-    let(:product) { OsparnaCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
+  describe ParallexCms::Commerce::Variant do
+    let(:product) { ParallexCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
 
     it "uses the product's price when it has none of its own" do
       variant = product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 1)

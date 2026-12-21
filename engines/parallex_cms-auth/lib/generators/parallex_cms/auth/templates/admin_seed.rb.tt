@@ -1,0 +1,10 @@
+
+# Site operator account, seeded by parallex_cms new --admin-email. Random throwaway
+# password -- nobody needs to know it, since the real first sign-in is via "forgot
+# password" (a real emailed reset link), never a password typed in by hand or committed
+# anywhere. Idempotent: re-running db:seed won't reset an already-set password.
+unless ParallexCms::Auth::User.exists?(email_address: "<%= admin_email %>")
+  ParallexCms::Auth::User.create!(email_address: "<%= admin_email %>", password: SecureRandom.hex(20))
+  puts "Created admin account <%= admin_email %> -- sign in at /admin, then use " \
+    "'Forgot password?' to set a real password via the emailed reset link."
+end

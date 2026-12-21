@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    osparna_cms (0.1.0)
+    parallex_cms (0.1.0)
       thor (~> 1.5)
 
 GEM
@@ -224,7 +224,7 @@ PLATFORMS
 DEPENDENCIES
   activerecord (~> 8.1)
   irb
-  osparna_cms!
+  parallex_cms!
   rails (~> 8.1)
   rake (~> 13.0)
   rspec (~> 3.0)
@@ -273,7 +273,7 @@ CHECKSUMS
   nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
   nokogiri (1.19.7-arm64-darwin) sha256=f27d7f25f4873fbc3aa35a2cc2fb680c98555fec1925348da439d0869d541142
   nokogiri (1.19.7-x86_64-linux-gnu) sha256=25865ccb462f714e712fdf8906fde07849cb6704a808e3d629d75baa5af5dd3b
-  osparna_cms (0.1.0)
+  parallex_cms (0.1.0)
   pp (0.6.4) sha256=dfcb0fce700c41456265922884f9fe195d7fbb0674a3578e6c0f69588e82b570
   prettyprint (0.2.0) sha256=2bc9e15581a94742064a3cc8b0fb9d45aae3d03a1baa6ef80922627a0766f193
   prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85

@@ -5,7 +5,7 @@ require "csv"
 require_relative "support/commerce_db"
 
 RSpec.describe "Pirate Ship export and tracking import" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
 
   def make_order(id_suffix, status: :paid, items: [{ name: "Coaster", weight: 4.5, dims: [6, 6, 2.5], qty: 1 }], name: "Pat Lee")
     order = commerce::Order.create!(customer_email: "pat#{id_suffix}@example.test", customer_name: name, status: status,
@@ -20,7 +20,7 @@ RSpec.describe "Pirate Ship export and tracking import" do
     order
   end
 
-  describe OsparnaCms::Commerce::PirateShipExport do
+  describe ParallexCms::Commerce::PirateShipExport do
     it "lists paid orders with address, weight and box size, and leaves out shipped ones" do
       ready = make_order(1, items: [{ name: "Coaster", weight: 4.5, dims: [6, 6, 2.5], qty: 2 }])
       make_order(2, status: :fulfilled)
@@ -48,7 +48,7 @@ RSpec.describe "Pirate Ship export and tracking import" do
     end
   end
 
-  describe OsparnaCms::Commerce::TrackingImport do
+  describe ParallexCms::Commerce::TrackingImport do
     it "reads headings in any order, works out the carrier and finds what can be shipped" do
       a = make_order(10)
       shipped = make_order(11, status: :fulfilled)
@@ -85,8 +85,8 @@ RSpec.describe "Pirate Ship export and tracking import" do
   end
 end
 
-RSpec.describe OsparnaCms::Commerce::Refunder do
-  let(:commerce) { OsparnaCms::Commerce }
+RSpec.describe ParallexCms::Commerce::Refunder do
+  let(:commerce) { ParallexCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Coaster", base_price_cents: 1500) }
   let!(:variant) { commerce::Variant.create!(product: product, sku: "C", stock_quantity: 3) }
   let(:order) do

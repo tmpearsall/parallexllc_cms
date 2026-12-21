@@ -3,13 +3,13 @@
 require "support/commerce_db"
 require "ostruct"
 require "erb"
-require File.expand_path("../../engines/osparna_cms-commerce/lib/osparna_cms/commerce/mail_setup", __dir__)
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/owner_notifier", __dir__)
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/order_from_checkout_session", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/lib/parallex_cms/commerce/mail_setup", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/owner_notifier", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/order_from_checkout_session", __dir__)
 
 RSpec.describe "Emails to the shop owner" do
-  let(:commerce) { OsparnaCms::Commerce }
-  let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
+  let(:commerce) { ParallexCms::Commerce }
+  let(:templates) { File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__) }
 
   around do |example|
     saved = ENV.values_at("SHOP_OWNER_EMAIL", "SHOP_NAME")
@@ -20,7 +20,7 @@ RSpec.describe "Emails to the shop owner" do
     %w[SHOP_OWNER_EMAIL SHOP_NAME].zip(saved) { |k, v| v ? ENV[k] = v : ENV.delete(k) }
   end
 
-  describe OsparnaCms::Commerce::ShopSetting do
+  describe ParallexCms::Commerce::ShopSetting do
     it "has no address until the owner or the shop's environment gives one" do
       expect(described_class.owner_email).to be_nil
     end
@@ -62,7 +62,7 @@ RSpec.describe "Emails to the shop owner" do
     end
 
     it "does not pick a person's address for any shop on its own" do
-      expect(File.read(File.expand_path("../../engines/osparna_cms-commerce/app/models/osparna_cms/commerce/shop_setting.rb", __dir__)))
+      expect(File.read(File.expand_path("../../engines/parallex_cms-commerce/app/models/parallex_cms/commerce/shop_setting.rb", __dir__)))
         .not_to include("sample")
     end
 
@@ -93,29 +93,29 @@ RSpec.describe "Emails to the shop owner" do
 
     it "adds the shop name column to a shop that got the first version of the table" do
       conn = ActiveRecord::Base.connection
-      conn.remove_column(:osparna_cms_commerce_shop_settings, :shop_name)
+      conn.remove_column(:parallex_cms_commerce_shop_settings, :shop_name)
       source = ERB.new(File.read(File.join(templates, "add_shop_settings.rb.tt"))).result
-      Object.class_eval(source) unless Object.const_defined?(:AddShopSettingsToOsparnaCmsCommerce)
-      2.times { AddShopSettingsToOsparnaCmsCommerce.new.up }
+      Object.class_eval(source) unless Object.const_defined?(:AddShopSettingsToParallexCmsCommerce)
+      2.times { AddShopSettingsToParallexCmsCommerce.new.up }
       described_class.reset_column_information
-      expect(conn.column_exists?(:osparna_cms_commerce_shop_settings, :shop_name)).to be(true)
+      expect(conn.column_exists?(:parallex_cms_commerce_shop_settings, :shop_name)).to be(true)
     end
 
     it "is created by the upgrade migration the same way the install makes it, and the upgrade can run twice" do
       columns = ->(table) { ActiveRecord::Base.connection.columns(table).to_h { |c| [c.name, [c.type, c.null, c.default]] } }
-      installed = columns.call(:osparna_cms_commerce_shop_settings)
+      installed = columns.call(:parallex_cms_commerce_shop_settings)
 
-      ActiveRecord::Base.connection.drop_table(:osparna_cms_commerce_shop_settings)
+      ActiveRecord::Base.connection.drop_table(:parallex_cms_commerce_shop_settings)
       source = ERB.new(File.read(File.join(templates, "add_shop_settings.rb.tt"))).result
-      Object.class_eval(source) unless Object.const_defined?(:AddShopSettingsToOsparnaCmsCommerce)
-      2.times { AddShopSettingsToOsparnaCmsCommerce.new.up }
+      Object.class_eval(source) unless Object.const_defined?(:AddShopSettingsToParallexCmsCommerce)
+      2.times { AddShopSettingsToParallexCmsCommerce.new.up }
       described_class.reset_column_information
 
-      expect(columns.call(:osparna_cms_commerce_shop_settings)).to eq(installed)
+      expect(columns.call(:parallex_cms_commerce_shop_settings)).to eq(installed)
     end
   end
 
-  describe OsparnaCms::Commerce::MailSetup do
+  describe ParallexCms::Commerce::MailSetup do
     let(:mailer) do
       Class.new do
         attr_accessor :delivery_method, :raise_delivery_errors, :smtp_settings, :defaults
@@ -167,11 +167,11 @@ RSpec.describe "Emails to the shop owner" do
     end
   end
 
-  describe OsparnaCms::Commerce::OwnerNotifier do
+  describe ParallexCms::Commerce::OwnerNotifier do
     let(:delivery) { Struct.new(:log) { def deliver_now; log << :sent; end }.new([]) }
 
     before do
-      stub_const("OsparnaCms::Commerce::OwnerMailer", Class.new do
+      stub_const("ParallexCms::Commerce::OwnerMailer", Class.new do
         class << self
           attr_accessor :calls, :delivery, :fail_with
           def new_quote_request(record, to) = build(:new_quote_request, record, to)

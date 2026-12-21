@@ -3,9 +3,9 @@
 require "spec_helper"
 require "tmpdir"
 
-RSpec.describe OsparnaCms::Builder do
+RSpec.describe ParallexCms::Builder do
   def spec_for(**over)
-    OsparnaCms::SiteSpec.new(**{ name: "my_site", domain: "mysite.com", host: "other", path: Dir.mktmpdir }.merge(over))
+    ParallexCms::SiteSpec.new(**{ name: "my_site", domain: "mysite.com", host: "other", path: Dir.mktmpdir }.merge(over))
   end
 
   it "does not run when the spec has problems" do

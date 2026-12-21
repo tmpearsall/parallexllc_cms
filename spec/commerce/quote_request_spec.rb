@@ -3,8 +3,8 @@
 require "support/commerce_db"
 require "erb"
 
-RSpec.describe OsparnaCms::Commerce::QuoteRequest do
-  let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
+RSpec.describe ParallexCms::Commerce::QuoteRequest do
+  let(:templates) { File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__) }
 
   def valid_attributes(**extra)
     { name: "Pat Buyer", email: "pat@example.test", item: "Coasters with our logo" }.merge(extra)
@@ -97,16 +97,16 @@ RSpec.describe OsparnaCms::Commerce::QuoteRequest do
 
   describe "the upgrade migration" do
     it "creates the same table the install does, and can run twice" do
-      installed = ActiveRecord::Base.connection.columns(:osparna_cms_commerce_quote_requests)
+      installed = ActiveRecord::Base.connection.columns(:parallex_cms_commerce_quote_requests)
                                     .to_h { |c| [c.name, [c.type, c.null, c.default]] }
 
-      ActiveRecord::Base.connection.drop_table(:osparna_cms_commerce_quote_requests)
+      ActiveRecord::Base.connection.drop_table(:parallex_cms_commerce_quote_requests)
       source = ERB.new(File.read(File.join(templates, "add_quote_requests.rb.tt"))).result
-      Object.class_eval(source) unless Object.const_defined?(:AddQuoteRequestsToOsparnaCmsCommerce)
-      2.times { AddQuoteRequestsToOsparnaCmsCommerce.new.up }
+      Object.class_eval(source) unless Object.const_defined?(:AddQuoteRequestsToParallexCmsCommerce)
+      2.times { AddQuoteRequestsToParallexCmsCommerce.new.up }
       described_class.reset_column_information
 
-      upgraded = ActiveRecord::Base.connection.columns(:osparna_cms_commerce_quote_requests)
+      upgraded = ActiveRecord::Base.connection.columns(:parallex_cms_commerce_quote_requests)
                                    .to_h { |c| [c.name, [c.type, c.null, c.default]] }
       expect(upgraded).to eq(installed)
       expect(described_class.create!(valid_attributes)).to be_persisted

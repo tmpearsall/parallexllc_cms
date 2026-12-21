@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 require "support/commerce_db"
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/catalog_import", __dir__)
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/order_lines", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/catalog_import", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/order_lines", __dir__)
 
 RSpec.describe "what a buyer can add to an item" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
   let(:lists) { "Base color: Tan | Brown | Black\nTrim color: White, Cream" }
 
   def make(**attrs)

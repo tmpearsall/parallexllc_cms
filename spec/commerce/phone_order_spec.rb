@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
 require "support/commerce_db"
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/manual_order", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/manual_order", __dir__)
 
 RSpec.describe "phone orders and receipts" do
-  let(:commerce) { OsparnaCms::Commerce }
+  let(:commerce) { ParallexCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
   let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
   let(:details) { { customer_name: "Pat Buyer", customer_phone: "555-0100", shipping_line1: "1 Main", shipping_city: "Reston", shipping_state: "VA" } }
@@ -81,14 +81,14 @@ RSpec.describe "phone orders and receipts" do
   end
 
   it "has an upgrade migration for phone orders, receipts and category that can run twice" do
-    templates = File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__)
+    templates = File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__)
     conn = ActiveRecord::Base.connection
-    drop = { osparna_cms_commerce_carts: %i[source customer_phone], osparna_cms_commerce_orders: %i[source customer_phone payment_method paid_at],
-             osparna_cms_commerce_shop_settings: %i[shop_address shop_phone receipt_note], osparna_cms_commerce_products: %i[category] }
+    drop = { parallex_cms_commerce_carts: %i[source customer_phone], parallex_cms_commerce_orders: %i[source customer_phone payment_method paid_at],
+             parallex_cms_commerce_shop_settings: %i[shop_address shop_phone receipt_note], parallex_cms_commerce_products: %i[category] }
     drop.each { |t, cols| cols.each { |c| conn.remove_column(t, c) } }
     [commerce::Cart, commerce::Order, commerce::ShopSetting, commerce::Product].each(&:reset_column_information)
-    { "add_phone_orders_and_receipts.rb.tt" => "AddPhoneOrdersAndReceiptsToOsparnaCmsCommerce",
-      "add_category_to_products.rb.tt" => "AddCategoryToOsparnaCmsCommerceProducts" }.each do |file, klass|
+    { "add_phone_orders_and_receipts.rb.tt" => "AddPhoneOrdersAndReceiptsToParallexCmsCommerce",
+      "add_category_to_products.rb.tt" => "AddCategoryToParallexCmsCommerceProducts" }.each do |file, klass|
       Object.class_eval(ERB.new(File.read(File.join(templates, file))).result) unless Object.const_defined?(klass)
       2.times { Object.const_get(klass).new.up }
     end

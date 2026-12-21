@@ -1,0 +1,35 @@
+<%# Table prefix (parallex_cms_commerce_) matches each model's table_name_prefix -- keeps
+    this engine's tables clearly namespaced in a host app that may mount several engines. %>
+class CreateParallexCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :parallex_cms_commerce_products do |t|
+      t.string :name, null: false
+      t.string :brand
+      t.text :description
+      t.integer :base_price_cents, null: false, default: 0
+      t.boolean :personalization_enabled, null: false, default: false
+      t.boolean :active, null: false, default: true
+      # Show this product on the virtual try-on page (parallex_cms-try_on), using its first photo.
+      t.boolean :try_on_enabled, null: false, default: false
+      # Printed or made when ordered, so there is no stock count to run out of.
+      t.boolean :made_to_order, null: false, default: false
+      # Who the shop orders this from when a customer buys it. With made_to_order, the payment is held
+      # on the card until the owner confirms the supplier has it (see Order#confirm_and_charge).
+      t.string :supplier
+      # A shelf the shop groups things on ("Lace front", "Toppers", "Seasonal"). Free text; blank means none.
+      t.string :category
+      # What the buyer can add to this item: "none", "text" (a box they type in; personalization_prompt is its
+      # label) or "choices" (pick from lists the shop sets up in personalization_choices, such as
+      # [{"name" => "Base color", "values" => ["Tan", "Brown"]}]). Blank reads from personalization_enabled.
+      t.string :personalization_mode
+      t.string :personalization_prompt
+      t.json :personalization_choices, null: false, default: []
+      # How many days from an order until it ships (or is ready), as a range: 3 and 5 for "3 to 5 days".
+      # Blank means the shop does not say. Applies to stocked, supplier and made-to-order items alike.
+      t.integer :lead_days_min
+      t.integer :lead_days_max
+
+      t.timestamps
+    end
+  end
+end

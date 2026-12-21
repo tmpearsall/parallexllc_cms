@@ -1,0 +1,39 @@
+<% content_for(:title) { "Quote requests" } %>
+<main class="shop-admin">
+  <h1>Quote requests</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+
+  <p>
+    <% { "open" => "Open", "won" => "Won", "lost" => "Lost", "all" => "All" }.each_with_index do |(key, label), i| %>
+      <%= "|" if i.positive? %>
+      <% text = "#{label} (#{@counts[key]})" %>
+      <% if key == @filter %><strong><%= text %></strong><% else %><%= link_to text, admin_quote_requests_path(show: key) %><% end %>
+    <% end %>
+  </p>
+
+  <% if @quote_requests.empty? %>
+    <p><%= @filter == "open" ? "No open requests right now." : "No requests here." %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr><th>Request</th><th>Received</th><th>From</th><th>Wants</th><th>Qty</th><th>Colors</th><th>Needed by</th><th>Quoted</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% @quote_requests.each do |request| %>
+          <tr>
+            <td><%= link_to "##{request.id}", admin_quote_request_path(request) %></td>
+            <td><%= request.created_at.strftime("%b %-d, %Y") %></td>
+            <td><%= request.asker %></td>
+            <td><%= request.item %></td>
+            <td><%= request.quantity %></td>
+            <td><%= request.color_count %></td>
+            <td><%= request.needed_by&.strftime("%b %-d, %Y") %></td>
+            <td><%= number_to_currency(request.quoted_total_cents / 100.0) if request.quoted_total_cents %></td>
+            <td><%= request.status_label %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @quote_requests.size == 200 %><p>Showing the newest 200 requests.</p><% end %>
+  <% end %>
+</main>

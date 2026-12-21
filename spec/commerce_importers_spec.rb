@@ -3,8 +3,8 @@
 require "spec_helper"
 require_relative "support/commerce_db"
 
-RSpec.describe OsparnaCms::Commerce::Importers do
-  let(:commerce) { OsparnaCms::Commerce }
+RSpec.describe ParallexCms::Commerce::Importers do
+  let(:commerce) { ParallexCms::Commerce }
 
   def load_text(text)
     converted = described_class.convert(text)

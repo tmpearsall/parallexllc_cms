@@ -3,9 +3,9 @@
 require "support/commerce_db"
 require "securerandom"
 
-RSpec.describe OsparnaCms::Commerce::Order do
-  let(:commerce) { OsparnaCms::Commerce }
-  let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
+RSpec.describe ParallexCms::Commerce::Order do
+  let(:commerce) { ParallexCms::Commerce }
+  let(:templates) { File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__) }
 
   def make_order(status: :paid, **extra)
     described_class.create!(
@@ -16,7 +16,7 @@ RSpec.describe OsparnaCms::Commerce::Order do
 
   # The in-memory tables are shared, so a spec that removes columns must put the cached column list back.
   def without_columns(*columns)
-    columns.each { |column| ActiveRecord::Base.connection.remove_column(:osparna_cms_commerce_orders, column) }
+    columns.each { |column| ActiveRecord::Base.connection.remove_column(:parallex_cms_commerce_orders, column) }
     described_class.reset_column_information
     yield
   ensure
@@ -159,8 +159,8 @@ RSpec.describe OsparnaCms::Commerce::Order do
     it "adds the missing columns, and can run twice" do
       without_columns(:shipped_at, :tracking_carrier, :tracking_number) do
         source = ERB.new(File.read(File.join(templates, "add_fulfillment_to_orders.rb.tt"))).result
-        Object.class_eval(source) unless Object.const_defined?(:AddFulfillmentToOsparnaCmsCommerceOrders)
-        2.times { AddFulfillmentToOsparnaCmsCommerceOrders.new.up }
+        Object.class_eval(source) unless Object.const_defined?(:AddFulfillmentToParallexCmsCommerceOrders)
+        2.times { AddFulfillmentToParallexCmsCommerceOrders.new.up }
         described_class.reset_column_information
         expect(described_class.column_names).to include("shipped_at", "tracking_carrier", "tracking_number")
       end

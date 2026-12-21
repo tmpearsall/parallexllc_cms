@@ -2,12 +2,12 @@
 
 require "support/commerce_db"
 require "ostruct"
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/order_from_checkout_session", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/order_from_checkout_session", __dir__)
 
-RSpec.describe OsparnaCms::Commerce::OrderFromCheckoutSession do
-  let(:product) { OsparnaCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
+RSpec.describe ParallexCms::Commerce::OrderFromCheckoutSession do
+  let(:product) { ParallexCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
   let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
-  let(:cart) { OsparnaCms::Commerce::Cart.create! }
+  let(:cart) { ParallexCms::Commerce::Cart.create! }
 
   def stripe_session(id: "cs_1", cart_id: cart.id, total: 20_000)
     OpenStruct.new(
@@ -20,7 +20,7 @@ RSpec.describe OsparnaCms::Commerce::OrderFromCheckoutSession do
 
   it "turns a paid session into an order with its lines" do
     described_class.new(stripe_session).call
-    order = OsparnaCms::Commerce::Order.last
+    order = ParallexCms::Commerce::Order.last
     expect(order.customer_email).to eq("buyer@example.test")
     expect(order.total_cents).to eq(20_000)
     expect(order.order_items.map { |i| [i.product_name, i.variant_label, i.quantity, i.unit_price_cents] })
@@ -39,19 +39,19 @@ RSpec.describe OsparnaCms::Commerce::OrderFromCheckoutSession do
 
   it "makes one order when Stripe delivers the same event twice" do
     2.times { described_class.new(stripe_session).call }
-    expect(OsparnaCms::Commerce::Order.count).to eq(1)
+    expect(ParallexCms::Commerce::Order.count).to eq(1)
     expect(variant.reload.stock_quantity).to eq(3)
   end
 
   it "ignores a session whose cart is unknown" do
     described_class.new(stripe_session(cart_id: 0)).call
-    expect(OsparnaCms::Commerce::Order.count).to eq(0)
+    expect(ParallexCms::Commerce::Order.count).to eq(0)
   end
 
   it "leaves stock alone for a made-to-order product" do
     product.update!(made_to_order: true)
     described_class.new(stripe_session).call
-    expect(OsparnaCms::Commerce::Order.count).to eq(1)
+    expect(ParallexCms::Commerce::Order.count).to eq(1)
     expect(variant.reload.stock_quantity).to eq(5)
   end
 end

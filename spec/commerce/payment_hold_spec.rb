@@ -3,12 +3,12 @@
 require "support/commerce_db"
 require "ostruct"
 require "erb"
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/order_from_checkout_session", __dir__)
-require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/stripe_checkout_session", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/order_from_checkout_session", __dir__)
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/stripe_checkout_session", __dir__)
 
 RSpec.describe "supplier ordering and holding a payment" do
-  let(:commerce) { OsparnaCms::Commerce }
-  let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
+  let(:commerce) { ParallexCms::Commerce }
+  let(:templates) { File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__) }
   let(:stocked) { commerce::Product.create!(name: "Stock wig", price_dollars: "100") }
   let(:on_demand) { commerce::Product.create!(name: "Ordered wig", price_dollars: "200", made_to_order: true, supplier: "Acme Hair") }
   let(:printed) { commerce::Product.create!(name: "Printed", price_dollars: "10", made_to_order: true) }
@@ -142,13 +142,13 @@ RSpec.describe "supplier ordering and holding a payment" do
   end
 
   it "has an upgrade migration that adds the columns when missing and can run twice" do
-    cols = { osparna_cms_commerce_products: [:supplier], osparna_cms_commerce_order_items: %i[supplier supplier_status],
-             osparna_cms_commerce_orders: %i[stripe_payment_intent_id captured_cents] }
+    cols = { parallex_cms_commerce_products: [:supplier], parallex_cms_commerce_order_items: %i[supplier supplier_status],
+             parallex_cms_commerce_orders: %i[stripe_payment_intent_id captured_cents] }
     cols.each { |table, names| names.each { |c| ActiveRecord::Base.connection.remove_column(table, c) } }
     [commerce::Product, commerce::OrderItem, commerce::Order].each(&:reset_column_information)
     source = ERB.new(File.read(File.join(templates, "add_supplier_ordering_and_payment_hold.rb.tt"))).result
-    Object.class_eval(source) unless Object.const_defined?("AddSupplierOrderingAndPaymentHoldToOsparnaCmsCommerce")
-    2.times { AddSupplierOrderingAndPaymentHoldToOsparnaCmsCommerce.new.up }
+    Object.class_eval(source) unless Object.const_defined?("AddSupplierOrderingAndPaymentHoldToParallexCmsCommerce")
+    2.times { AddSupplierOrderingAndPaymentHoldToParallexCmsCommerce.new.up }
     [commerce::Product, commerce::OrderItem, commerce::Order].each(&:reset_column_information)
     expect(commerce::Product.column_names).to include("supplier")
     expect(commerce::OrderItem.column_names).to include("supplier", "supplier_status")

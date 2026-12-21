@@ -1,0 +1,11 @@
+<%# Table prefix (parallex_cms_try_on_) matches Item#table_name_prefix -- keeps this
+    engine's tables clearly namespaced in a host app that may mount several engines. %>
+class CreateParallexCmsTryOnItems < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :parallex_cms_try_on_items do |t|
+      t.string :name, null: false
+
+      t.timestamps
+    end
+  end
+end
