@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
     "in-person fitting, a tutor's sessions, a consultant's calls all fit the same shape: " \
     "services with durations, recurring open hours, and appointments that can't overlap."
   spec.homepage = "https://github.com/Osparna/osparna_cms"
-  spec.license = "Unlicense"
+  spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
   spec.files = Dir["{app,config,db,lib}/**/*", "LICENSE", "Rakefile", "README.md"]

@@ -68,8 +68,8 @@ RSpec.describe "phone orders and receipts" do
     end
 
     it "builds the header from the shop's settings" do
-      commerce::ShopSetting.create!(shop_name: "Thea's", shop_address: "1 Main St\nReston, VA", shop_phone: "555-0100", receipt_note: "Thank you")
-      expect(commerce::ShopSetting.receipt_header).to eq(["Thea's", "1 Main St", "Reston, VA", "555-0100"])
+      commerce::ShopSetting.create!(shop_name: "Sample Shop", shop_address: "1 Main St\nReston, VA", shop_phone: "555-0100", receipt_note: "Thank you")
+      expect(commerce::ShopSetting.receipt_header).to eq(["Sample Shop", "1 Main St", "Reston, VA", "555-0100"])
       expect(commerce::ShopSetting.receipt_note).to eq("Thank you")
     end
   end

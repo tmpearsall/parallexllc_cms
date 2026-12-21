@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
     "(osparna_cms-auth). One page is the home page. Pages can appear in the menu. A coming-soon switch " \
     "shows visitors an announcement while the owner builds the real site and previews it with a private link."
   spec.homepage = "https://github.com/Osparna/osparna_cms"
-  spec.license = "Unlicense"
+  spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
   spec.files = Dir["{app,config,db,lib}/**/*", "LICENSE", "Rakefile", "README.md"]

@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
     "before being generalized here. Not public registration -- osparna_cms new seeds the first " \
     "admin account from --admin-email; there is no public signup form."
   spec.homepage = "https://github.com/Osparna/osparna_cms"
-  spec.license = "Unlicense"
+  spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
   spec.files = Dir["{app,config,db,lib}/**/*", "LICENSE", "Rakefile", "README.md"]

@@ -15,7 +15,7 @@ Gem::Specification.new do |spec|
     "conventions, so what comes out is a codebase any Rails developer (including a first-time " \
     "one) can own and deploy independently, with no platform lock-in."
   spec.homepage = "https://github.com/Osparna/osparna_cms"
-  spec.license = "Unlicense"
+  spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
   spec.metadata["homepage_uri"] = spec.homepage
   spec.metadata["source_code_uri"] = spec.homepage

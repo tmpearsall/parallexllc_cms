@@ -11,7 +11,7 @@ Gem::Specification.new do |spec|
     "login (osparna_cms-auth). Public blog index, post pages and an Atom feed. Bodies are stored as " \
     "HTML and sanitized when shown. No developer needed to publish."
   spec.homepage = "https://github.com/Osparna/osparna_cms"
-  spec.license = "Unlicense"
+  spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
   spec.files = Dir["{app,config,db,lib}/**/*", "LICENSE", "Rakefile", "README.md"]

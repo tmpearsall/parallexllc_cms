@@ -6,8 +6,8 @@ a folder, `cd` in, run it, deploy it, own it. No dependency on this tool after
 that.
 
 An Osparna artifact for the developer community, not just an internal tool.
-[Unlicense](LICENSE) -- public domain, no attribution required, use it for
-anything.
+[MIT](LICENSE) -- use it, change it and sell it, as long as the copyright notice
+stays with it.
 
 ## Install
 
@@ -161,7 +161,7 @@ the Stripe dashboard.
 
 ### auth (`osparna_cms-auth`)
 
-The *site's own operator* signing in -- Hawthorne for yourwigshop.com, for
+The *site's own operator* signing in -- the shop owner, for
 example -- not public registration. There is no signup form; `osparna_cms new
 --admin-email you@mysite.com` seeds the one account, with a random throwaway
 password nobody needs to know, since the real first sign-in is via "forgot

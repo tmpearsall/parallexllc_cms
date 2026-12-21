@@ -32,8 +32,8 @@ RSpec.describe "Emails to the shop owner" do
 
     it "uses what the owner saved, even over the environment" do
       ENV["SHOP_OWNER_EMAIL"] = "env@example.test"
-      described_class.create!(owner_email: "troy@example.test")
-      expect(described_class.owner_email).to eq("troy@example.test")
+      described_class.create!(owner_email: "owner@example.test")
+      expect(described_class.owner_email).to eq("owner@example.test")
     end
 
     it "lets the owner change it" do
@@ -45,7 +45,7 @@ RSpec.describe "Emails to the shop owner" do
 
     it "treats a saved blank as 'send me nothing', even when the environment names an address" do
       ENV["SHOP_OWNER_EMAIL"] = "env@example.test"
-      described_class.create!(owner_email: "troy@example.test")
+      described_class.create!(owner_email: "owner@example.test")
       described_class.current.update!(owner_email: "   ")
       expect(described_class.owner_email).to be_nil
     end
@@ -63,7 +63,7 @@ RSpec.describe "Emails to the shop owner" do
 
     it "does not pick a person's address for any shop on its own" do
       expect(File.read(File.expand_path("../../engines/osparna_cms-commerce/app/models/osparna_cms/commerce/shop_setting.rb", __dir__)))
-        .not_to include("parallex")
+        .not_to include("sample")
     end
 
     it "has no shop name until the owner or the shop's environment gives one" do
@@ -74,21 +74,21 @@ RSpec.describe "Emails to the shop owner" do
 
     it "uses the shop name the owner saved, over the environment, and a saved blank means no name" do
       ENV["SHOP_NAME"] = "Env Shop"
-      described_class.create!(shop_name: "Parallex Prints")
-      expect(described_class.shop_name).to eq("Parallex Prints")
+      described_class.create!(shop_name: "Sample Prints")
+      expect(described_class.shop_name).to eq("Sample Prints")
       described_class.current.update!(shop_name: "  ")
       expect(described_class.shop_name).to be_nil
     end
 
     it "keeps the shop name to one tidy line of at most 80 characters" do
-      expect(described_class.create!(shop_name: "  Parallex \r\n Prints ").shop_name).to eq("Parallex Prints")
+      expect(described_class.create!(shop_name: "  Sample \r\n Prints ").shop_name).to eq("Sample Prints")
       expect(described_class.new(shop_name: "a" * 81)).not_to be_valid
     end
 
     it "saves the shop name and the email together without touching the other" do
-      described_class.create!(owner_email: "troy@example.test")
-      described_class.current.update!(shop_name: "Thea's Wigs")
-      expect([described_class.owner_email, described_class.shop_name]).to eq(["troy@example.test", "Thea's Wigs"])
+      described_class.create!(owner_email: "owner@example.test")
+      described_class.current.update!(shop_name: "Sample Wigs")
+      expect([described_class.owner_email, described_class.shop_name]).to eq(["owner@example.test", "Sample Wigs"])
     end
 
     it "adds the shop name column to a shop that got the first version of the table" do
@@ -189,9 +189,9 @@ RSpec.describe "Emails to the shop owner" do
     end
 
     it "emails the saved address" do
-      commerce::ShopSetting.create!(owner_email: "troy@example.test")
+      commerce::ShopSetting.create!(owner_email: "owner@example.test")
       expect(described_class.notify(:new_order, :an_order)).to be(true)
-      expect(commerce::OwnerMailer.calls).to eq([[:new_order, :an_order, "troy@example.test"]])
+      expect(commerce::OwnerMailer.calls).to eq([[:new_order, :an_order, "owner@example.test"]])
       expect(delivery.log).to eq([:sent])
     end
 
@@ -208,7 +208,7 @@ RSpec.describe "Emails to the shop owner" do
     end
 
     it "never raises when the mail server fails" do
-      commerce::ShopSetting.create!(owner_email: "troy@example.test")
+      commerce::ShopSetting.create!(owner_email: "owner@example.test")
       commerce::OwnerMailer.fail_with = Net::OpenTimeout.new("mail server did not answer")
       expect(described_class.notify(:new_order, :an_order)).to be(false)
     end
@@ -225,7 +225,7 @@ RSpec.describe "Emails to the shop owner" do
 
     before do
       cart.cart_items.create!(variant: variant, quantity: 1)
-      commerce::ShopSetting.create!(owner_email: "troy@example.test")
+      commerce::ShopSetting.create!(owner_email: "owner@example.test")
     end
 
     def stripe_session(id: "cs_mail_1")
