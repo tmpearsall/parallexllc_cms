@@ -110,7 +110,7 @@
       <%= button_tag "Cancel order", name: "step", value: "cancel", type: "submit" %>
     <% end %>
   <% end %>
-  <% if @order.has_attribute?(:refunded_cents) && (!defined?(ParallexCms::Auth::User) || current_user&.can?(:shop_setup)) %>
+  <% if @order.has_attribute?(:refunded_cents) && (!defined?(ParallexCms::Auth::User) || current_user&.can?(:support)) %>
     <h2>Refunds</h2>
     <% if @order.refunds.any? %>
       <ul><% @order.refunds.order(:created_at).each do |refund| %>

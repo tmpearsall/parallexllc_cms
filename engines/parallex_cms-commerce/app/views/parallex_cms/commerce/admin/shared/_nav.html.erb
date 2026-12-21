@@ -17,7 +17,7 @@
     links << ["Reviews", admin_reviews_path, :support]
     links << ["Box sizes", admin_package_profiles_path, :catalog]
     links << ["Sales tax", admin_tax_rates_path, :shop_setup]
-    links << ["Discount codes", admin_coupons_path, :shop_setup]
+    links << ["Discount codes", admin_coupons_path, :support]
   end
   links << ["Settings", admin_settings_path, :shop_setup] if commerce::ShopSetting.table_exists?
   links << ["Team", "/admin/team", :team] if has_auth

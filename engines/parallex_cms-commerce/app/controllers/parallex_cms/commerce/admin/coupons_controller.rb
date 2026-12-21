@@ -4,6 +4,8 @@ module ParallexCms
   module Commerce
     module Admin
       class CouponsController < ApplicationController
+        self.area = :support
+
         include SimpleRecords
 
         private

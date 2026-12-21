@@ -18,8 +18,8 @@ module ParallexCms
       }.freeze
 
       ROLE_NOTES = {
-        "owner" => "Controls everything: settings, shipping and tax, discount codes, refunds, pages, the blog and who has an account.",
-        "admin" => "Catalog and customer support: products, photos, imports and box sizes; orders, shipping labels, reviews, quote requests and phone orders. Not settings, discount codes or refunds.",
+        "owner" => "Controls everything, including the site's design (pages and blog), shop settings, shipping and tax, and who has an account.",
+        "admin" => "Catalog and customer support: products, photos, imports and box sizes; orders, shipping labels, refunds, discount codes, reviews, quote requests and phone orders. Cannot change the design, shop settings, or shipping and tax rules.",
         "editor" => "Pages and the blog only."
       }.freeze
 

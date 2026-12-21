@@ -224,11 +224,11 @@ login: `include ParallexCms::Auth::Authentication` in that controller.
 **Roles.** Each account is a *super admin*, an *admin* or an *editor*. The account made at install is a
 super admin, and so is every account that existed before roles were added.
 
-- **Super admin** controls everything: shop settings, shipping, sales tax, discount codes, refunds, pages,
-  the blog, and who has an account.
+- **Super admin** controls everything: the design (pages and blog), shop settings, shipping, sales tax, and
+  who has an account.
 - **Admin** has catalog and customer-support controls: products, photos, imports and box sizes; orders,
-  shipping labels, reviews, quote requests, phone orders and abandoned carts. An admin cannot change settings,
-  shipping or tax rules, discount codes or refunds, and cannot see the team list.
+  shipping labels, refunds, discount codes, reviews, quote requests, phone orders and abandoned carts. An admin
+  cannot shape the design, change shop settings, shipping or tax rules, or see the team list.
 - **Editor** can open pages and the blog and nothing else.
 
 Anything a role may not open answers with a plain "not open to your account" page, and the menu only shows

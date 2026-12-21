@@ -4,6 +4,8 @@ module ParallexCms
   module Commerce
     module Admin
       class RefundsController < ApplicationController
+        self.area = :support
+
         def create
           order = Order.find(params[:order_id])
           unless params[:confirm_refund] == "1"
