@@ -22,6 +22,8 @@ module OsparnaCms
           %w[products variants carts cart_items orders order_items quote_requests shop_settings].each do |table|
             migration_template "create_#{table}.rb.tt", "db/migrate/create_osparna_cms_commerce_#{table}.rb"
           end
+          # Shipping, tax, coupons, refunds, reviews, categories: one migration that adds them to the tables above.
+          migration_template "add_store_features.rb.tt", "db/migrate/add_store_features_to_osparna_cms_commerce.rb"
         end
 
         def copy_stripe_initializer

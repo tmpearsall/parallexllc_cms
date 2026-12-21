@@ -6,6 +6,7 @@ module OsparnaCms
       self.table_name_prefix = "osparna_cms_commerce_"
 
       has_many :order_items, dependent: :destroy
+      has_many :refunds, dependent: :destroy
 
       # An order is made when the customer has paid, so it starts at "paid". The shop owner moves it
       # to "in production" while it is being made, then "fulfilled" (shown as Shipped) or "cancelled".

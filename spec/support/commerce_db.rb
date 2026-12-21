@@ -30,8 +30,13 @@ templates = File.join(engine_root, "lib/generators/osparna_cms/commerce/template
   Object.const_get("CreateOsparnaCmsCommerce#{name.split('_').map(&:capitalize).join}").new.change
 end
 
+# Shipping, tax, coupons, refunds, reviews and categories come from one add-on migration.
+Object.class_eval(ERB.new(File.read(File.join(templates, "add_store_features.rb.tt"))).result)
+AddStoreFeaturesToOsparnaCmsCommerce.new.up
+
 models = File.join(engine_root, "app/models/osparna_cms/commerce")
 require File.join(models, "application_record.rb")
+require File.join(engine_root, "app/services/osparna_cms/commerce/pricing.rb")
 Dir[File.join(models, "*.rb")].sort.each { |file| require file }
 
 # Each example runs in a transaction that is rolled back, so examples cannot see each other's rows.

@@ -20,6 +20,9 @@ module OsparnaCms
       MAX_CHOICE_VALUES = 20
 
       has_many :variants, dependent: :destroy
+      has_many :reviews, dependent: :destroy
+      # The old free-text category stays in the category column; this is the nested group.
+      belongs_to :shop_category, class_name: "OsparnaCms::Commerce::Category", foreign_key: :category_id, optional: true
       has_many_attached :photos
 
       validates :name, presence: true

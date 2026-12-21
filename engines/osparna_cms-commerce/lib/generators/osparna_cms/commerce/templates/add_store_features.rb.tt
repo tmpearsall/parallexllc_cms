@@ -1,0 +1,185 @@
+# Shipping zones and rates, package size, tax, coupons, refunds, reviews, product types, categories and tags.
+# Safe to run twice. New shops get it with the install; older shops get it from the upgrade.
+class AddStoreFeaturesToOsparnaCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  PREFIX = "osparna_cms_commerce_"
+
+  def up
+    products
+    carts
+    orders
+    order_items
+    shipping
+    tax
+    coupons
+    refunds
+    reviews
+    categories
+  end
+
+  # Nothing to undo: these are additions only.
+  def down; end
+
+  private
+
+  def t(name) = :"#{PREFIX}#{name}"
+
+  def add_missing(table, column, type, **options)
+    add_column t(table), column, type, **options unless column_exists?(t(table), column)
+  end
+
+  def products
+    # "physical" (shipped), "digital" (a file the buyer downloads after paying) or "external" (sold elsewhere:
+    # the page links out and there is no cart).
+    add_missing :products, :product_type, :string, null: false, default: "physical"
+    add_missing :products, :external_url, :string
+    # What goes in the box, for postage. Ounces and inches.
+    add_missing :products, :weight_oz, :decimal, precision: 8, scale: 2
+    add_missing :products, :length_in, :decimal, precision: 6, scale: 2
+    add_missing :products, :width_in, :decimal, precision: 6, scale: 2
+    add_missing :products, :height_in, :decimal, precision: 6, scale: 2
+    add_missing :products, :taxable, :boolean, null: false, default: true
+    add_missing :products, :tags, :json, null: false, default: []
+    add_missing :products, :category_id, :bigint
+  end
+
+  def carts
+    # Where the order goes, asked for on the cart page before paying.
+    %i[ship_name ship_line1 ship_line2 ship_city ship_state ship_postal_code ship_country].each do |column|
+      add_missing :carts, column, :string
+    end
+    add_missing :carts, :shipping_rate_id, :bigint
+    add_missing :carts, :shipping_method, :string
+    add_missing :carts, :coupon_code, :string
+    add_missing :carts, :shipping_cents, :integer, null: false, default: 0
+    add_missing :carts, :tax_cents, :integer, null: false, default: 0
+    add_missing :carts, :discount_cents, :integer, null: false, default: 0
+  end
+
+  def orders
+    add_missing :orders, :subtotal_cents, :integer, null: false, default: 0
+    add_missing :orders, :shipping_cents, :integer, null: false, default: 0
+    add_missing :orders, :tax_cents, :integer, null: false, default: 0
+    add_missing :orders, :discount_cents, :integer, null: false, default: 0
+    add_missing :orders, :coupon_code, :string
+    add_missing :orders, :shipping_method, :string
+    add_missing :orders, :refunded_cents, :integer, null: false, default: 0
+  end
+
+  def order_items
+    add_missing :order_items, :product_id, :bigint
+    add_missing :order_items, :weight_oz, :decimal, precision: 8, scale: 2
+    add_missing :order_items, :length_in, :decimal, precision: 6, scale: 2
+    add_missing :order_items, :width_in, :decimal, precision: 6, scale: 2
+    add_missing :order_items, :height_in, :decimal, precision: 6, scale: 2
+  end
+
+  def shipping
+    unless table_exists?(t(:shipping_zones))
+      create_table t(:shipping_zones) do |table|
+        table.string :name, null: false
+        # Two-letter country codes, such as ["US", "CA"]. A zone with states only covers those states.
+        table.json :countries, null: false, default: []
+        table.json :states, null: false, default: []
+        table.integer :position, null: false, default: 0
+        table.boolean :active, null: false, default: true
+        table.timestamps
+      end
+    end
+    return if table_exists?(t(:shipping_rates))
+
+    create_table t(:shipping_rates) do |table|
+      table.references :zone, null: false, foreign_key: { to_table: t(:shipping_zones) }
+      table.string :name, null: false
+      table.integer :amount_cents, null: false, default: 0
+      # The rate applies only to orders inside these limits. Blank means no limit.
+      table.decimal :min_weight_oz, precision: 8, scale: 2
+      table.decimal :max_weight_oz, precision: 8, scale: 2
+      table.integer :min_subtotal_cents
+      table.integer :max_subtotal_cents
+      # Shipping is free at or above this order amount.
+      table.integer :free_over_cents
+      table.integer :position, null: false, default: 0
+      table.boolean :active, null: false, default: true
+      table.timestamps
+    end
+  end
+
+  def tax
+    return if table_exists?(t(:tax_rates))
+
+    create_table t(:tax_rates) do |table|
+      table.string :name, null: false
+      table.string :country, null: false, default: "US"
+      # Blank means the whole country. A rate for a state beats the country's.
+      table.string :state
+      # 650 means 6.5 percent.
+      table.integer :basis_points, null: false, default: 0
+      table.boolean :applies_to_shipping, null: false, default: false
+      table.boolean :active, null: false, default: true
+      table.timestamps
+    end
+  end
+
+  def coupons
+    return if table_exists?(t(:coupons))
+
+    create_table t(:coupons) do |table|
+      table.string :code, null: false
+      table.string :kind, null: false, default: "percent"
+      # percent: 1000 means 10 percent. fixed: cents off.
+      table.integer :value, null: false, default: 0
+      table.boolean :free_shipping, null: false, default: false
+      table.integer :min_subtotal_cents
+      table.datetime :starts_at
+      table.datetime :ends_at
+      table.integer :max_uses
+      table.integer :uses_count, null: false, default: 0
+      table.boolean :active, null: false, default: true
+      table.timestamps
+    end
+    add_index t(:coupons), :code, unique: true
+  end
+
+  def refunds
+    return if table_exists?(t(:refunds))
+
+    create_table t(:refunds) do |table|
+      table.references :order, null: false, foreign_key: { to_table: t(:orders) }
+      table.integer :amount_cents, null: false
+      table.string :reason
+      table.string :stripe_refund_id
+      table.boolean :restocked, null: false, default: false
+      table.timestamps
+    end
+  end
+
+  def reviews
+    return if table_exists?(t(:reviews))
+
+    create_table t(:reviews) do |table|
+      table.references :product, null: false, foreign_key: { to_table: t(:products) }
+      table.string :name, null: false
+      table.string :email
+      table.integer :rating, null: false
+      table.text :body
+      # "pending" until the owner approves it, then "approved", or "rejected".
+      table.string :status, null: false, default: "pending"
+      # True when the email matches someone who bought this product.
+      table.boolean :verified, null: false, default: false
+      table.timestamps
+    end
+  end
+
+  def categories
+    return if table_exists?(t(:categories))
+
+    create_table t(:categories) do |table|
+      table.string :name, null: false
+      table.string :slug, null: false
+      table.bigint :parent_id
+      table.integer :position, null: false, default: 0
+      table.timestamps
+    end
+    add_index t(:categories), %i[parent_id slug], unique: true
+  end
+end
