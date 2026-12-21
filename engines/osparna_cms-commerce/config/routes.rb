@@ -22,6 +22,7 @@ OsparnaCms::Commerce::Engine.routes.draw do
       resources :photos, only: :destroy
     end
     resources :orders, only: %i[index show update] do
+      resources :refunds, only: :create
       resource :receipt, only: :show do
         post :email
       end

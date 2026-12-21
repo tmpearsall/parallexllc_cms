@@ -84,3 +84,46 @@ RSpec.describe "Pirate Ship export and tracking import" do
     expect(order.tracking_url).to be_nil
   end
 end
+
+RSpec.describe OsparnaCms::Commerce::Refunder do
+  let(:commerce) { OsparnaCms::Commerce }
+  let(:product) { commerce::Product.create!(name: "Coaster", base_price_cents: 1500) }
+  let!(:variant) { commerce::Variant.create!(product: product, sku: "C", stock_quantity: 3) }
+  let(:order) do
+    o = commerce::Order.create!(customer_email: "a@example.test", status: :paid, stripe_checkout_session_id: "cs_r",
+                                total_cents: 3000, stripe_payment_intent_id: "pi_r")
+    o.order_items.create!(product_id: product.id, product_name: "Coaster", variant_label: "", quantity: 2, unit_price_cents: 1500)
+    o
+  end
+
+  def stripe_returns(id = "re_1")
+    allow(Stripe::Refund).to receive(:create).and_return(double(id: id))
+  end
+
+  it "refunds part, then the rest, and marks the order refunded" do
+    stripe_returns
+    first = described_class.new(order, amount_cents: 1000, reason: "damaged").call
+    expect(first.amount_cents).to eq 1000
+    expect([order.reload.status, order.refunded_cents, order.refundable_cents]).to eq ["paid", 1000, 2000]
+    described_class.new(order, amount_cents: 2000).call
+    expect(order.reload.status).to eq "refunded"
+    expect(order.refundable?).to be false
+  end
+
+  it "refuses more than is left, and nothing is recorded when Stripe fails" do
+    refunder = described_class.new(order, amount_cents: 99_999)
+    expect(refunder.call).to be_nil
+    expect(refunder.error).to match(/at most \$30.00/)
+    allow(Stripe::Refund).to receive(:create).and_raise(Stripe::APIError.new("down"))
+    failing = described_class.new(order, amount_cents: 500)
+    expect(failing.call).to be_nil
+    expect(failing.error).to match(/Nothing was changed/)
+    expect([order.reload.refunded_cents, order.refunds.count]).to eq [0, 0]
+  end
+
+  it "puts items back in stock only for a full refund when asked" do
+    stripe_returns
+    described_class.new(order, amount_cents: 3000, restock: true).call
+    expect(variant.reload.stock_quantity).to eq 5
+  end
+end

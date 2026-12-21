@@ -11,11 +11,11 @@ module OsparnaCms
       # An order is made when the customer has paid, so it starts at "paid". The shop owner moves it
       # to "in production" while it is being made, then "fulfilled" (shown as Shipped) or "cancelled".
       # The numbers are stored, so new steps get new numbers and old ones never change.
-      enum :status, { pending: 0, paid: 1, fulfilled: 2, cancelled: 3, in_production: 4, held: 5 }, default: :pending
+      enum :status, { pending: 0, paid: 1, fulfilled: 2, cancelled: 3, in_production: 4, held: 5, refunded: 6 }, default: :pending
 
       STATUS_LABELS = {
         "pending" => "Waiting for payment", "held" => "Payment on hold", "paid" => "New", "in_production" => "In production",
-        "fulfilled" => "Shipped", "cancelled" => "Cancelled"
+        "fulfilled" => "Shipped", "cancelled" => "Cancelled", "refunded" => "Refunded"
       }.freeze
 
       # A shopper's orders: the ones placed with her email address, whatever the capitals.
@@ -72,6 +72,17 @@ module OsparnaCms
 
       def amount_paid_cents
         captured_cents || total_cents
+      end
+
+      # Money that can still be given back.
+      def refundable_cents
+        return 0 unless has_attribute?(:refunded_cents)
+
+        [amount_paid_cents - refunded_cents, 0].max
+      end
+
+      def refundable?
+        (paid? || in_production? || fulfilled?) && refundable_cents.positive?
       end
 
       def status_label

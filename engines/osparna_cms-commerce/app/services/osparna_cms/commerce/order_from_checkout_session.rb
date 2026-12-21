@@ -61,7 +61,7 @@ module OsparnaCms
           source: @cart_source,
           customer_phone: @cart_phone,
           payment_method: "Card (Stripe)",
-          stripe_payment_intent_id: (read(@stripe_session, :payment_intent) if held)
+          stripe_payment_intent_id: read(@stripe_session, :payment_intent)
         }.merge(shipping_attributes).merge(price_attributes)
 
         # The customer has already paid by the time this runs, so an order must never fail to save

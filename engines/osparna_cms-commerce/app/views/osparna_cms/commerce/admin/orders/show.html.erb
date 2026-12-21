@@ -110,4 +110,23 @@
       <%= button_tag "Cancel order", name: "step", value: "cancel", type: "submit" %>
     <% end %>
   <% end %>
+  <% if @order.has_attribute?(:refunded_cents) %>
+    <h2>Refunds</h2>
+    <% if @order.refunds.any? %>
+      <ul><% @order.refunds.order(:created_at).each do |refund| %>
+        <li><%= refund.created_at.strftime("%b %-d, %Y") %>: <%= number_to_currency(refund.amount_cents / 100.0) %><%= " (#{refund.reason})" if refund.reason.present? %></li>
+      <% end %></ul>
+    <% end %>
+    <% if @order.refundable? %>
+      <%= form_with url: admin_order_refunds_path(@order), method: :post do %>
+        <p><%= label_tag :amount, "Refund this much (up to #{number_to_currency(@order.refundable_cents / 100.0)})" %><br>
+          <%= text_field_tag :amount, format("%.2f", @order.refundable_cents / 100.0) %></p>
+        <p><%= label_tag :reason, "Reason (for your records)" %><br><%= text_field_tag :reason %></p>
+        <p><label><%= check_box_tag :restock, "1" %> Put the items back in stock (only for a refund of the whole order)</label></p>
+        <p><label><%= check_box_tag :confirm_refund, "1" %> Yes, give this money back to the customer's card. This cannot be undone.</label></p>
+        <%= submit_tag "Refund" %>
+      <% end %>
+    <% end %>
+  <% end %>
+
 </main>

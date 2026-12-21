@@ -126,7 +126,7 @@ RSpec.describe OsparnaCms::Commerce::Order do
   describe "labels and summaries" do
     it "names each step in plain words" do
       expect(described_class.statuses.keys.map { |s| make_order(status: s).status_label })
-        .to eq(["Waiting for payment", "New", "Shipped", "Cancelled", "In production", "Payment on hold"])
+        .to eq(["Waiting for payment", "New", "Shipped", "Cancelled", "In production", "Payment on hold", "Refunded"])
     end
 
     it "summarises where it ships as City, ST" do
