@@ -21,8 +21,48 @@
   <%= f.hidden_field :body, id: "page_body_input" %>
   <trix-editor input="page_body_input"></trix-editor>
 
-  <%= f.label :meta_description, "One sentence for search results" %>
+  <% pictures = OsparnaCms::Pages::Medium.with_attached_file.newest_first.limit(40).to_a %>
+  <% if pictures.any? %>
+    <p>Put a picture in the text: click where it should go, then click the picture. <%= link_to "Add or change pictures", admin_media_path %></p>
+    <div class="pages-pictures" style="display:flex;flex-wrap:wrap;gap:.5rem">
+      <% pictures.each do |medium| %>
+        <button type="button" class="pages-picture" data-src="<%= main_app.rails_blob_path(medium.file) %>" data-alt="<%= medium.alt_text %>"
+                title="<%= medium.label %>" style="border:1px solid #ccc;padding:2px;background:none">
+          <%= image_tag main_app.rails_blob_path(medium.file), alt: medium.label, style: "height:4rem;width:auto" %>
+        </button>
+      <% end %>
+    </div>
+    <script>
+      document.querySelectorAll(".pages-picture").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var editor = document.querySelector("trix-editor").editor
+          var img = document.createElement("img")
+          img.setAttribute("src", button.dataset.src)
+          img.setAttribute("alt", button.dataset.alt || "")
+          var attachment = new Trix.Attachment({ content: img.outerHTML })
+          editor.insertAttachment(attachment)
+        })
+      })
+    </script>
+  <% else %>
+    <p><%= link_to "Add pictures", admin_media_path %> to put them in the text.</p>
+  <% end %>
+
+  <%= f.label :meta_title, "Title for the browser tab and search results (blank uses the page title)" %>
+  <%= f.text_field :meta_title %>
+
+  <%= f.label :meta_description, "One sentence for search results (blank uses the start of the page)" %>
   <%= f.text_field :meta_description %>
+
+  <% if pictures.any? %>
+    <%= f.label :social_image_id, "Picture shown when the page is shared" %>
+    <%= f.collection_select :social_image_id, pictures, :id, :label, include_blank: "None" %>
+  <% end %>
+
+  <%= f.label :layout, "How wide the text runs" %>
+  <%= f.select :layout, [["Standard", "standard"], ["Narrow, for long reading", "narrow"], ["Wide, for pictures", "wide"]] %>
+
+  <p><label class="inline"><%= f.check_box :show_title %> Show the title at the top of the page</label></p>
 
   <%= f.label :slug, "Web address (leave blank to build it from the title)" %>
   <%= f.text_field :slug %>

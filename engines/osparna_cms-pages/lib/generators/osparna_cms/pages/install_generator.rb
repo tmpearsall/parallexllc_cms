@@ -25,6 +25,21 @@ module OsparnaCms
           migration_template "create_pages.rb.tt", "db/migrate/create_osparna_cms_pages_pages.rb"
         end
 
+        # The media library keeps files with Active Storage.
+        def ensure_active_storage
+          rails_command "active_storage:install" if Dir.glob("db/migrate/*active_storage*").empty?
+        end
+
+        # Rails ships a robots.txt that is all comments. The pages engine answers /robots.txt itself (it points
+        # search engines at the sitemap), but a real file in public/ would win, so the empty one goes.
+        def remove_default_robots
+          path = File.join(destination_root, "public/robots.txt")
+          return unless File.exist?(path)
+          return unless File.readlines(path).all? { |line| line.strip.empty? || line.strip.start_with?("#") }
+
+          remove_file "public/robots.txt"
+        end
+
         def mount_engine_route
           # Not `route`: that puts new lines at the top of the file, and this must stay at the bottom so every
           # other mount (added before or after) is tried first.

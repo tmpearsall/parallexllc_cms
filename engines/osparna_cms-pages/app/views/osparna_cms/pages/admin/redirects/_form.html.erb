@@ -1,0 +1,8 @@
+<%= form_with model: redirect, url: (redirect.persisted? ? admin_redirect_path(redirect) : admin_redirects_path), scope: :redirect do |f| %>
+  <% if redirect.errors.any? %>
+    <ul style="color:#b00020"><% redirect.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+  <% end %>
+  <p><%= f.label :from_path, "Old address (for example /old-page)" %><br><%= f.text_field :from_path, size: 50 %></p>
+  <p><%= f.label :to_path, "Send visitors to (for example /new-page)" %><br><%= f.text_field :to_path, size: 50 %></p>
+  <p><%= f.submit "Save" %> <%= link_to "Back", admin_redirects_path %></p>
+<% end %>

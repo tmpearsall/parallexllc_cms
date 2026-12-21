@@ -15,13 +15,25 @@ source = ERB.new(File.read(File.join(engine_root, "lib/generators/osparna_cms/pa
 Object.class_eval(source)
 CreateOsparnaCmsPagesPages.new.change
 
+require "action_view"
 require "osparna_cms/pages/coming_soon"
+require "osparna_cms/pages/redirector"
+require "osparna_cms/pages/sitemap"
 module OsparnaCms
   module Pages; end
 end
 models = File.join(engine_root, "app/models/osparna_cms/pages")
 require File.join(models, "application_record.rb")
-Dir[File.join(models, "*.rb")].sort.each { |file| require file }
+# Medium keeps its file with Active Storage, which these in-memory specs do not load. It is checked on a real
+# generated site instead.
+Dir[File.join(models, "*.rb")].sort.reject { |file| file.end_with?("/medium.rb") }.each { |file| require file }
+module OsparnaCms
+  module Pages
+    class Medium < ApplicationRecord
+      self.table_name = "osparna_cms_pages_media"
+    end
+  end
+end
 require File.join(engine_root, "app/helpers/osparna_cms/pages/menu_helper.rb")
 
 RSpec.configure do |config|

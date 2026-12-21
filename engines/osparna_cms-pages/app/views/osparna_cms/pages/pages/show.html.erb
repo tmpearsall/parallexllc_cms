@@ -1,8 +1,11 @@
-<% content_for(:title) { @page.title } %>
-<% content_for(:description) { @page.meta_description.presence || @page.title } %>
+<% content_for(:title) { @page.seo_title } %>
+<% content_for(:description) { @page.seo_description } %>
+<% if @page.social_image&.file&.attached? %>
+  <% content_for(:image) { main_app.rails_blob_url(@page.social_image.file) } %>
+<% end %>
 <main class="page-show">
-  <article>
-    <h1><%= @page.title %></h1>
-    <div class="page-body"><%= sanitize(@page.body.to_s) %></div>
+  <article style="max-width: <%= @page.max_width %>; margin: 0 auto; padding: 0 1rem">
+    <% if @page.show_title? %><h1><%= @page.title %></h1><% end %>
+    <div class="page-body"><%= sanitize(@page.body.to_s, tags: Rails::HTML5::SafeListSanitizer.allowed_tags + %w[figure figcaption], attributes: Rails::HTML5::SafeListSanitizer.allowed_attributes + %w[alt width height]) %></div>
   </article>
 </main>

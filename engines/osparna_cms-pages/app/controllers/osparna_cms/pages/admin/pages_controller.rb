@@ -59,7 +59,7 @@ module OsparnaCms
 
         def page_params
           params.require(:page).permit(:title, :slug, :body, :meta_description, :show_in_menu, :menu_label, :position, :home,
-            :parent_id)
+            :parent_id, :meta_title, :layout, :show_title, :social_image_id)
         end
       end
     end

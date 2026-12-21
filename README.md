@@ -254,6 +254,19 @@ entry lists its menu sub-pages, and a page with sub-pages cannot be deleted unti
 deleted. A site installed before this release runs `bin/rails generate osparna_cms:pages:upgrade`, then
 `bin/rails db:migrate`.
 
+Search and sharing: each page has its own title and description for search results (blank uses the page
+title and the start of the text), a picture for when it is shared, a width (standard, narrow or wide) and
+a switch to hide the title. `/sitemap.xml` lists every public page, plus the blog's posts and the shop's
+products when those features are installed, and `/robots.txt` points search engines at it and keeps them
+out of the owner's screens. When a published page's address changes, an automatic 301 redirect is made for
+it and for its sub-pages (anyone, search engines included, who asks for the old address is sent to the new
+one). Add your own at `/manage/redirects`. A live page always beats a redirect at the same address.
+
+Pictures live at `/manage/media` (JPEG, PNG, GIF or WebP up to 10 MB; SVG is refused because it can carry
+script). Each has a name and the words a screen reader says. On a page's form, click a picture to put it
+in the text. The pictures are kept by Active Storage, which the installer sets up. A site installed before
+these features runs `bin/rails generate osparna_cms:pages:upgrade`, then `bin/rails db:migrate`.
+
 Coming soon is at `/manage/settings`. While it is on, visitors get the announcement (HTTP 503, so
 search engines know it is temporary). The owner's screens, health checks, files and the Stripe webhook
 stay open. A private link (`/?preview=<token>`) sets a cookie so the owner, or anyone the owner trusts,

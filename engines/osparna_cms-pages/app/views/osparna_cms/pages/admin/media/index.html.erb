@@ -1,0 +1,34 @@
+<% content_for(:title) { "Pictures" } %>
+<main class="pages-admin">
+  <h1>Pictures</h1>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p style="color:#b00020"><%= flash[:alert] %></p><% end %>
+  <p><%= link_to "Back to all pages", admin_pages_path %></p>
+
+  <%= form_with url: admin_media_path, method: :post, multipart: true do |f| %>
+    <p><label for="files">Add pictures (JPEG, PNG, GIF or WebP, up to 10 MB each)</label><br>
+      <%= file_field_tag :files, multiple: true, accept: "image/jpeg,image/png,image/gif,image/webp" %></p>
+    <p><label for="alt_text">Words that describe the picture, for people who cannot see it (optional, shared by this batch)</label><br>
+      <%= text_field_tag :alt_text, nil, size: 60 %></p>
+    <p><%= submit_tag "Upload" %></p>
+  <% end %>
+
+  <% if @media.empty? %>
+    <p>No pictures yet.</p>
+  <% else %>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:1rem;margin-top:1.5rem">
+      <% @media.each do |medium| %>
+        <div style="border:1px solid #ccc;padding:.5rem">
+          <%= image_tag main_app.rails_blob_path(medium.file), alt: medium.alt_text.to_s, style: "max-width:100%;height:10rem;object-fit:contain" %>
+          <%= form_with model: medium, url: admin_medium_path(medium), method: :patch, scope: :medium do |f| %>
+            <p><%= f.label :title, "Name" %><br><%= f.text_field :title, size: 22 %></p>
+            <p><%= f.label :alt_text, "Describe it" %><br><%= f.text_field :alt_text, size: 22 %></p>
+            <p><%= f.submit "Save" %></p>
+          <% end %>
+          <p style="font-size:.85rem;word-break:break-all">Address: <code><%= main_app.rails_blob_url(medium.file) %></code></p>
+          <%= button_to "Remove", admin_medium_path(medium), method: :delete, form: { data: { turbo_confirm: "Remove this picture for good?" } } %>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</main>

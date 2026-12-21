@@ -19,8 +19,14 @@ module OsparnaCms
       has_many :children, class_name: "OsparnaCms::Pages::Page", foreign_key: :parent_id, inverse_of: :parent,
         dependent: :restrict_with_error
 
+      # How wide the text runs. Standard suits most pages, narrow suits long reading, wide suits galleries.
+      LAYOUTS = { "standard" => "46rem", "narrow" => "36rem", "wide" => "72rem" }.freeze
+
+      belongs_to :social_image, class_name: "OsparnaCms::Pages::Medium", optional: true
+
       before_validation :fill_slug
       before_save :make_only_home, if: :home?
+      after_update :redirect_old_addresses
 
       validates :title, presence: true
       validates :slug, presence: true, uniqueness: { scope: :parent_id },
@@ -28,6 +34,7 @@ module OsparnaCms
       validates :slug, exclusion: { in: RESERVED_SLUGS, message: "is used by another part of the site" },
         if: -> { parent_id.nil? }
       validates :status, inclusion: { in: STATUSES }
+      validates :layout, inclusion: { in: LAYOUTS.keys }
       validate :parent_is_allowed
 
       scope :published, -> { where(status: "published") }
@@ -78,6 +85,19 @@ module OsparnaCms
         menu_label.presence || title
       end
 
+      # What the browser tab and search results show.
+      def seo_title
+        meta_title.presence || title
+      end
+
+      def seo_description
+        meta_description.presence || ActionView::Base.full_sanitizer.sanitize(body.to_s).to_s.squish.truncate(155, separator: " ").presence || title
+      end
+
+      def max_width
+        LAYOUTS.fetch(layout, LAYOUTS["standard"])
+      end
+
       # "about" or "about/team".
       def path
         parent ? "#{parent.slug}/#{slug}" : slug
@@ -101,6 +121,23 @@ module OsparnaCms
 
       def make_only_home
         self.class.where(home: true).where.not(id: id).update_all(home: false)
+      end
+
+      # A published page that moves (new web address, new parent) leaves a 301 behind, and so do its
+      # published sub-pages, because their addresses start with the parent's. Drafts were never public.
+      def redirect_old_addresses
+        return unless status_before_last_save == "published" && published? && !home?
+        return unless saved_change_to_slug? || saved_change_to_parent_id?
+
+        old_parent_slug = parent_id_before_last_save && self.class.where(id: parent_id_before_last_save).pick(:slug)
+        old_slug = slug_before_last_save
+        old_path = [old_parent_slug, old_slug].compact.join("/")
+        Redirect.record("/#{old_path}", url_path) unless old_path == path
+        return unless saved_change_to_slug?
+
+        children.published.find_each do |child|
+          Redirect.record("/#{old_slug}/#{child.slug}", child.url_path)
+        end
       end
 
       def parent_is_allowed

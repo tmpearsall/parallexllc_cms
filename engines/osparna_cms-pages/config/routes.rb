@@ -12,7 +12,12 @@ OsparnaCms::Pages::Engine.routes.draw do
       end
     end
     resource :settings, only: %i[show update]
+    resources :redirects, except: :show
+    resources :media, only: %i[index create update destroy]
   end
+
+  get "sitemap.xml", to: "sitemaps#show", defaults: { format: "xml" }, as: :sitemap
+  get "robots.txt", to: "sitemaps#robots", defaults: { format: "text" }, as: :robots
 
   # Last on purpose: any other address is a page, "about" or "about/team".
   get "*path", to: "pages#show", as: :page, format: false

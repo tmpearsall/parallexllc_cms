@@ -177,6 +177,10 @@ module OsparnaCms
             <meta name="twitter:card" content="summary">
             <meta name="twitter:title" content="<%= title %>">
             <meta name="twitter:description" content="<%= description %>">
+            <% if content_for?(:image) %>
+              <meta property="og:image" content="<%= yield(:image) %>">
+              <meta name="twitter:image" content="<%= yield(:image) %>">
+            <% end %>
 
             <%# Base org-level structured data, every page. Per-page views add their own
                 @type (Article, BlogPosting, Product, LocalBusiness, ...) via `content_for

@@ -19,9 +19,17 @@ module OsparnaCms
         end
 
         def copy_migrations
-          { "add_parent_to_pages" => "add_parent_to_osparna_cms_pages_pages" }.each do |template, file|
+          {
+            "add_parent_to_pages" => "add_parent_to_osparna_cms_pages_pages",
+            "add_seo_media_and_redirects" => "add_seo_media_and_redirects_to_osparna_cms_pages"
+          }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end
+        end
+
+        # The media library keeps files with Active Storage.
+        def ensure_active_storage
+          rails_command "active_storage:install" if Dir.glob("db/migrate/*active_storage*").empty?
         end
 
         def print_post_upgrade

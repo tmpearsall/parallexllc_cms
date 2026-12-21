@@ -114,6 +114,114 @@ RSpec.describe "Pages engine" do
     end
   end
 
+  describe "redirects" do
+    let(:redirect) { pages::Redirect }
+
+    it "keeps an old address pointing at the new one when a published page's address changes" do
+      page = pages::Page.create!(title: "About", status: "published")
+      page.update!(slug: "about-us")
+      expect(redirect.target_for("/about")).to eq("/about-us")
+      page.update!(slug: "company")
+      expect(redirect.target_for("/about")).to eq("/company")
+      expect(redirect.target_for("/about-us")).to eq("/company")
+    end
+
+    it "leaves nothing behind for a draft, and turns the redirect around when a page moves back" do
+      draft = pages::Page.create!(title: "Soon")
+      draft.update!(slug: "later")
+      expect(redirect.count).to eq(0)
+      page = pages::Page.create!(title: "About", status: "published")
+      page.update!(slug: "about-us")
+      page.update!(slug: "about")
+      expect(redirect.target_for("/about")).to be_nil
+      expect(redirect.target_for("/about-us")).to eq("/about")
+      expect(redirect.count).to eq(1)
+    end
+
+    it "redirects published sub-pages when their parent's address changes, and when one moves" do
+      about = pages::Page.create!(title: "About", status: "published")
+      team = pages::Page.create!(title: "Team", parent: about, status: "published")
+      about.update!(slug: "company")
+      expect(redirect.target_for("/about/team")).to eq("/company/team")
+      other = pages::Page.create!(title: "Help", status: "published")
+      team.update!(parent: other)
+      expect(redirect.target_for("/company/team")).to eq("/help/team")
+      expect(redirect.target_for("/about/team")).to eq("/help/team")
+    end
+
+    it "checks what the owner types" do
+      expect(redirect.new(from_path: "old", to_path: "/new")).to be_valid
+      expect(redirect.new(from_path: "/a b", to_path: "/new")).not_to be_valid
+      expect(redirect.new(from_path: "/same", to_path: "/same/")).not_to be_valid
+      expect(redirect.new(from_path: "/", to_path: "/new")).not_to be_valid
+      expect(redirect.new(from_path: "/x", to_path: "javascript:alert(1)")).not_to be_valid
+      expect(redirect.new(from_path: "/x", to_path: "https://example.com/y")).to be_valid
+    end
+
+    describe "the middleware" do
+      let(:inner) { ->(_env) { [200, { "content-type" => "text/plain" }, ["real site"]] } }
+      let(:request) { Rack::MockRequest.new(OsparnaCms::Pages::Redirector.new(inner)) }
+
+      before { redirect.create!(from_path: "/old", to_path: "/new") }
+
+      it "sends a permanent redirect and keeps the query" do
+        response = request.get("/old?utm=1")
+        expect(response.status).to eq(301)
+        expect(response.headers["location"]).to eq("/new?utm=1")
+      end
+
+      it "only redirects reads, never the owner's screens, and lets a live page win" do
+        expect(request.post("/old").body).to eq("real site")
+        redirect.create!(from_path: "/manage/pages", to_path: "/elsewhere")
+        expect(request.get("/manage/pages").body).to eq("real site")
+        pages::Page.create!(title: "Old", slug: "old", status: "published")
+        expect(request.get("/old").body).to eq("real site")
+        expect(request.get("/nothing").body).to eq("real site")
+      end
+    end
+  end
+
+  describe "search and layout fields" do
+    it "uses the page title and the start of the text when the owner leaves the search fields empty" do
+      page = pages::Page.create!(title: "About", body: "<p>We make <b>wigs</b> for people who need them.</p>")
+      expect(page.seo_title).to eq("About")
+      expect(page.seo_description).to eq("We make wigs for people who need them.")
+      page.update!(meta_title: "About our shop", meta_description: "Our story.")
+      expect(page.seo_title).to eq("About our shop")
+      expect(page.seo_description).to eq("Our story.")
+    end
+
+    it "offers three widths and refuses others" do
+      expect(pages::Page.new(title: "x", layout: "wide").max_width).to eq("72rem")
+      expect(pages::Page.new(title: "x", layout: "huge")).not_to be_valid
+      expect(pages::Page.new(title: "x").show_title).to be(true)
+    end
+  end
+
+  describe "the sitemap" do
+    it "lists the home page, published pages and sub-pages, not drafts or sub-pages of drafts" do
+      pages::Page.create!(title: "Home", home: true, status: "published")
+      about = pages::Page.create!(title: "About", status: "published")
+      pages::Page.create!(title: "Team", parent: about, status: "published")
+      draft = pages::Page.create!(title: "Soon")
+      pages::Page.create!(title: "Plans", parent: draft, status: "published")
+      paths = OsparnaCms::Pages::Sitemap.entries.map(&:first)
+      expect(paths).to eq(["/", "/about", "/about/team"])
+      xml = OsparnaCms::Pages::Sitemap.xml("https://shop.test/")
+      expect(xml).to include("<loc>https://shop.test/about/team</loc>")
+    end
+
+    it "takes addresses from other features, and survives one that fails" do
+      source = ->() { [["/blog", nil]] }
+      broken = -> { raise "boom" }
+      OsparnaCms::Pages::Sitemap.sources.push(source, broken)
+      expect(OsparnaCms::Pages::Sitemap.entries.map(&:first)).to include("/blog")
+    ensure
+      OsparnaCms::Pages::Sitemap.sources.delete(source)
+      OsparnaCms::Pages::Sitemap.sources.delete(broken)
+    end
+  end
+
   describe OsparnaCms::Pages::ComingSoon do
     let(:inner) { ->(_env) { [200, { "content-type" => "text/plain" }, ["real site"]] } }
     let(:app) { described_class.new(inner) }

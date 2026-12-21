@@ -1,0 +1,26 @@
+<% content_for(:title) { "Redirects" } %>
+<main class="pages-admin">
+  <h1>Redirects</h1>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <p>When a published page's web address changes, a redirect is made for you so old links and search results still work. You can add your own here, for example from a page you removed.</p>
+  <p><%= link_to "Add a redirect", new_admin_redirect_path %> · <%= link_to "Back to all pages", admin_pages_path %></p>
+  <% if @redirects.empty? %>
+    <p>No redirects yet.</p>
+  <% else %>
+    <table>
+      <thead><tr><th>Old address</th><th>Goes to</th><th></th></tr></thead>
+      <tbody>
+        <% @redirects.each do |redirect| %>
+          <tr>
+            <td><%= redirect.from_path %></td>
+            <td><%= redirect.to_path %></td>
+            <td>
+              <%= link_to "Change", edit_admin_redirect_path(redirect) %>
+              <%= button_to "Remove", admin_redirect_path(redirect), method: :delete, form: { data: { turbo_confirm: "Remove this redirect?" } } %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</main>
