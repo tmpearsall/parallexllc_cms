@@ -1,0 +1,16 @@
+<% content_for(:title) { "Box sizes" } %>
+<main class="shop-admin">
+  <h1>Box sizes</h1>
+  <%= render "osparna_cms/commerce/admin/shared/nav" %>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+  <p>Save each box you ship in once, with what it weighs packed. Pick it on a product and the size and weight follow the product into your Pirate Ship file.</p>
+  <p><%= link_to "Add a box size", new_admin_package_profile_path %></p>
+  <% if @records.empty? %><p>No box sizes yet.</p><% else %>
+  <table><thead><tr><th>Name</th><th>Size</th><th>Packed weight</th><th>Products</th><th></th></tr></thead><tbody>
+    <% @records.each do |box| %>
+      <tr><td><%= box.name %></td><td><%= box.dimensions_text %></td><td><%= box.weight_oz && "#{box.weight_oz.to_f} oz" %></td><td><%= box.products.count %></td>
+        <td><%= link_to "Change", edit_admin_package_profile_path(box) %> <%= button_to "Remove", admin_package_profile_path(box), method: :delete, form: { data: { turbo_confirm: "Remove this box size? Products using it keep working but lose its size." } } %></td></tr>
+    <% end %>
+  </tbody></table><% end %>
+</main>

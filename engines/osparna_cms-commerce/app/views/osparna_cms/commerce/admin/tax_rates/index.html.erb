@@ -1,0 +1,17 @@
+<% content_for(:title) { "Sales tax" } %>
+<main class="shop-admin">
+  <h1>Sales tax</h1>
+  <%= render "osparna_cms/commerce/admin/shared/nav" %>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+  <p>Tax is added at checkout for the buyer's state, or the whole country when there is no state rate. Leave this empty to charge no tax.</p>
+  <p><%= link_to "Add a tax rate", new_admin_tax_rate_path %></p>
+  <% if @records.empty? %><p>No tax rates yet.</p><% else %>
+  <table><thead><tr><th>Name</th><th>Where</th><th>Rate</th><th>On shipping</th><th>On</th><th></th></tr></thead><tbody>
+    <% @records.each do |rate| %>
+      <tr><td><%= rate.name %></td><td><%= [rate.state, rate.country].compact.join(", ") %></td><td><%= rate.percent_text %>%</td>
+        <td><%= rate.applies_to_shipping ? "Yes" : "No" %></td><td><%= rate.active ? "Yes" : "No" %></td>
+        <td><%= link_to "Change", edit_admin_tax_rate_path(rate) %> <%= button_to "Remove", admin_tax_rate_path(rate), method: :delete, form: { data: { turbo_confirm: "Remove this tax rate?" } } %></td></tr>
+    <% end %>
+  </tbody></table><% end %>
+</main>

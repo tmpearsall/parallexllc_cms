@@ -48,6 +48,24 @@ module OsparnaCms
         update_column(:last_activity_at, Time.current) if self.class.column_names.include?("last_activity_at")
       end
 
+      ADDRESS_FIELDS = %w[ship_name ship_line1 ship_line2 ship_city ship_state ship_postal_code ship_country].freeze
+
+      # When the owner has set up shipping zones or tax, the cart asks for the address first so the
+      # price is known before the buyer pays. Otherwise Stripe asks for it, as it always did.
+      def self.address_mode?
+        table_exists? && column_names.include?("ship_line1") && (ShippingZone.configured? || TaxRate.configured?)
+      end
+
+      def address?
+        has_attribute?(:ship_line1) && %w[ship_name ship_line1 ship_city ship_postal_code ship_country].all? { |f| self[f].present? } &&
+          (ship_country != "US" || ship_state.present?)
+      end
+
+      # What Pricing and the order need to know about where this is going.
+      def address_attributes
+        ADDRESS_FIELDS.to_h { |field| [field.sub("ship_", "shipping_").to_sym, self[field]] }
+      end
+
       def contacted?
         contacted_at.present?
       end

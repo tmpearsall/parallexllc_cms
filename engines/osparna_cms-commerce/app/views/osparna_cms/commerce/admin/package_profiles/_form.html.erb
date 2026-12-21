@@ -1,0 +1,9 @@
+<%= form_with model: record, url: (record.persisted? ? admin_package_profile_path(record) : admin_package_profiles_path), scope: :package_profile do |f| %>
+  <% if f.object.errors.any? %><div role="alert"><ul><% f.object.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+  <p><%= f.label :name, "Name, such as Coaster box" %><br><%= f.text_field :name %></p>
+  <p><%= f.label :length_in, "Length (inches)" %><br><%= f.text_field :length_in %></p>
+  <p><%= f.label :width_in, "Width (inches)" %><br><%= f.text_field :width_in %></p>
+  <p><%= f.label :height_in, "Height (inches)" %><br><%= f.text_field :height_in %></p>
+  <p><%= f.label :weight_oz, "Packed weight (ounces, the item plus its box)" %><br><%= f.text_field :weight_oz %></p>
+  <p><%= f.submit "Save" %> <%= link_to "Cancel", admin_package_profiles_path %></p>
+<% end %>

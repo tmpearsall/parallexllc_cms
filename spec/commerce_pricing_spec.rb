@@ -141,3 +141,37 @@ RSpec.describe "commerce store models" do
     expect(variant).to be_persisted
   end
 end
+
+RSpec.describe OsparnaCms::Commerce::PackageProfile do
+  let(:commerce) { OsparnaCms::Commerce }
+
+  it "describes the box and lends its size and weight to products" do
+    box = commerce::PackageProfile.create!(name: "Coaster box", length_in: 6, width_in: 6, height_in: 2.5, weight_oz: 4.5)
+    expect(box.label).to eq "Coaster box, 6 x 6 x 2.5 in, 4.5 oz"
+    product = commerce::Product.create!(name: "Coaster", base_price_cents: 1500, package_profile: box)
+    expect(product.shipping_weight_oz).to eq 4.5
+    expect(product.shipping_dimensions).to eq(length_in: 6, width_in: 6, height_in: 2.5)
+    product.update!(weight_oz: 6)
+    expect(product.shipping_weight_oz).to eq 6
+    expect(product.shipping_dimensions[:height_in]).to eq 2.5
+  end
+
+  it "needs a unique name and sensible sizes" do
+    commerce::PackageProfile.create!(name: "Box")
+    expect(commerce::PackageProfile.new(name: "box")).not_to be_valid
+    expect(commerce::PackageProfile.new(name: "X", weight_oz: 0)).not_to be_valid
+  end
+
+  it "is used for the weight when pricing shipping" do
+    box = commerce::PackageProfile.create!(name: "Box", weight_oz: 50)
+    product = commerce::Product.create!(name: "Wig", base_price_cents: 10_000, package_profile: box)
+    variant = commerce::Variant.create!(product: product, sku: "W1", stock_quantity: 1)
+    cart = commerce::Cart.create!
+    cart.cart_items.create!(variant: variant, quantity: 1)
+    zone = commerce::ShippingZone.create!(name: "US", countries: ["US"])
+    zone.rates.create!(name: "Light", amount_cents: 500, max_weight_oz: 40)
+    zone.rates.create!(name: "Heavy", amount_cents: 1500, min_weight_oz: 40.01)
+    result = commerce::Pricing.new(cart, country: "US").call
+    expect(result.shipping_options.map(&:name)).to eq ["Heavy"]
+  end
+end

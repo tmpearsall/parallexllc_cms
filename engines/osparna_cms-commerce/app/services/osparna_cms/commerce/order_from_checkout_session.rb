@@ -18,6 +18,7 @@ module OsparnaCms
         cart = Cart.find_by(id: @stripe_session.metadata["cart_id"])
         return unless cart
 
+        @cart = cart
         @cart_source = cart.try(:source)
         @cart_phone = cart.try(:customer_phone)
 
@@ -30,6 +31,7 @@ module OsparnaCms
             OrderLines.take_from_stock(item)
           end
 
+          Coupon.lookup(cart.coupon_code)&.use! if cart.try(:coupon_code).present?
           cart.update!(status: :converted)
           order
         end
@@ -60,14 +62,32 @@ module OsparnaCms
           customer_phone: @cart_phone,
           payment_method: "Card (Stripe)",
           stripe_payment_intent_id: (read(@stripe_session, :payment_intent) if held)
-        }.merge(shipping_attributes)
+        }.merge(shipping_attributes).merge(price_attributes)
 
         # The customer has already paid by the time this runs, so an order must never fail to save
         # because a shop has not yet run the upgrade that adds a column. Skip what it cannot hold.
         attributes.slice(*Order.column_names.map(&:to_sym))
       end
 
+      # The numbers the buyer was shown on the cart, kept as they were. Nothing here for carts made
+      # before pricing existed.
+      def price_attributes
+        return {} unless @cart.try(:ship_line1).present?
+
+        {
+          subtotal_cents: @cart.total_cents,
+          shipping_cents: @cart.shipping_cents,
+          tax_cents: @cart.tax_cents,
+          discount_cents: @cart.discount_cents,
+          coupon_code: @cart.coupon_code,
+          shipping_method: @cart.shipping_method
+        }
+      end
+
       def shipping_attributes
+        # An address given on our cart is the one used; Stripe collected none.
+        return cart_address if @cart.try(:ship_line1).present?
+
         address = read(shipping, :address)
         return {} unless address
 
@@ -86,6 +106,10 @@ module OsparnaCms
       # shop's webhook endpoint is set to, so accept both places.
       def shipping
         read(read(@stripe_session, :collected_information), :shipping_details) || read(@stripe_session, :shipping_details)
+      end
+
+      def cart_address
+        @cart.address_attributes.compact_blank.merge(shipping_name: @cart.ship_name)
       end
 
       def read(object, key)

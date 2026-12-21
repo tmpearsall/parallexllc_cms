@@ -2,7 +2,7 @@
 
 OsparnaCms::Commerce::Engine.routes.draw do
   resources :products, only: %i[index show]
-  resource :cart, only: %i[show]
+  resource :cart, only: %i[show update]
   resources :cart_items, only: %i[create update destroy]
   resource :checkout, only: %i[create]
   # Shopper accounts (needs the customer_accounts generator; a 404 otherwise).
@@ -27,6 +27,12 @@ OsparnaCms::Commerce::Engine.routes.draw do
       end
     end
     resources :quote_requests, only: %i[index show update]
+    resources :shipping_zones, except: :show do
+      resources :shipping_rates, only: %i[create update destroy]
+    end
+    resources :package_profiles, except: :show
+    resources :tax_rates, except: :show
+    resources :coupons, except: :show
     resources :abandoned_carts, only: %i[index update]
     resources :supplier_orders, only: %i[index update]
     resource :catalog_import, only: %i[new create] do

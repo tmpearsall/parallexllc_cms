@@ -17,6 +17,7 @@ module OsparnaCms
       validate :dates_in_order
 
       before_validation { self.code = self.class.normalize(code) }
+      before_validation :apply_amount_text
 
       def self.normalize(code)
         code.to_s.gsub(/\s+/, "").upcase
@@ -51,7 +52,36 @@ module OsparnaCms
         self.class.where(id: id).update_all("uses_count = uses_count + 1")
       end
 
+      # One box on the form: 10 means 10 percent, or 10 dollars, depending on the kind.
+      def amount_text
+        kind == "percent" ? format("%g", value / 100.0) : format("%.2f", value / 100.0)
+      end
+
+      def amount_text=(text)
+        @amount_text = text
+      end
+
+      def min_subtotal_dollars = min_subtotal_cents && format("%.2f", min_subtotal_cents / 100.0)
+
+      def min_subtotal_dollars=(text)
+        self.min_subtotal_cents = text.to_s.strip.empty? ? nil : OsparnaCms::Commerce.dollars_to_cents(text)
+      end
+
       private
+
+      def apply_amount_text
+        return if @amount_text.nil?
+
+        text = @amount_text.to_s.delete("%$").strip
+        self.value = if text.empty?
+                       0
+                     elsif kind == "percent"
+                       (number = Float(text, exception: false)) && number >= 0 ? (number * 100).round : -1
+                     else
+                       OsparnaCms::Commerce.dollars_to_cents(text) || -1
+                     end
+        @amount_text = nil
+      end
 
       def percent_is_sensible
         errors.add(:value, "can't be more than 100 percent") if kind == "percent" && value.to_i > 10_000

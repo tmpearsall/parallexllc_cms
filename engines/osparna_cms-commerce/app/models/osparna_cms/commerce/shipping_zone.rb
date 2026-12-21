@@ -37,6 +37,17 @@ module OsparnaCms
              .sort_by { |rate| [rate.price_for(subtotal_cents), rate.position] }
       end
 
+      # The form types these as "US, CA" and "VA, MD".
+      def countries_text = Array(countries).join(", ")
+      def states_text = Array(states).join(", ")
+      def countries_text=(text)
+        self.countries = text.to_s.split(/[\s,;]+/)
+      end
+
+      def states_text=(text)
+        self.states = text.to_s.split(/[\s,;]+/)
+      end
+
       private
 
       def tidy

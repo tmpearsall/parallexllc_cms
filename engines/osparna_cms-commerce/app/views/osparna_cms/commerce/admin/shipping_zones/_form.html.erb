@@ -1,0 +1,9 @@
+<%= form_with model: record, url: (record.persisted? ? admin_shipping_zone_path(record) : admin_shipping_zones_path), scope: :shipping_zone do |f| %>
+  <% if f.object.errors.any? %><div role="alert"><ul><% f.object.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+  <p><%= f.label :name, "Zone name" %><br><%= f.text_field :name %></p>
+  <p><%= f.label :countries_text, "Countries (two letters each, such as US, CA)" %><br><%= f.text_field :countries_text %></p>
+  <p><%= f.label :states_text, "Only these states (optional, such as AK, HI)" %><br><%= f.text_field :states_text %></p>
+  <p><%= f.label :position, "Order (a smaller number is checked first)" %><br><%= f.number_field :position %></p>
+  <p><label><%= f.check_box :active %> In use</label></p>
+  <p><%= f.submit "Save zone" %> <%= link_to "Cancel", admin_shipping_zones_path %></p>
+<% end %>

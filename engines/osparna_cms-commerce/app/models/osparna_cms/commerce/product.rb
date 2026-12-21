@@ -21,6 +21,7 @@ module OsparnaCms
 
       has_many :variants, dependent: :destroy
       has_many :reviews, dependent: :destroy
+      belongs_to :package_profile, class_name: "OsparnaCms::Commerce::PackageProfile", optional: true
       # The old free-text category stays in the category column; this is the nested group.
       belongs_to :shop_category, class_name: "OsparnaCms::Commerce::Category", foreign_key: :category_id, optional: true
       has_many_attached :photos
@@ -39,6 +40,15 @@ module OsparnaCms
       after_save { @supply_requested = nil }
 
       scope :active, -> { where(active: true) }
+
+      # What goes in the parcel. The product's own numbers win; otherwise the saved box's.
+      def shipping_weight_oz
+        (has_attribute?(:weight_oz) && weight_oz) || package_profile&.weight_oz
+      end
+
+      def shipping_dimensions
+        %i[length_in width_in height_in].to_h { |key| [key, (has_attribute?(key) && self[key]) || package_profile&.public_send(key)] }
+      end
 
       def self.categories
         return [] unless column_names.include?("category")

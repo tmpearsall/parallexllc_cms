@@ -1,0 +1,8 @@
+<% content_for(:title) { "Change tax rate" } %>
+<main class="shop-admin">
+  <h1>Change tax rate</h1>
+  <%= render "osparna_cms/commerce/admin/shared/nav" %>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+  <%= render "form", record: @record %>
+</main>

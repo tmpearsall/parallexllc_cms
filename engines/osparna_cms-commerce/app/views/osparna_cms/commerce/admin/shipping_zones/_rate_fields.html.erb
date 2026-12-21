@@ -1,0 +1,8 @@
+<p><%= f.label :name, "Name shoppers see" %><br><%= f.text_field :name %></p>
+<p><%= f.label :amount_dollars, "Price in dollars" %><br><%= f.text_field :amount_dollars, value: f.object.amount_dollars || "0.00" %></p>
+<p><%= f.label :free_over_dollars, "Free when the order is at least (optional)" %><br><%= f.text_field :free_over_dollars %></p>
+<p><%= f.label :min_weight_oz, "Only for orders weighing at least this many ounces (optional)" %><br><%= f.text_field :min_weight_oz %></p>
+<p><%= f.label :max_weight_oz, "Only for orders weighing at most this many ounces (optional)" %><br><%= f.text_field :max_weight_oz %></p>
+<p><%= f.label :min_subtotal_dollars, "Only for orders of at least, in dollars (optional)" %><br><%= f.text_field :min_subtotal_dollars %></p>
+<p><%= f.label :max_subtotal_dollars, "Only for orders of at most, in dollars (optional)" %><br><%= f.text_field :max_subtotal_dollars %></p>
+<p><label><%= f.check_box :active %> In use</label></p>

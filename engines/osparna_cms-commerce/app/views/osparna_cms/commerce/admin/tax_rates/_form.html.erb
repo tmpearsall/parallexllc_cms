@@ -1,0 +1,10 @@
+<%= form_with model: record, url: (record.persisted? ? admin_tax_rate_path(record) : admin_tax_rates_path), scope: :tax_rate do |f| %>
+  <% if f.object.errors.any? %><div role="alert"><ul><% f.object.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+  <p><%= f.label :name, "Name (for you)" %><br><%= f.text_field :name %></p>
+  <p><%= f.label :country, "Country (two letters)" %><br><%= f.text_field :country, value: record.country.presence || "US", maxlength: 2 %></p>
+  <p><%= f.label :state, "State (two letters, or leave empty for the whole country)" %><br><%= f.text_field :state, maxlength: 3 %></p>
+  <p><%= f.label :percent_text, "Tax rate in percent, such as 6 or 6.5" %><br><%= f.text_field :percent_text, value: (record.persisted? || record.basis_points.to_i.positive? ? record.percent_text : "") %></p>
+  <p><label><%= f.check_box :applies_to_shipping %> Charge this tax on shipping too</label></p>
+  <p><label><%= f.check_box :active %> In use</label></p>
+  <p><%= f.submit "Save" %> <%= link_to "Cancel", admin_tax_rates_path %></p>
+<% end %>

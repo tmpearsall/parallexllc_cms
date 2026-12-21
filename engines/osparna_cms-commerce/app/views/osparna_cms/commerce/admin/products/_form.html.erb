@@ -14,6 +14,18 @@
   <p><%= f.label :price_dollars, "Price (dollars)" %><br><%= f.text_field :price_dollars, inputmode: "decimal" %></p>
   <p><%= f.label :photos, "Add photos" %><br><%= f.file_field :photos, multiple: true, accept: "image/*" %></p>
   <p><label><%= f.check_box :active %> Show in the shop</label></p>
+  <% if product.has_attribute?(:package_profile_id) %>
+    <fieldset>
+      <legend>Shipping</legend>
+      <p><%= f.label :package_profile_id, "Box it ships in" %><br>
+        <%= f.collection_select :package_profile_id, OsparnaCms::Commerce::PackageProfile.order(:name), :id, :label, { include_blank: "Not set" } %>
+        <%= link_to "Add or change box sizes", admin_package_profiles_path %></p>
+      <p><%= f.label :product_type, "What it is" %><br>
+        <%= f.select :product_type, [["Something we ship", "physical"], ["A file the buyer downloads", "digital"], ["Sold somewhere else (link out)", "external"]] %></p>
+      <p><%= f.label :weight_oz, "Packed weight in ounces (leave empty to use the box's)" %><br><%= f.text_field :weight_oz %></p>
+      <p><label><%= f.check_box :taxable %> Sales tax applies</label></p>
+    </fieldset>
+  <% end %>
   <% if product.has_attribute?(:made_to_order) %>
     <fieldset>
       <legend>How you get it to the buyer</legend>

@@ -30,6 +30,14 @@ module OsparnaCms
         basis_points / 100.0
       end
 
+      # The form shows 6.5, the database keeps 650.
+      def percent_text = format("%g", percent)
+
+      def percent_text=(text)
+        number = Float(text.to_s.delete("%").strip, exception: false)
+        self.basis_points = number ? (number * 100).round : -1
+      end
+
       def tax_on(cents)
         (cents * basis_points / 10_000.0).round
       end

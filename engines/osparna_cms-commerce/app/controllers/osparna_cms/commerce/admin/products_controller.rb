@@ -53,6 +53,7 @@ module OsparnaCms
           permitted << :category if Product.column_names.include?("category")
           permitted << :supplier if Product.column_names.include?("supplier")
           permitted << :supply
+          permitted.push(:package_profile_id, :product_type, :weight_oz, :taxable, :external_url) if Product.column_names.include?("package_profile_id")
           permitted.push(:lead_days_min, :lead_days_max) if Product.column_names.include?("lead_days_min")
           params.require(:product).permit(*permitted)
         end

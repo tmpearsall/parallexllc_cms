@@ -4,6 +4,7 @@ class AddStoreFeaturesToOsparnaCmsCommerce < ActiveRecord::Migration[<%= ActiveR
   PREFIX = "osparna_cms_commerce_"
 
   def up
+    package_profiles
     products
     carts
     orders
@@ -40,6 +41,22 @@ class AddStoreFeaturesToOsparnaCmsCommerce < ActiveRecord::Migration[<%= ActiveR
     add_missing :products, :taxable, :boolean, null: false, default: true
     add_missing :products, :tags, :json, null: false, default: []
     add_missing :products, :category_id, :bigint
+    # A saved box size and packed weight, so it is entered once.
+    add_missing :products, :package_profile_id, :bigint
+  end
+
+  def package_profiles
+    return if table_exists?(t(:package_profiles))
+
+    create_table t(:package_profiles) do |table|
+      table.string :name, null: false
+      table.decimal :length_in, precision: 6, scale: 2
+      table.decimal :width_in, precision: 6, scale: 2
+      table.decimal :height_in, precision: 6, scale: 2
+      # Packed weight: the item plus its box and padding, in ounces.
+      table.decimal :weight_oz, precision: 8, scale: 2
+      table.timestamps
+    end
   end
 
   def carts

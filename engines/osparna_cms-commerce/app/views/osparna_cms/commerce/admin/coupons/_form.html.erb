@@ -1,0 +1,13 @@
+<%= form_with model: record, url: (record.persisted? ? admin_coupon_path(record) : admin_coupons_path), scope: :coupon do |f| %>
+  <% if f.object.errors.any? %><div role="alert"><ul><% f.object.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+  <p><%= f.label :code, "Code the buyer types" %><br><%= f.text_field :code %></p>
+  <p><%= f.label :kind, "Kind" %><br><%= f.select :kind, [["Percent off", "percent"], ["Dollars off", "fixed"]] %></p>
+  <p><%= f.label :amount_text, "Amount (10 means 10 percent, or 10 dollars)" %><br><%= f.text_field :amount_text, value: (record.persisted? ? record.amount_text : "") %></p>
+  <p><label><%= f.check_box :free_shipping %> Free shipping too</label></p>
+  <p><%= f.label :min_subtotal_dollars, "Smallest order it works on, in dollars (optional)" %><br><%= f.text_field :min_subtotal_dollars %></p>
+  <p><%= f.label :starts_at, "Starts (optional)" %><br><%= f.datetime_field :starts_at %></p>
+  <p><%= f.label :ends_at, "Ends (optional)" %><br><%= f.datetime_field :ends_at %></p>
+  <p><%= f.label :max_uses, "Can be used this many times (optional)" %><br><%= f.number_field :max_uses, min: 1 %></p>
+  <p><label><%= f.check_box :active %> In use</label></p>
+  <p><%= f.submit "Save" %> <%= link_to "Cancel", admin_coupons_path %></p>
+<% end %>

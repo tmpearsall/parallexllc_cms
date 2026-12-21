@@ -56,7 +56,7 @@ module OsparnaCms
 
       def weight_of(item)
         product = item.variant.product
-        product.weight_oz if product.respond_to?(:weight_oz)
+        product.shipping_weight_oz if product.respond_to?(:shipping_weight_oz)
       end
 
       def find_coupon(subtotal)

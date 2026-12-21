@@ -1,4 +1,6 @@
 <h1>Your Cart</h1>
+<% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+<% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
 
 <% if customer_accounts? %>
   <p>
@@ -23,7 +25,55 @@
     <% end %>
   </table>
 
-  <p>Total: <%= number_to_currency(@cart.total_cents / 100.0) %></p>
+  <% if OsparnaCms::Commerce::Cart.address_mode? %>
+    <%= form_with url: cart_path, method: :patch do %>
+      <h2>Where should we send it?</h2>
+      <% if @cart.cart_items.any? { |i| i.variant.product.try(:product_type).to_s == "digital" } && !@pricing.needs_shipping %>
+        <p>This order is downloaded, so there is nothing to ship. We still need your name and country.</p>
+      <% end %>
+      <p><%= label_tag :ship_name, "Full name" %><br><%= text_field_tag :ship_name, @cart.ship_name, autocomplete: "name" %></p>
+      <p><%= label_tag :ship_line1, "Street address" %><br><%= text_field_tag :ship_line1, @cart.ship_line1, autocomplete: "address-line1" %></p>
+      <p><%= label_tag :ship_line2, "Apartment, suite (if any)" %><br><%= text_field_tag :ship_line2, @cart.ship_line2, autocomplete: "address-line2" %></p>
+      <p><%= label_tag :ship_city, "City" %><br><%= text_field_tag :ship_city, @cart.ship_city, autocomplete: "address-level2" %></p>
+      <p><%= label_tag :ship_state, "State (two letters)" %><br><%= text_field_tag :ship_state, @cart.ship_state, maxlength: 3, autocomplete: "address-level1" %></p>
+      <p><%= label_tag :ship_postal_code, "ZIP code" %><br><%= text_field_tag :ship_postal_code, @cart.ship_postal_code, autocomplete: "postal-code" %></p>
+      <p><%= label_tag :ship_country, "Country" %><br>
+        <%= select_tag :ship_country, options_for_select(OsparnaCms::Commerce.shipping_countries, @cart.ship_country.presence || OsparnaCms::Commerce.shipping_countries.first) %></p>
+
+      <% if @pricing.unshippable %>
+        <p role="alert">Sorry, we can't ship to that address yet. Please call us and we will help.</p>
+      <% elsif @pricing.shipping_options.any? %>
+        <fieldset>
+          <legend>How would you like it shipped?</legend>
+          <% @pricing.shipping_options.each do |rate| %>
+            <p><label><%= radio_button_tag :shipping_rate_id, rate.id, rate == @pricing.shipping_rate %>
+              <%= rate.name %> &mdash; <%= rate.price_for(@pricing.subtotal_cents - @pricing.discount_cents).zero? ? "Free" : number_to_currency(rate.amount_cents / 100.0) %></label></p>
+          <% end %>
+        </fieldset>
+      <% end %>
+      <p><%= submit_tag "Update total" %></p>
+    <% end %>
+  <% end %>
+
+  <%= form_with url: cart_path, method: :patch do %>
+    <% if OsparnaCms::Commerce::Cart.address_mode? %>
+      <% OsparnaCms::Commerce::Cart::ADDRESS_FIELDS.each do |field| %><%= hidden_field_tag field, @cart[field] %><% end %>
+      <%= hidden_field_tag :shipping_rate_id, @cart.shipping_rate_id %>
+    <% end %>
+    <p><%= label_tag :coupon_code, "Have a discount code?" %><br>
+      <%= text_field_tag :coupon_code, @cart.try(:coupon_code), autocomplete: "off" %>
+      <%= submit_tag "Apply code" %></p>
+  <% end %>
+
+  <table>
+    <tr><td>Items</td><td><%= number_to_currency(@pricing.subtotal_cents / 100.0) %></td></tr>
+    <% if @pricing.discount_cents.positive? %><tr><td>Discount (<%= @pricing.coupon.code %>)</td><td>&minus;<%= number_to_currency(@pricing.discount_cents / 100.0) %></td></tr><% end %>
+    <% if @pricing.needs_shipping && OsparnaCms::Commerce::ShippingZone.configured? %>
+      <tr><td>Shipping<%= " (#{@pricing.shipping_label})" if @pricing.shipping_label %></td><td><%= @pricing.shipping_rate ? (@pricing.shipping_cents.zero? ? "Free" : number_to_currency(@pricing.shipping_cents / 100.0)) : "Enter your address" %></td></tr>
+    <% end %>
+    <% if @pricing.tax_rate %><tr><td>Sales tax</td><td><%= number_to_currency(@pricing.tax_cents / 100.0) %></td></tr><% end %>
+    <tr><th>Total</th><th><%= number_to_currency(@pricing.total_cents / 100.0) %></th></tr>
+  </table>
 
   <%= form_with url: checkout_path, method: :post do %>
     <% if OsparnaCms::Commerce::Cart.contact_columns? %>
