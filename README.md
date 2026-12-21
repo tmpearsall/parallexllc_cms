@@ -128,16 +128,44 @@ No card data ever reaches the generated app -- checkout redirects to Stripe's
 own page, and orders are created from the `checkout.session.completed`
 webhook.
 
-Checkout asks Stripe for a shipping address and saves it on the order
-(`order.ship_to_lines` gives it as lines for a label or an email). Only United
+Until the owner sets up shipping zones or tax rates, checkout asks Stripe for a shipping address and
+saves it on the order (`order.ship_to_lines` gives it as lines for a label or an email). Only United
 States addresses are accepted unless a shop says otherwise, in an initializer:
 `OsparnaCms::Commerce.shipping_countries = %w[US CA]`.
+
+**Shipping, tax and discount codes.** Once the owner adds a shipping zone (under Shipping in the admin) or a
+tax rate, the cart asks for the address first and shows the whole price before the buyer pays:
+items, discount, shipping, tax, total. `Pricing` is the one place those numbers are worked out; the cart
+page, the Stripe session and the saved order all use it, and the order keeps exactly what the buyer was
+shown. A zone covers countries, or only some states of them, and has rates (a price, free over some order
+amount, limited to a weight or order-size range). A state tax rate beats a country one, and a product can
+be marked not taxable. A discount code is a percent or a dollar amount off, optionally with free shipping,
+a smallest order, dates and a use limit; Stripe is given the discount as a one-time coupon because it
+cannot take a negative line. Downloads and link-out products add no shipping. Prices are only as right as
+what the owner enters; tax rates are not looked up for you.
+
+**Box sizes and Pirate Ship.** Save each box you ship in once (name, length, width, height, packed
+weight), pick it on a product, and the size follows into each order line. **Ship with Pirate Ship** in
+the admin downloads a spreadsheet of paid orders to import into Pirate Ship (name, address, weight, box
+size, contents), and takes tracking back from a Pirate Ship file or from pasted lines (`order number,
+tracking number`). It shows what it will do first, then marks the orders shipped and can email each
+customer a tracking link. Pirate Ship's own export format is not confirmed, so the importer finds its
+columns by heading (Order ID, Tracking Number, Carrier) and the pasted-lines route always works.
+
+**Refunds.** The order page refunds part or all of a payment through Stripe, records it, and can put
+the items back in stock for a full refund. Nothing is recorded unless Stripe accepts the refund.
+
+**Product types.** A product is something shipped, a **download** (a file the buyer reaches through a
+signed link that lasts 30 days, shown after paying), or **sold elsewhere** (the page links out and there is
+no cart). Categories can sit inside one group ("Wigs > Short wigs"), products can carry tags, and
+shoppers can leave reviews that show only after the owner approves them (with a "bought it here" mark
+when the email matches an order, and star ratings in the page's structured data).
 
 The owner sees orders at `/shop/admin/orders` (behind the auth engine's login, like the product
 screens): a list that opens on what still needs doing, and a page for each order with what to make,
 where to send it, and buttons for **Start production**, **Mark shipped** (with an optional carrier and
 tracking number) and **Cancel**. Cancelling only changes the order here; it does not refund the
-customer or put stock back, so refunds are made in Stripe. Customers are not emailed yet.
+customer or put stock back, so use Refund on the order page to give money back. Customers get a shipped email when you ask for one.
 
 For custom and bulk jobs there is a **Request a quote** page at `/shop/quote`: the buyer gives their
 name, email, what they want made, how many, how many colors, and a date if they have one. Nothing is
@@ -174,7 +202,8 @@ reset-password email send on any shop that has commerce.
 A shop installed with an older version runs
 `bin/rails generate osparna_cms:commerce:upgrade` and then `bin/rails db:migrate`
 to get what was added since (the shipping address, shipping and tracking details, quote requests,
-the settings table, "made to order", and "show on the try-on page"). It is safe to run more than once. Until a shop does,
+the settings table, "made to order", "show on the try-on page", and the shipping, tax, coupon, box size,
+refund, review and category tables). It is safe to run more than once. Until a shop does,
 paid orders still save, just without the address; the address stays visible in
 the Stripe dashboard.
 
