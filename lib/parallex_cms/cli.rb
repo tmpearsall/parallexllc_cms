@@ -48,12 +48,30 @@ module ParallexCms
         $stdin.tty?
       end
 
+      def open_browser(url)
+        opener = RbConfig::CONFIG["host_os"].match?(/darwin/) ? "open" : "xdg-open"
+        system(opener, url, out: File::NULL, err: File::NULL)
+      end
+
       def ask_host
         puts "Where will this site run?"
         ParallexCms::Hosts::NAMES.each_with_index { |name, i| puts "  #{i + 1}. #{ParallexCms::Hosts::LABELS.fetch(name)}" }
         answer = ask("Type a number or a name:").to_s.strip
         answer.match?(/\A\d+\z/) ? ParallexCms::Hosts::NAMES[answer.to_i - 1].to_s : ParallexCms::Hosts.normalize(answer)
       end
+    end
+
+    desc "builder", "Open the site builder as a page in your browser (this computer only)"
+    method_option :port, type: :numeric, default: 4567, desc: "Port to listen on"
+    method_option :path, type: :string, default: nil, desc: "Folder new sites are made in (default ~/parallex_sites)"
+    method_option :open, type: :boolean, default: true, desc: "Open the page in your browser"
+    def builder
+      app = options[:path] ? LocalApp.new(default_path: File.expand_path(options[:path])) : LocalApp.new
+      server = LocalServer.new(app, port: options[:port])
+      puts "Site builder is running at #{server.url}\nPress Ctrl-C to stop it."
+      open_browser(server.url) if options[:open]
+      trap("INT") { server.stop }
+      server.run
     end
 
     desc "engines", "List available engines"

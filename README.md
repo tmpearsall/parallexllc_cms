@@ -20,6 +20,18 @@ bundle install
 Run the CLI directly with `ruby -Ilib exe/parallex_cms`, or `bundle exec rake install`
 to put `parallex_cms` on your PATH.
 
+## Prefer a page to a command?
+
+```bash
+parallex_cms builder
+```
+
+Opens a form in your browser: pick a starting point (Online shop, Pages and blog, Appointments,
+Just pages), fill in the name and address, press Build. It shows progress and then the steps to
+run the site. It makes exactly what the command below makes (same checks, same output). It listens
+on your own computer only, refuses requests that name any other host, and needs no extra gems.
+`--port` and `--path` change the port and the folder new sites go in (default `~/parallex_sites`).
+
 ## Generate a new site
 
 ```bash
