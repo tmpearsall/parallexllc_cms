@@ -18,6 +18,9 @@ module OsparnaCms
           ActiveRecord::Generators::Base.next_migration_number(dirname)
         end
 
+        class_option :coming_soon, type: :boolean, default: false,
+          desc: "Start with the coming-soon announcement switched on (set when the database is first seeded)."
+
         def copy_migrations
           migration_template "create_pages.rb.tt", "db/migrate/create_osparna_cms_pages_pages.rb"
         end
@@ -35,8 +38,21 @@ module OsparnaCms
           inject_into_file layout, "    <%= osparna_pages_menu %>\n", before: /^\s*<%= yield %>/
         end
 
+        # Seeds run once, when the database is first set up (db:setup, db:prepare on a new database), so a
+        # later deploy never switches the announcement back on after the owner turned it off.
+        def seed_coming_soon
+          return unless options[:coming_soon]
+
+          append_to_file "db/seeds.rb", <<~RUBY
+
+            # The site launches hidden behind the coming-soon announcement. Turn it off at /manage/settings.
+            OsparnaCms::Pages::Setting.current.update!(coming_soon: true)
+          RUBY
+        end
+
         def print_post_install
           say "\nosparna_cms-pages installed.", :green
+          say "  The site starts in coming-soon mode. Run bin/rails db:seed once, then open /manage/settings for the private preview link." if options[:coming_soon]
           say "  1. Run migrations: bin/rails db:migrate"
           say "  2. Needs osparna_cms-auth for the editing screens (without it they stay closed)."
           say "  3. Write pages at /manage/pages. Turn the coming-soon announcement on or off at /manage/settings.\n\n"

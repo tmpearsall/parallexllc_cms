@@ -24,6 +24,9 @@ module OsparnaCms
       desc: "Seeds the site operator's account with this email (only used if --with auth)."
     method_option :customer_accounts, type: :boolean, default: false,
       desc: "Let shoppers make an account (sign in, order history, saved address) using Devise. Needs --with commerce."
+    method_option :coming_soon, type: :boolean, default: false,
+      desc: "Start the site hidden behind a coming-soon announcement. Needs --with pages. The owner turns it " \
+        "off at /manage/settings when ready."
     method_option :palette, type: :string, default: nil,
       desc: "A seed hex color (e.g. --palette '#4169ff') -- writes a real, distinct color palette " \
         "into app/assets/stylesheets/palette.css instead of leaving the app unstyled default Rails."
@@ -37,7 +40,7 @@ module OsparnaCms
 
       AppGenerator.new(app_name: app_name, engines: options[:with], path: options[:path],
         domain: domain, host: host, admin_email: options[:admin_email], palette: options[:palette],
-        customer_accounts: options[:customer_accounts]).call
+        customer_accounts: options[:customer_accounts], coming_soon: options[:coming_soon]).call
     end
 
     no_commands do

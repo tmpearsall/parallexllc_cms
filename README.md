@@ -253,4 +253,9 @@ search engines know it is temporary). The owner's screens, health checks, files 
 stay open. A private link (`/?preview=<token>`) sets a cookie so the owner, or anyone the owner trusts,
 sees the real site. Make a new link at any time and the old one stops working.
 
+To start a new site hidden, build it with `--coming-soon` (needs `--with auth pages`). The first
+`bin/rails db:prepare` (or `db:seed`) switches the announcement on. Open `/manage/settings` for the
+private preview link. The switch is set only when the database is first made, so a later deploy never
+turns it back on after the owner turned it off.
+
 Install it with `--with auth pages`. Pages is mounted last so every other feature's address wins.

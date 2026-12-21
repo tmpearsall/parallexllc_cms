@@ -9,7 +9,8 @@ module OsparnaCms
   # requested engine by adding it to the generated app's Gemfile and running that
   # engine's own install generator.
   class AppGenerator
-    def initialize(app_name:, engines:, path:, domain:, host: "other", admin_email: nil, palette: nil, customer_accounts: false)
+    def initialize(app_name:, engines:, path:, domain:, host: "other", admin_email: nil, palette: nil, customer_accounts: false,
+                   coming_soon: false)
       @app_name = app_name
       @engines = engines
       @app_path = File.expand_path(File.join(path, app_name))
@@ -18,6 +19,7 @@ module OsparnaCms
       @admin_email = admin_email
       @palette = palette
       @customer_accounts = customer_accounts
+      @coming_soon = coming_soon
     end
 
     def call
@@ -28,6 +30,7 @@ module OsparnaCms
         "(production's host-authorization allowlist, and every _url helper: mailers, Stripe redirect URLs, canonical links)." if @domain.empty?
 
       raise OsparnaCms::Error, "Customer accounts need the commerce engine (--with commerce)." if @customer_accounts && !@engines.include?("commerce")
+      raise OsparnaCms::Error, "--coming-soon needs the pages engine (--with pages)." if @coming_soon && !@engines.include?("pages")
 
       run_rails_new
       configure_domain
@@ -233,6 +236,7 @@ module OsparnaCms
 
       generator_args = [engine[:generator]]
       generator_args << "--admin-email=#{@admin_email}" if name == "auth" && !@admin_email.to_s.strip.empty?
+      generator_args << "--coming-soon" if name == "pages" && @coming_soon
 
       Dir.chdir(@app_path) do
         system("bundle", "install", exception: true)

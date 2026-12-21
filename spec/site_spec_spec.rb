@@ -36,6 +36,14 @@ RSpec.describe OsparnaCms::SiteSpec do
     expect(build(customer_accounts: true).errors.join).to include("commerce")
   end
 
+  it "can launch in coming-soon mode, which needs the pages feature" do
+    site = build(engines: %w[auth pages], coming_soon: true)
+    expect(site.errors).to eq([])
+    expect(site.to_argv).to include("--coming-soon")
+    expect(build(coming_soon: true).errors.join).to include("pages")
+    expect(build(engines: %w[auth pages]).to_argv).not_to include("--coming-soon")
+  end
+
   it "checks the admin email and color" do
     expect(build(admin_email: "bad").errors.join).to include("email address")
     expect(build(palette: "blue").errors.join).to include("hex")

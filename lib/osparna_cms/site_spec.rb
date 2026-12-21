@@ -10,9 +10,10 @@ module OsparnaCms
     EMAIL_FORMAT = /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/
     HEX_FORMAT = /\A#?([0-9a-f]{3}|[0-9a-f]{6})\z/i
 
-    attr_reader :name, :domain, :host, :engines, :admin_email, :palette, :path, :customer_accounts
+    attr_reader :name, :domain, :host, :engines, :admin_email, :palette, :path, :customer_accounts, :coming_soon
 
-    def initialize(name:, domain:, host:, engines: [], admin_email: nil, palette: nil, path: ".", customer_accounts: false)
+    def initialize(name:, domain:, host:, engines: [], admin_email: nil, palette: nil, path: ".", customer_accounts: false,
+                   coming_soon: false)
       @name = name.to_s.strip
       @domain = domain.to_s.strip.downcase
       @host = OsparnaCms::Hosts.normalize(host)
@@ -20,6 +21,7 @@ module OsparnaCms
       @admin_email = admin_email.to_s.strip
       @palette = palette.to_s.strip
       @customer_accounts = customer_accounts ? true : false
+      @coming_soon = coming_soon ? true : false
       @path = path.to_s.strip.empty? ? "." : path.to_s.strip
     end
 
@@ -34,6 +36,7 @@ module OsparnaCms
       list << "The posts feature needs the auth feature, so the owner can sign in to write." if engines.include?("posts") && !engines.include?("auth")
       list << "The pages feature needs the auth feature, so the owner can sign in to write." if engines.include?("pages") && !engines.include?("auth")
       list << "Customer accounts need the commerce feature." if customer_accounts && !engines.include?("commerce")
+      list << "Launching as coming soon needs the pages feature, which shows the announcement." if coming_soon && !engines.include?("pages")
       list << "The admin email does not look like an email address." if !admin_email.empty? && !admin_email.match?(EMAIL_FORMAT)
       list << "The admin email only applies with the auth feature." if !admin_email.empty? && !engines.include?("auth")
       list << "The color should be a hex value such as #4169ff." if !palette.empty? && !palette.match?(HEX_FORMAT)
@@ -54,6 +57,7 @@ module OsparnaCms
       argv = ["new", name, "--domain", domain, "--host", host, "--path", path]
       argv += ["--with", *engines] if engines.any?
       argv << "--customer-accounts" if customer_accounts
+      argv << "--coming-soon" if coming_soon
       argv += ["--admin-email", admin_email] unless admin_email.empty?
       argv += ["--palette", palette.start_with?("#") ? palette : "##{palette}"] unless palette.empty?
       argv
