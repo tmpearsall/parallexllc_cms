@@ -1,0 +1,8 @@
+<% content_for(:title) { "Imported" } %>
+<main class="posts-admin">
+  <h1>Imported</h1>
+  <p><%= pluralize(@done[:posts], "post") %> and <%= pluralize(@done[:pages], "page") %> added.
+     <%= @done[:skipped] %> left alone, <%= @done[:failed] %> could not be added.</p>
+  <% if @notes.any? %><ul><% @notes.each do |note| %><li><%= note %></li><% end %></ul><% end %>
+  <p>Imported posts that were published are live. Drafts stay drafts. <%= link_to "See your posts", admin_posts_path %></p>
+</main>

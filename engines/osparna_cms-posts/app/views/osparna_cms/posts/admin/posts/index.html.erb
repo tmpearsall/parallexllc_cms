@@ -1,7 +1,8 @@
 <% content_for(:title) { "Posts" } %>
 <main class="posts-admin">
   <h1>Posts</h1>
-  <p><%= link_to "Write a new post", new_admin_post_path, class: "posts-button" %></p>
+  <p><%= link_to "Write a new post", new_admin_post_path, class: "posts-button" %>
+    | <%= link_to "Import from WordPress", new_admin_wordpress_import_path %></p>
 
   <% if flash[:notice] %><p class="posts-notice"><%= flash[:notice] %></p><% end %>
 

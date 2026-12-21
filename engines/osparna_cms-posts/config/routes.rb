@@ -6,6 +6,9 @@ OsparnaCms::Posts::Engine.routes.draw do
 
   # The editing screens. Every controller in here sits behind the site operator's login.
   namespace :admin do
+    resource :wordpress_import, only: %i[new create] do
+      post :preview
+    end
     resources :posts, except: :show do
       member do
         patch :publish

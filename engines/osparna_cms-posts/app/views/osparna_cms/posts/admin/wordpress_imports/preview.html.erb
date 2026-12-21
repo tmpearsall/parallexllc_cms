@@ -1,0 +1,16 @@
+<% content_for(:title) { "Check the file" } %>
+<main class="posts-admin">
+  <h1>Check the file</h1>
+  <p>Found <%= pluralize(@counts[:posts], "post") %><%= " and #{pluralize(@counts[:pages], 'page')}" if @import.pages? %>. Nothing is saved yet.</p>
+  <% unless @import.pages? %><p>This site has no pages feature, so pages in the file are left out.</p><% end %>
+  <ul>
+    <% @import.items.first(30).each do |item| %>
+      <li><%= item.kind.capitalize %>: <%= item.title.presence || "(no title)" %> (<%= item.status == "publish" ? "published" : "draft" %>)</li>
+    <% end %>
+  </ul>
+  <% if @import.items.size > 30 %><p>and <%= @import.items.size - 30 %> more.</p><% end %>
+  <%= form_with url: admin_wordpress_import_path, method: :post do %>
+    <%= hidden_field_tag :xml, @xml %>
+    <%= submit_tag "Import them" %> <%= link_to "Cancel", new_admin_wordpress_import_path %>
+  <% end %>
+</main>
