@@ -19,6 +19,15 @@ ParallexCms::Commerce::Engine.routes.draw do
   post "quote", to: "quote_requests#create"
   get "quote/thanks", to: "quote_requests#thanks", as: :quote_thanks
 
+  # JSON for outside services (a shipping tool, say), behind an API key. See the README.
+  namespace :api do
+    namespace :v1 do
+      resources :orders, only: %i[index show] do
+        post :tracking, on: :member
+      end
+    end
+  end
+
   # The shop owner's screens. Every controller in here sits behind the auth engine's login.
   namespace :admin do
     resources :products, except: %i[show destroy] do
@@ -44,6 +53,7 @@ ParallexCms::Commerce::Engine.routes.draw do
     resources :package_profiles, except: :show
     resources :tax_rates, except: :show
     resources :coupons, except: :show
+    resources :api_keys, only: %i[index new create destroy]
     resources :abandoned_carts, only: %i[index update]
     resources :supplier_orders, only: %i[index update]
     resource :catalog_import, only: %i[new create] do

@@ -1,0 +1,17 @@
+<% content_for(:title) { "API keys" } %>
+<main class="shop-admin">
+  <h1>API keys</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <p>A key lets another service read your orders and, if you allow it, mark them shipped. Treat it like a password.</p>
+  <p><%= link_to "Make a new key", new_admin_api_key_path %></p>
+  <% if @keys.empty? %><p>No keys yet.</p><% else %>
+  <table><thead><tr><th>Name</th><th>Key</th><th>Can</th><th>Last used</th><th></th></tr></thead><tbody>
+    <% @keys.each do |key| %>
+      <tr><td><%= key.name %></td><td><%= key.hint %></td>
+        <td><%= key.can_write? ? "Read orders and add tracking" : "Read orders" %></td>
+        <td><%= key.last_used_at ? "#{time_ago_in_words(key.last_used_at)} ago" : "Never" %></td>
+        <td><% if key.revoked? %>Stopped<% else %><%= button_to "Stop this key", admin_api_key_path(key), method: :delete, form: { data: { turbo_confirm: "Stop this key? Whatever uses it will stop working." } } %><% end %></td></tr>
+    <% end %>
+  </tbody></table><% end %>
+</main>

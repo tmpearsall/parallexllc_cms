@@ -38,6 +38,7 @@ end
 
 # Shipping, tax, coupons, refunds, reviews and categories come from one add-on migration.
 Object.class_eval(ERB.new(File.read(File.join(templates, "add_store_features.rb.tt"))).result)
+Object.class_eval(ERB.new(File.read(File.join(templates, "add_api_keys.rb.tt"))).result)
 AddStoreFeaturesToParallexCmsCommerce.new.up
 
 models = File.join(engine_root, "app/models/parallex_cms/commerce")

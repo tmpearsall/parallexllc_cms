@@ -16,6 +16,16 @@ module ParallexCms
         Order.where(status: %i[paid in_production]).includes(:order_items).order(:id).select(&:shipping_address?)
       end
 
+      # Total weight in ounces (a string, "%g"), or nil when any line has no weight.
+      def self.weight_for(order)
+        new([]).send(:weight, order)
+      end
+
+      # [length, width, height] as strings, or three nils when the lines disagree or lack a size.
+      def self.dimensions_for(order)
+        new([]).send(:dimensions, order)
+      end
+
       def initialize(orders = self.class.orders)
         @orders = orders
       end

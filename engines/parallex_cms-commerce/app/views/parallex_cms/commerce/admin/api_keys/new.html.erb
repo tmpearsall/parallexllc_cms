@@ -1,0 +1,12 @@
+<% content_for(:title) { "New API key" } %>
+<main class="shop-admin">
+  <h1>Make a new key</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+  <% @key.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+  <%= form_with model: @key, url: admin_api_keys_path, scope: :api_key do |form| %>
+    <p><%= form.label :name, "What is it for? (for example: Shipping tool)" %><br><%= form.text_field :name, required: true, maxlength: 80 %></p>
+    <p><label><%= form.check_box :can_write %> Also let it mark orders shipped and add tracking numbers</label></p>
+    <%= form.submit "Make the key" %>
+  <% end %>
+  <p><%= link_to "Back", admin_api_keys_path %></p>
+</main>

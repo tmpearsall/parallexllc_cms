@@ -20,6 +20,7 @@
     links << ["Discount codes", admin_coupons_path, :support]
   end
   links << ["Settings", admin_settings_path, :shop_setup] if commerce::ShopSetting.table_exists?
+  links << ["API keys", admin_api_keys_path, :shop_setup] if commerce::ApiKey.table_exists?
   links << ["Team", "/admin/team", :team] if has_auth
   shown = links.select { |_, _, area| allowed.call(area) }
 %>

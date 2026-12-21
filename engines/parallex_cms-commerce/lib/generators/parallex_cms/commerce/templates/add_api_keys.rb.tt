@@ -1,0 +1,18 @@
+# Keys for outside services (a shipping tool, say) to read orders and post tracking numbers.
+# Only a one-way fingerprint of each key is stored, so a key can be shown once, when it is made.
+class AddApiKeysToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    return if table_exists?(:parallex_cms_commerce_api_keys)
+
+    create_table :parallex_cms_commerce_api_keys do |t|
+      t.string :name, null: false
+      t.string :token_digest, null: false
+      t.string :token_hint, null: false
+      t.boolean :can_write, null: false, default: false
+      t.datetime :last_used_at
+      t.datetime :revoked_at
+      t.timestamps
+    end
+    add_index :parallex_cms_commerce_api_keys, :token_digest, unique: true
+  end
+end

@@ -32,7 +32,8 @@ module ParallexCms
             "add_options_to_variants" => "add_options_to_parallex_cms_commerce_variants",
             "add_lead_time_to_products" => "add_lead_time_to_parallex_cms_commerce_products",
             "add_personalization_choices" => "add_personalization_choices_to_parallex_cms_commerce",
-            "add_store_features" => "add_store_features_to_parallex_cms_commerce"
+            "add_store_features" => "add_store_features_to_parallex_cms_commerce",
+            "add_api_keys" => "add_api_keys_to_parallex_cms_commerce"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end

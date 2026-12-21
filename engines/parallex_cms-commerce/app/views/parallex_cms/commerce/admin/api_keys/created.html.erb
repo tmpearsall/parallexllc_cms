@@ -1,0 +1,8 @@
+<% content_for(:title) { "Your new key" } %>
+<main class="shop-admin">
+  <h1>Your new key</h1>
+  <p><strong>Copy it now.</strong> It will not be shown again. If you lose it, stop it and make another.</p>
+  <p><code id="new-key"><%= @key.plain_token %></code></p>
+  <p>Name: <%= @key.name %>. Can: <%= @key.can_write? ? "read orders and add tracking" : "read orders" %>.</p>
+  <p><%= link_to "Done", admin_api_keys_path %></p>
+</main>

@@ -207,6 +207,25 @@ refund, review and category tables). It is safe to run more than once. Until a s
 paid orders still save, just without the address; the address stays visible in
 the Stripe dashboard.
 
+#### JSON API for orders and shipping tools
+
+For another service (a shipping tool, an accounting sync) the shop has a small JSON API under
+`/shop/api/v1`. The super admin makes a key at `/shop/admin/api_keys`: give it a name, and choose whether it
+may also post tracking numbers. The key is shown once; only a fingerprint is stored, and a key can be
+stopped at any time. Every request sends `Authorization: Bearer pcms_...`. Responses are JSON, money is in
+cents, weight in ounces, size in inches. Over 120 requests a minute from one address answers 429.
+
+- `GET /shop/api/v1/orders?status=ready|shipped|all&limit=50&after_id=0` lists orders, oldest first.
+  `ready` (the default) is paid or in-production orders that have a shipping address. When a page is full,
+  `next_after_id` is the value to send as `after_id` for the next page.
+- `GET /shop/api/v1/orders/:id` shows one order: customer, ship-to address, items, package weight and box
+  size (null where the lines disagree), totals, shipped time and tracking.
+- `POST /shop/api/v1/orders/:id/tracking` with `tracking_number`, `carrier` and optionally `notify=true`
+  marks the order shipped and, with `notify`, emails the customer. Needs a key that may write. An order that
+  is already shipped, cancelled or unpaid answers 422 with the reason.
+
+Upgrade an older shop with `bin/rails generate parallex_cms:commerce:upgrade` and `bin/rails db:migrate`.
+
 ### auth (`parallex_cms-auth`)
 
 The *site's own operator* signing in -- the shop owner, for
