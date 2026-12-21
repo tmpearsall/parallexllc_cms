@@ -13,7 +13,8 @@
   <table>
     <% @cart.cart_items.includes(variant: :product).each do |item| %>
       <tr>
-        <td><%= item.variant.product.name %> <%= item.variant.label %></td>
+        <td><%= item.variant.product.name %> <%= item.variant.label %>
+          <% if item.variant.product.lead_time_text %><br><small><%= item.variant.product.lead_time_text %></small><% end %></td>
         <td><%= item.personalization_text %></td>
         <td><%= item.quantity %></td>
         <td><%= number_to_currency(item.unit_price_cents / 100.0) %></td>

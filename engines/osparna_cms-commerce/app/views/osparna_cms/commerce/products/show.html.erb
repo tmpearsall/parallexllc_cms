@@ -8,6 +8,7 @@
   </div>
 
   <p><%= @product.description %></p>
+  <% if @product.lead_time_text %><p><strong><%= @product.lead_time_text %></strong></p><% end %>
 
   <%= form_with url: cart_items_path, method: :post, scope: :cart_item, local: true do |f| %>
     <%= f.hidden_field :variant_id, value: nil, id: "variantIdField" %>

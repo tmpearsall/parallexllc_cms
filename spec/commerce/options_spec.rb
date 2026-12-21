@@ -36,8 +36,8 @@ RSpec.describe "Free-form product options" do
   end
 
   it "reads options from the catalog sheet under any names" do
-    csv = "sku,product_name,price,option1_name,option1_value,option2_name,option2_value,stock,order_type\n" \
-          "P1,Duck cover,25.00,Material,PLA,Color,Red,,made_here\n"
+    csv = "sku,product_name,price,option1_name,option1_value,option2_name,option2_value,stock,supply\n" \
+          "P1,Duck cover,25.00,Material,PLA,Color,Red,,made_to_order\n"
     require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparna_cms/commerce/catalog_import", __dir__)
     commerce::CatalogImport.new(csv).apply!
     expect(commerce::Variant.find_by!(sku: "P1").options).to eq("Material" => "PLA", "Color" => "Red")

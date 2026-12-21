@@ -52,7 +52,8 @@ module OsparnaCms
           permitted << :try_on_enabled if Product.column_names.include?("try_on_enabled")
           permitted << :category if Product.column_names.include?("category")
           permitted << :supplier if Product.column_names.include?("supplier")
-          permitted << :made_to_order if Product.column_names.include?("made_to_order")
+          permitted << :supply
+          permitted.push(:lead_days_min, :lead_days_max) if Product.column_names.include?("lead_days_min")
           params.require(:product).permit(*permitted)
         end
 

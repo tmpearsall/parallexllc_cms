@@ -14,7 +14,7 @@ RSpec.describe OsparnaCms::Commerce::CatalogImport do
   it "ships a sample sheet that reads cleanly" do
     result = described_class.new(described_class.template_csv).preview
     expect(result.errors?).to be(false)
-    expect(result.counts).to eq(create: 3)
+    expect(result.counts).to eq(create: 4)
   end
 
   it "saves nothing when only previewing" do

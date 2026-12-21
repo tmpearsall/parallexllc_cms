@@ -15,11 +15,21 @@
   <p><%= f.label :photos, "Add photos" %><br><%= f.file_field :photos, multiple: true, accept: "image/*" %></p>
   <p><label><%= f.check_box :active %> Show in the shop</label></p>
   <% if product.has_attribute?(:made_to_order) %>
-    <p><label><%= f.check_box :made_to_order %> Made to order (no stock limit)</label></p>
+    <fieldset>
+      <legend>How you get it to the buyer</legend>
+      <p><label><%= f.radio_button :supply, "stocked", checked: product.supply == "stocked" %> In stock: you keep it and count it</label></p>
+      <p><label><%= f.radio_button :supply, "supplier", checked: product.supply == "supplier" %> Ordered from a supplier when it sells</label></p>
+      <p><label><%= f.radio_button :supply, "made_to_order", checked: product.supply == "made_to_order" %> Made when ordered, so there is no stock limit</label></p>
+      <% if product.has_attribute?(:supplier) %>
+        <p><%= f.label :supplier, "Supplier name (only if ordered from a supplier)" %><br><%= f.text_field :supplier %><br>
+           <small>For a supplier item the customer's card is held at checkout and charged when you confirm the item.</small></p>
+      <% end %>
+    </fieldset>
   <% end %>
-  <% if product.has_attribute?(:supplier) %>
-    <p><%= f.label :supplier, "Supplier (if you order this from one when it sells)" %><br><%= f.text_field :supplier %><br>
-       <small>With "made to order" ticked and a supplier named, the customer's card is held at checkout and charged when you confirm the item.</small></p>
+  <% if product.has_attribute?(:lead_days_min) %>
+    <p>How long until it ships or is ready, in days. Leave blank to say nothing.<br>
+       <label>Shortest <%= f.number_field :lead_days_min, min: 0, style: "width:5rem" %></label>
+       <label>Longest <%= f.number_field :lead_days_max, min: 0, style: "width:5rem" %></label></p>
   <% end %>
   <p><label><%= f.check_box :personalization_enabled %> Let buyers add a personal note at checkout</label></p>
   <% if product.has_attribute?(:try_on_enabled) %>

@@ -27,11 +27,15 @@ module OsparnaCms
         "option3_value" => "The value for option3_name.",
         "option_price" => "Optional. Use only if this option costs different from the product price.",
         "stock" => "How many you have. Whole number, default 0. Ignored for items ordered from a supplier.",
-        "order_type" => "stocked (you keep it), supplier (you order it when it sells) or made_here (you make it). Default stocked.",
-        "supplier" => "Required when order_type is supplier.",
+        "supply" => "stocked (you keep it), supplier (you order it when it sells) or made_to_order (you make it when it sells). Default stocked.",
+        "supplier" => "Required when supply is supplier.",
+        "lead_days_min" => "Optional. Whole days until it ships or is ready: the shortest, such as 3 for \"3 to 5 days\".",
+        "lead_days_max" => "Optional. The longest, such as 5. Leave both blank to say nothing.",
         "active" => "yes or no. no hides it from the shop. Default yes."
       }.freeze
-      ORDER_TYPES = %w[stocked supplier made_here].freeze
+      # Older sheets used the column order_type and the word made_here. They still load.
+      COLUMN_ALIASES = { "order_type" => "supply" }.freeze
+      SUPPLY_ALIASES = { "made_here" => "made_to_order" }.freeze
       MAX_ROWS = 500
 
       Row = Struct.new(:line, :sku, :product_name, :action, :message, :data, keyword_init: true) do
@@ -54,9 +58,10 @@ module OsparnaCms
       def self.template_csv
         CSV.generate do |csv|
           csv << COLUMNS.keys
-          csv << ["BOB-BLK-12", "Classic bob", "Acme", "Lace front", "Soft, easy to wear.", "129.00", "Color", "Black", "Length", "12 in", "", "", "", "3", "stocked", "", "yes"]
-          csv << ["BOB-BRN-12", "Classic bob", "", "", "", "", "Color", "Brown", "Length", "12 in", "", "", "", "2", "stocked", "", "yes"]
-          csv << ["LONG-BLD-20", "Long wave", "Acme", "Toppers", "", "249.00", "Color", "Blonde", "Length", "20 in", "", "", "", "", "supplier", "Acme Hair", "yes"]
+          csv << ["BOB-BLK-12", "Classic bob", "Acme", "Lace front", "Soft, easy to wear.", "129.00", "Color", "Black", "Length", "12 in", "", "", "", "3", "stocked", "", "1", "2", "yes"]
+          csv << ["BOB-BRN-12", "Classic bob", "", "", "", "", "Color", "Brown", "Length", "12 in", "", "", "", "2", "stocked", "", "", "", "yes"]
+          csv << ["LONG-BLD-20", "Long wave", "Acme", "Toppers", "", "249.00", "Color", "Blonde", "Length", "20 in", "", "", "", "", "supplier", "Acme Hair", "5", "10", "yes"]
+          csv << ["DUCK-RED", "Duck coaster", "", "Seasonal", "Printed here.", "12.00", "Color", "Red", "", "", "", "", "", "", "made_to_order", "", "3", "5", "yes"]
         end
       end
 
@@ -98,7 +103,7 @@ module OsparnaCms
       private
 
       def parse
-        table = CSV.parse(@text, headers: true, header_converters: ->(h) { h.to_s.strip.downcase.tr(" ", "_") })
+        table = CSV.parse(@text, headers: true, header_converters: ->(h) { column_name(h) })
         missing = %w[sku product_name] - table.headers.compact
         return Result.new(rows: [], fatal: "The sheet has no #{missing.join(' or ')} column. Start from the template.") if missing.any?
         return Result.new(rows: [], fatal: "The sheet has no rows.") if table.empty?
@@ -132,8 +137,9 @@ module OsparnaCms
       end
 
       def value_problem(data, name, first_price)
-        return "order_type must be stocked, supplier or made_here." unless ORDER_TYPES.include?(order_type(data))
-        return "A supplier name is needed when order_type is supplier." if order_type(data) == "supplier" && data["supplier"].to_s.empty?
+        return "supply must be stocked, supplier or made_to_order." unless Product::SUPPLIES.include?(supply(data))
+        return "A supplier name is needed when supply is supplier." if supply(data) == "supplier" && data["supplier"].to_s.empty?
+        return "lead_days_min and lead_days_max must be whole numbers of days." unless lead_days_ok?(data)
         return "stock must be a whole number." unless data["stock"].to_s.empty? || data["stock"].match?(/\A\d+\z/)
         (1..Variant::MAX_OPTIONS).each do |i|
           next if data["option#{i}_name"].to_s.empty? == data["option#{i}_value"].to_s.empty?
@@ -157,8 +163,21 @@ module OsparnaCms
         Row.new(line: line, sku: data["sku"], product_name: data["product_name"], action: action, message: message, data: data)
       end
 
-      def order_type(data)
-        data["order_type"].to_s.empty? ? "stocked" : data["order_type"].downcase
+      def column_name(header)
+        name = header.to_s.strip.downcase.tr(" ", "_")
+        COLUMN_ALIASES.fetch(name, name)
+      end
+
+      def supply(data)
+        value = data["supply"].to_s.downcase
+        value.empty? ? "stocked" : SUPPLY_ALIASES.fetch(value, value)
+      end
+
+      def lead_days_ok?(data)
+        values = data.values_at("lead_days_min", "lead_days_max").map(&:to_s).reject(&:empty?)
+        return false unless values.all? { |v| v.match?(/\A\d+\z/) }
+
+        values.size < 2 || values.last.to_i >= values.first.to_i
       end
 
       def dollars(text)
@@ -179,9 +198,13 @@ module OsparnaCms
         attrs = { name: data["product_name"], brand: data["brand"].presence, description: data["description"].presence,
                   base_price_cents: dollars(data["price"]), active: data["active"].to_s.downcase != "no" }
         attrs[:category] = data["category"].presence if Product.column_names.include?("category")
-        type = order_type(data)
+        type = supply(data)
         attrs[:made_to_order] = type != "stocked" if Product.column_names.include?("made_to_order")
         attrs[:supplier] = (data["supplier"] if type == "supplier") if Product.column_names.include?("supplier")
+        if Product.column_names.include?("lead_days_min")
+          attrs[:lead_days_min] = data["lead_days_min"].presence&.to_i
+          attrs[:lead_days_max] = data["lead_days_max"].presence&.to_i
+        end
         Product.create!(attrs.compact)
       end
 

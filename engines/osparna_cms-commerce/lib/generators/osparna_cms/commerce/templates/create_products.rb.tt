@@ -18,6 +18,10 @@ class CreateOsparnaCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecor
       t.string :supplier
       # A shelf the shop groups things on ("Lace front", "Toppers", "Seasonal"). Free text; blank means none.
       t.string :category
+      # How many days from an order until it ships (or is ready), as a range: 3 and 5 for "3 to 5 days".
+      # Blank means the shop does not say. Applies to stocked, supplier and made-to-order items alike.
+      t.integer :lead_days_min
+      t.integer :lead_days_max
 
       t.timestamps
     end

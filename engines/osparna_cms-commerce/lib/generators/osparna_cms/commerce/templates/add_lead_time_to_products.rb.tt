@@ -1,0 +1,11 @@
+# Upgrade for shops installed before products had a lead time. Safe to run twice.
+class AddLeadTimeToOsparnaCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    %i[lead_days_min lead_days_max].each do |column|
+      add_column :osparna_cms_commerce_products, column, :integer unless column_exists?(:osparna_cms_commerce_products, column)
+    end
+  end
+
+  # Nothing to undo: on a new shop these columns came from the original install.
+  def down; end
+end

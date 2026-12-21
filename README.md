@@ -93,17 +93,28 @@ OsparnaCms::Booking::AvailabilityRule.create!(day_of_week: 2, start_time: "10:00
 
 ### commerce (`osparna_cms-commerce`)
 
-Products, variants, cart, and Stripe-hosted Checkout. A product's variants can
-vary along more than one axis (a wig's color *and* length) or have none at
-all -- but every product needs at least one variant row, even a bare one.
-`personalization_enabled` adds a free-text field at checkout instead (a custom
-inscription, not an option). Mounts at `/shop`. Needs `STRIPE_SECRET_KEY` and
-`STRIPE_WEBHOOK_SECRET` in `.env`.
+Products, variants, cart, and Stripe-hosted Checkout. A product's variants carry
+up to three choices the shop names itself (Color and Length, or Material and
+Size) or none at all -- but every product needs at least one variant row, even a
+bare one. `personalization_enabled` adds a free-text field at checkout instead
+(a custom inscription, not an option). Mounts at `/shop`. Needs
+`STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env`.
+
+How a product reaches the buyer is one of three, set with `supply`:
+`stocked` (kept on the shelf and counted), `supplier` (ordered from a named
+supplier when it sells; the card is held until you confirm) or `made_to_order`
+(made when it sells, so no stock limit). `lead_days_min` and `lead_days_max`
+give the time as a range of days, shown on the product page and in the cart
+("Ships in 3 to 5 days", "Ready in 3 to 5 days"). Both are optional.
 
 ```ruby
-p = OsparnaCms::Commerce::Product.create!(name: "...", base_price_cents: 9900)
-p.variants.create!(color: "...", length_inches: 18, stock_quantity: 5)
+p = OsparnaCms::Commerce::Product.create!(name: "...", base_price_cents: 9900,
+                                          supply: "made_to_order", lead_days_min: 3, lead_days_max: 5)
+p.variants.create!(options: { "Color" => "Black", "Length" => "18 in" }, stock_quantity: 5)
 ```
+
+A spreadsheet saved as CSV loads the whole catalog; the sample sheet in the admin
+shows every column. Older sheets that say `order_type` and `made_here` still load.
 
 No card data ever reaches the generated app -- checkout redirects to Stripe's
 own page, and orders are created from the `checkout.session.completed`
