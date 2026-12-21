@@ -1,0 +1,8 @@
+<% content_for(:title) { @page.title } %>
+<% content_for(:description) { @page.meta_description.presence || @page.title } %>
+<main class="page-show">
+  <article>
+    <h1><%= @page.title %></h1>
+    <div class="page-body"><%= sanitize(@page.body.to_s) %></div>
+  </article>
+</main>

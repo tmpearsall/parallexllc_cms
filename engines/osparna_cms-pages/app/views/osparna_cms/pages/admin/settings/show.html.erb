@@ -1,0 +1,16 @@
+<% content_for(:title) { "Coming soon" } %>
+<main class="pages-admin">
+  <h1>Coming soon</h1>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <p>While this is on, visitors see only the announcement below. You can still sign in, and anyone with your private link sees the real site.</p>
+  <%= form_with model: @setting, url: admin_settings_path, method: :patch, scope: :setting do |f| %>
+    <p><label><%= f.check_box :coming_soon %> Show the coming-soon page to visitors</label></p>
+    <p><%= f.label :headline %><br><%= f.text_field :headline, size: 50 %></p>
+    <p><%= f.label :message, "Message" %><br><%= f.text_area :message, rows: 5, cols: 60 %></p>
+    <p><%= f.submit "Save" %></p>
+  <% end %>
+  <h2>Private link to the real site</h2>
+  <p>Open this once in a browser to see the real site while coming soon is on. Share it only with people you trust.</p>
+  <p><code><%= request.base_url %>/?preview=<%= @setting.preview_token %></code></p>
+  <%= button_to "Make a new private link", admin_settings_path, method: :patch, params: { new_link: 1 } %>
+</main>

@@ -15,7 +15,7 @@ engine_root = File.expand_path("../../engines/osparna_cms-commerce", __dir__)
 $LOAD_PATH.unshift(File.join(engine_root, "lib"))
 require "osparna_cms/commerce"
 
-ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:")
+ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:") unless ActiveRecord::Base.connected?
 ActiveRecord::Migration.verbose = false
 
 ActiveRecord::Base.singleton_class.class_eval do

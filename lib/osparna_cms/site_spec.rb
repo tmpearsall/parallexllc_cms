@@ -32,6 +32,7 @@ module OsparnaCms
       unknown = engines - OsparnaCms::ENGINES.keys
       list << "Unknown feature(s): #{unknown.join(', ')}. Available: #{OsparnaCms::ENGINES.keys.join(', ')}." if unknown.any?
       list << "The posts feature needs the auth feature, so the owner can sign in to write." if engines.include?("posts") && !engines.include?("auth")
+      list << "The pages feature needs the auth feature, so the owner can sign in to write." if engines.include?("pages") && !engines.include?("auth")
       list << "Customer accounts need the commerce feature." if customer_accounts && !engines.include?("commerce")
       list << "The admin email does not look like an email address." if !admin_email.empty? && !admin_email.match?(EMAIL_FORMAT)
       list << "The admin email only applies with the auth feature." if !admin_email.empty? && !engines.include?("auth")

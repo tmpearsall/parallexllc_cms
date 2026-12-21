@@ -1,0 +1,28 @@
+class CreateOsparnaCmsPagesPages < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    create_table :osparna_cms_pages_pages do |t|
+      t.string :title, null: false
+      t.string :slug, null: false
+      t.text :body
+      t.text :meta_description
+      t.string :status, null: false, default: "draft"
+      t.boolean :home, null: false, default: false
+      t.boolean :show_in_menu, null: false, default: false
+      t.string :menu_label
+      t.integer :position, null: false, default: 0
+
+      t.timestamps
+    end
+    add_index :osparna_cms_pages_pages, :slug, unique: true
+
+    # One row. Coming soon is off until the owner turns it on.
+    create_table :osparna_cms_pages_settings do |t|
+      t.boolean :coming_soon, null: false, default: false
+      t.string :headline
+      t.text :message
+      t.string :preview_token
+
+      t.timestamps
+    end
+  end
+end

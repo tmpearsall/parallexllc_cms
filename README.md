@@ -222,3 +222,16 @@ Each engine in `engines/` is a real Rails Engine gem:
 
 Test it for real, not just by reading the code: `osparna_cms new test_app --with your-engine`,
 migrate, seed something, run the server, click through it in a browser.
+
+### pages (`osparna_cms-pages`)
+
+Static pages (About, Contact, Returns), a home page, a menu, and a coming-soon switch. Pages are
+written at `/manage/pages` behind the auth engine's login. One published page is the home page. Pages
+marked "show in menu" appear where the layout calls `osparna_pages_menu` (the generated layout does).
+
+Coming soon is at `/manage/settings`. While it is on, visitors get the announcement (HTTP 503, so
+search engines know it is temporary). The owner's screens, health checks, files and the Stripe webhook
+stay open. A private link (`/?preview=<token>`) sets a cookie so the owner, or anyone the owner trusts,
+sees the real site. Make a new link at any time and the old one stops working.
+
+Install it with `--with auth pages`. Pages is mounted last so every other feature's address wins.

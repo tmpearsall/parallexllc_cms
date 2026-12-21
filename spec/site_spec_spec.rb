@@ -22,6 +22,13 @@ RSpec.describe OsparnaCms::SiteSpec do
     expect(build(engines: %w[posts]).errors.join).to include("needs the auth feature")
   end
 
+  it "needs auth for pages, and mounts pages last" do
+    spec = described_class.new(name: "my_site", domain: "mysite.com", host: "render", engines: %w[pages commerce])
+    expect(spec.errors.join).to include("pages feature needs the auth")
+    ok = described_class.new(name: "my_site", domain: "mysite.com", host: "render", engines: %w[pages auth])
+    expect(ok.errors).to be_empty
+  end
+
   it "puts customer accounts on the command line, and needs commerce" do
     shop = build(engines: %w[commerce], customer_accounts: true)
     expect(shop.errors).to eq([])

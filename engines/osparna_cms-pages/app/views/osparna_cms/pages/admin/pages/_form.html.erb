@@ -1,0 +1,40 @@
+<link rel="stylesheet" href="https://unpkg.com/trix@2.1.8/dist/trix.css">
+<script src="https://unpkg.com/trix@2.1.8/dist/trix.umd.min.js"></script>
+<style>
+  .trix-button-group--file-tools { display: none; }
+  .pages-form label { display: block; margin: 1rem 0 .25rem; font-weight: 600; }
+  .pages-form input[type=text], .pages-form input[type=number], .pages-form textarea { width: 100%; box-sizing: border-box; }
+  .pages-form label.inline { display: inline; font-weight: normal; }
+  .pages-errors { color: #b00020; }
+</style>
+<script>document.addEventListener("trix-file-accept", function (e) { e.preventDefault() })</script>
+
+<%= form_with model: page, url: (page.persisted? ? admin_page_path(page.slug_was || page.slug) : admin_pages_path), scope: :page, class: "pages-form" do |f| %>
+  <% if page.errors.any? %>
+    <ul class="pages-errors"><% page.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+  <% end %>
+
+  <%= f.label :title %>
+  <%= f.text_field :title %>
+
+  <%= f.label :body %>
+  <%= f.hidden_field :body, id: "page_body_input" %>
+  <trix-editor input="page_body_input"></trix-editor>
+
+  <%= f.label :meta_description, "One sentence for search results" %>
+  <%= f.text_field :meta_description %>
+
+  <%= f.label :slug, "Web address (leave blank to build it from the title)" %>
+  <%= f.text_field :slug %>
+
+  <p><label class="inline"><%= f.check_box :home %> This is the home page</label></p>
+  <p><label class="inline"><%= f.check_box :show_in_menu %> Show it in the menu</label></p>
+
+  <%= f.label :menu_label, "Menu wording (blank uses the title)" %>
+  <%= f.text_field :menu_label %>
+
+  <%= f.label :position, "Menu order (1 comes first)" %>
+  <%= f.number_field :position %>
+
+  <p><%= f.submit "Save" %> <%= link_to "Back to all pages", admin_pages_path %></p>
+<% end %>

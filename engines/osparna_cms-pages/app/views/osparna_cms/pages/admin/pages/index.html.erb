@@ -1,0 +1,30 @@
+<% content_for(:title) { "Pages" } %>
+<main class="pages-admin">
+  <h1>Pages</h1>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <p><%= link_to "Write a new page", new_admin_page_path %> · <%= link_to "Coming-soon switch", admin_settings_path %></p>
+  <% if @pages.empty? %>
+    <p>No pages yet. Most sites start with Home, About and Contact.</p>
+  <% else %>
+    <table>
+      <thead><tr><th>Title</th><th>Address</th><th>Status</th><th>In menu</th><th></th></tr></thead>
+      <tbody>
+        <% @pages.each do |page| %>
+          <tr>
+            <td><%= link_to page.title, edit_admin_page_path(page) %><%= " (home page)" if page.home? %></td>
+            <td><%= page.home? ? "/" : "/#{page.slug}" %></td>
+            <td><%= page.published? ? "Published" : "Draft" %></td>
+            <td><%= page.show_in_menu? ? "Yes" : "No" %></td>
+            <td>
+              <% if page.published? %>
+                <%= button_to "Make a draft", unpublish_admin_page_path(page), method: :patch %>
+              <% else %>
+                <%= button_to "Publish", publish_admin_page_path(page), method: :patch %>
+              <% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</main>

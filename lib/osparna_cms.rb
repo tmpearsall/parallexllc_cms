@@ -13,7 +13,8 @@ module OsparnaCms
     "booking" => { gem: "osparna_cms-booking", generator: "osparna_cms:booking:install" },
     "commerce" => { gem: "osparna_cms-commerce", generator: "osparna_cms:commerce:install" },
     "auth" => { gem: "osparna_cms-auth", generator: "osparna_cms:auth:install" },
-    "posts" => { gem: "osparna_cms-posts", generator: "osparna_cms:posts:install" }
+    "posts" => { gem: "osparna_cms-posts", generator: "osparna_cms:posts:install" },
+    "pages" => { gem: "osparna_cms-pages", generator: "osparna_cms:pages:install" }
   }.freeze
 end
 
