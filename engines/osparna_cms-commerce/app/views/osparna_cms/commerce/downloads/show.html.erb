@@ -1,0 +1,11 @@
+<h1>Your downloads</h1>
+<% if @products.empty? %>
+  <p>There is nothing to download on this order.</p>
+<% else %>
+  <ul>
+    <% @products.each do |product| %>
+      <li><%= link_to "Download #{product.name}", download_file_path(params[:token], product.id) %></li>
+    <% end %>
+  </ul>
+  <p>Keep this page's address. The link works for 30 days. If it stops working, contact us and we will send a new one.</p>
+<% end %>

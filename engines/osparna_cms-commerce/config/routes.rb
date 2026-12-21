@@ -1,7 +1,11 @@
 # frozen_string_literal: true
 
 OsparnaCms::Commerce::Engine.routes.draw do
-  resources :products, only: %i[index show]
+  resources :products, only: %i[index show] do
+    resources :reviews, only: :create
+  end
+  get "downloads/:token", to: "downloads#show", as: :downloads
+  get "downloads/:token/:product_id", to: "downloads#file", as: :download_file
   resource :cart, only: %i[show update]
   resources :cart_items, only: %i[create update destroy]
   resource :checkout, only: %i[create]
@@ -36,6 +40,7 @@ OsparnaCms::Commerce::Engine.routes.draw do
       post :preview
       post :apply
     end
+    resources :reviews, only: %i[index update destroy]
     resources :package_profiles, except: :show
     resources :tax_rates, except: :show
     resources :coupons, except: :show

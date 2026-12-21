@@ -16,7 +16,7 @@ module OsparnaCms
         "sku" => "Item number. Required. Must be different for every row.",
         "product_name" => "Required. Rows with the same name become options of one product.",
         "brand" => "Optional.",
-        "category" => "Optional. A shelf to group on, such as Lace front or Toppers.",
+        "category" => "Optional. A shelf to group on, such as Lace front or Toppers. Write Wigs > Short wigs for a group inside a group.",
         "description" => "Optional.",
         "price" => "Price in dollars for the product, like 129.00. Required on the first row of a product.",
         "option1_name" => "Optional. What this choice is called, in your words: Color, Length, Material, Size.",
@@ -230,7 +230,7 @@ module OsparnaCms
       def create_product(data)
         attrs = { name: data["product_name"], brand: data["brand"].presence, description: data["description"].presence,
                   base_price_cents: dollars(data["price"]), active: data["active"].to_s.downcase != "no" }
-        attrs[:category] = data["category"].presence if Product.column_names.include?("category")
+        attrs[:category_path] = data["category"].presence if Product.column_names.include?("category")
         type = supply(data)
         attrs[:made_to_order] = type != "stocked" if Product.column_names.include?("made_to_order")
         attrs[:supplier] = (data["supplier"] if type == "supplier") if Product.column_names.include?("supplier")

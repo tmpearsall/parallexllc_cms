@@ -1,5 +1,8 @@
 <div id="product-app" data-cart-items-path="<%= cart_items_path %>">
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
   <h1><%= @product.name %></h1>
+  <p><%= number_to_currency(@product.base_price_cents / 100.0) %></p>
 
   <div id="productPhotos">
     <% @product.photos.each do |photo| %>
@@ -10,6 +13,11 @@
   <p><%= @product.description %></p>
   <% if @product.lead_time_text %><p><strong><%= @product.lead_time_text %></strong></p><% end %>
 
+  <% if @product.digital? %><p>This is a download. You get a link as soon as you have paid.</p><% end %>
+
+  <% if !@product.purchasable? %>
+    <p><%= link_to "Buy it here", @product.external_url, rel: "noopener", target: "_blank", class: "button" %></p>
+  <% else %>
   <%= form_with url: cart_items_path, method: :post, scope: :cart_item, local: true do |f| %>
     <%= f.hidden_field :variant_id, value: nil, id: "variantIdField" %>
 
@@ -42,6 +50,36 @@
     <label>Quantity <%= f.number_field :quantity, value: 1, min: 1 %></label>
 
     <%= f.submit "Add to Cart" %>
+  <% end %>
+  <% end %>
+
+  <% if @product.respond_to?(:reviews) %>
+    <section id="reviews">
+      <h2>Reviews</h2>
+      <% if @reviews.any? %>
+        <% average = @product.reviews.average_rating %>
+        <p><%= average %> out of 5, from <%= pluralize(@reviews.size, "review") %></p>
+        <script type="application/ld+json"><%= raw({ "@context" => "https://schema.org", "@type" => "Product", "name" => @product.name,
+          "aggregateRating" => { "@type" => "AggregateRating", "ratingValue" => average, "reviewCount" => @reviews.size } }.to_json.gsub("<", "\\u003c")) %></script>
+        <% @reviews.each do |review| %>
+          <article>
+            <p><strong><%= review.name %></strong> &mdash; <span aria-label="<%= review.rating %> out of 5 stars"><%= "★" * review.rating %><%= "☆" * (5 - review.rating) %></span><%= " (bought it here)" if review.verified %></p>
+            <p><%= review.body %></p>
+          </article>
+        <% end %>
+      <% else %>
+        <p>No reviews yet.</p>
+      <% end %>
+      <%= form_with url: product_reviews_path(@product), method: :post, scope: :review do |f| %>
+        <h3>Write a review</h3>
+        <p><%= f.label :name, "Your name" %><br><%= f.text_field :name, required: true, maxlength: 80 %></p>
+        <p><%= f.label :email, "Your email (not shown; if you bought here it says so)" %><br><%= f.email_field :email %></p>
+        <p><%= f.label :rating, "Stars" %><br><%= f.select :rating, (1..5).to_a.reverse.map { |n| ["#{n} #{'star'.pluralize(n)}", n] } %></p>
+        <p><%= f.label :body, "What you thought" %><br><%= f.text_area :body, rows: 4, maxlength: 2000 %></p>
+        <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <%= f.submit "Send review" %>
+      <% end %>
+    </section>
   <% end %>
 </div>
 

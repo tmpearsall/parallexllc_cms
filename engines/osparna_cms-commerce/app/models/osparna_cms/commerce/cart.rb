@@ -56,8 +56,16 @@ module OsparnaCms
         table_exists? && column_names.include?("ship_line1") && (ShippingZone.configured? || TaxRate.configured?)
       end
 
+      # Anything that goes in a box? A cart of downloads needs no street address.
+      def physical_items?
+        cart_items.includes(variant: :product).any? { |item| item.variant.product.product_type_name == "physical" }
+      end
+
       def address?
-        has_attribute?(:ship_line1) && %w[ship_name ship_line1 ship_city ship_postal_code ship_country].all? { |f| self[f].present? } &&
+        return false unless has_attribute?(:ship_line1)
+        return %w[ship_name ship_country].all? { |f| self[f].present? } unless physical_items?
+
+        %w[ship_name ship_line1 ship_city ship_postal_code ship_country].all? { |f| self[f].present? } &&
           (ship_country != "US" || ship_state.present?)
       end
 

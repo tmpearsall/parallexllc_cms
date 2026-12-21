@@ -25,8 +25,16 @@ module OsparnaCms
       # The old free-text category stays in the category column; this is the nested group.
       belongs_to :shop_category, class_name: "OsparnaCms::Commerce::Category", foreign_key: :category_id, optional: true
       has_many_attached :photos
+      # What a buyer gets after paying, for a "digital" product.
+      has_one_attached :download
+
+      # physical: shipped. digital: a file the buyer downloads after paying. external: sold somewhere else,
+      # so the page links out and there is no cart.
+      PRODUCT_TYPES = %w[physical digital external].freeze
 
       validates :name, presence: true
+      validates :product_type, inclusion: { in: PRODUCT_TYPES }, if: -> { has_attribute?(:product_type) }
+      validate :type_is_complete, if: -> { has_attribute?(:product_type) }
       before_validation { self.category = category.to_s.squish.presence if has_attribute?(:category) }
       before_validation :clear_supplier_unless_supplied
       validates :base_price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
@@ -40,6 +48,39 @@ module OsparnaCms
       after_save { @supply_requested = nil }
 
       scope :active, -> { where(active: true) }
+
+      def product_type_name
+        has_attribute?(:product_type) ? product_type : "physical"
+      end
+
+      def purchasable? = product_type_name != "external"
+      def digital? = product_type_name == "digital"
+
+      # "Wigs > Short wigs" on the form. Saves the group, and keeps the plain category text in step
+      # so the shop's category links keep working.
+      def category_path
+        has_attribute?(:category) ? category : nil
+      end
+
+      def category_path=(text)
+        path = text.to_s.split(">").map(&:squish).reject(&:empty?).first(2).join(" > ")
+        if path.empty?
+          self.category = nil
+          self.category_id = nil if has_attribute?(:category_id)
+        elsif has_attribute?(:category_id) && Category.table_exists?
+          group = Category.from_path(path)
+          self.category = group.path_name
+          self.category_id = group.id
+        else
+          self.category = path
+        end
+      end
+
+      def tags_text = Array(tags).join(", ")
+
+      def tags_text=(text)
+        self.tags = text.to_s.split(/[,;\n]/).map(&:squish).reject(&:empty?).map { |t| t.first(40) }.uniq.first(20)
+      end
 
       # What goes in the parcel. The product's own numbers win; otherwise the saved box's.
       def shipping_weight_oz
@@ -155,6 +196,13 @@ module OsparnaCms
       end
 
       private
+
+      def type_is_complete
+        if product_type == "external" && external_url.to_s !~ %r{\Ahttps?://[^\s]+\z}i
+          errors.add(:external_url, "must be a web address starting with http:// or https://")
+        end
+        errors.add(:download, "must be attached before a downloadable product can be sold") if product_type == "digital" && active && persisted? && !download.attached?
+      end
 
       def lead_time_columns?
         has_attribute?(:lead_days_min) && has_attribute?(:lead_days_max)

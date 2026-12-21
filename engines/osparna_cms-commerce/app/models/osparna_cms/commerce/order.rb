@@ -109,6 +109,15 @@ module OsparnaCms
         update(changes)
       end
 
+      # The link buyers use to download what they bought. Good for 30 days; the owner can email a fresh one.
+      def download_token
+        signed_id(purpose: :download, expires_in: 30.days)
+      end
+
+      def digital_products
+        order_items.filter_map { |item| Product.find_by(id: item.try(:product_id)) }.select { |product| product.digital? && product.download.attached? }.uniq
+      end
+
       # A link the customer can follow, when the carrier is one we know.
       def tracking_url
         return nil unless has_attribute?(:tracking_number) && tracking_number.present?

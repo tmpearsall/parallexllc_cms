@@ -55,7 +55,7 @@ RSpec.describe OsparnaCms::Commerce::Pricing do
     end
 
     it "skips shipping for digital products" do
-      product.update!(product_type: "digital")
+      product.update!(product_type: "digital", active: false)
       result = price(country: "US")
       expect(result.needs_shipping).to be false
       expect(result.shipping_cents).to eq 0
@@ -173,5 +173,44 @@ RSpec.describe OsparnaCms::Commerce::PackageProfile do
     zone.rates.create!(name: "Heavy", amount_cents: 1500, min_weight_oz: 40.01)
     result = commerce::Pricing.new(cart, country: "US").call
     expect(result.shipping_options.map(&:name)).to eq ["Heavy"]
+  end
+end
+
+RSpec.describe "product types, tags and categories" do
+  let(:commerce) { OsparnaCms::Commerce }
+
+  it "needs an address for a link-out product and refuses to put one in a cart" do
+    bad = commerce::Product.new(name: "Book", base_price_cents: 100, product_type: "external", external_url: "javascript:alert(1)")
+    expect(bad).not_to be_valid
+    product = commerce::Product.create!(name: "Book", base_price_cents: 100, product_type: "external", external_url: "https://example.test/book")
+    variant = commerce::Variant.create!(product: product, sku: "B", stock_quantity: 1)
+    item = commerce::Cart.create!.cart_items.new(variant: variant, quantity: 1)
+    expect(item).not_to be_valid
+    expect(item.errors.full_messages.join).to match(/another website/)
+  end
+
+  it "won't sell a download that has no file" do
+    product = commerce::Product.create!(name: "Pattern", base_price_cents: 500, product_type: "digital")
+    product.update(active: true)
+    expect(product.errors[:download]).to be_present
+    expect(product.update(active: false)).to be true
+  end
+
+  it "keeps a group-in-a-group on the category text, and tags tidy" do
+    product = commerce::Product.create!(name: "Bob", base_price_cents: 100, category_path: "Wigs > Short wigs", tags_text: "lace, Short ,lace,")
+    expect(product.category).to eq "Wigs > Short wigs"
+    expect(product.shop_category.path_name).to eq "Wigs > Short wigs"
+    expect(product.tags).to eq %w[lace Short]
+    product.update!(category_path: "")
+    expect([product.category, product.category_id]).to eq [nil, nil]
+  end
+
+  it "needs only a name and country for a cart of downloads" do
+    product = commerce::Product.create!(name: "Pattern", base_price_cents: 500, product_type: "digital")
+    variant = commerce::Variant.create!(product: product, sku: "P", stock_quantity: 1)
+    cart = commerce::Cart.create!(ship_name: "Pat", ship_country: "US")
+    cart.cart_items.create!(variant: variant, quantity: 1)
+    expect(cart.address?).to be true
+    expect(commerce::Cart.create!(ship_name: "Pat", ship_country: "US").tap { |c| c.cart_items.create!(variant: commerce::Variant.create!(product: commerce::Product.create!(name: "Wig", base_price_cents: 1), sku: "Z", stock_quantity: 1), quantity: 1) }.address?).to be false
   end
 end

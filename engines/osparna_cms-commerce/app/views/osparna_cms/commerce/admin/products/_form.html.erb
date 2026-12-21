@@ -8,7 +8,7 @@
   <p><%= f.label :brand %><br><%= f.text_field :brand %></p>
   <p><%= f.label :description %><br><%= f.text_area :description, rows: 5 %></p>
   <% if product.has_attribute?(:category) %>
-    <p><%= f.label :category, "Category (a shelf to group it on, such as Lace front or Toppers)" %><br><%= f.text_field :category, list: "category_list" %>
+    <p><%= f.label :category_path, "Category (a shelf to group it on, such as Lace front. Write Wigs > Short wigs for a group inside a group)" %><br><%= f.text_field :category_path, list: "category_list" %>
       <datalist id="category_list"><% OsparnaCms::Commerce::Product.categories.each do |c| %><option value="<%= c %>"><% end %></datalist></p>
   <% end %>
   <p><%= f.label :price_dollars, "Price (dollars)" %><br><%= f.text_field :price_dollars, inputmode: "decimal" %></p>
@@ -23,6 +23,10 @@
       <p><%= f.label :product_type, "What it is" %><br>
         <%= f.select :product_type, [["Something we ship", "physical"], ["A file the buyer downloads", "digital"], ["Sold somewhere else (link out)", "external"]] %></p>
       <p><%= f.label :weight_oz, "Packed weight in ounces (leave empty to use the box's)" %><br><%= f.text_field :weight_oz %></p>
+      <p><%= f.label :external_url, "Where it is sold (only for items sold somewhere else)" %><br><%= f.url_field :external_url %></p>
+      <p><%= f.label :download, "The file buyers download (only for downloads)" %><br><%= f.file_field :download %>
+        <% if product.download.attached? %><br><small>Now: <%= product.download.filename %></small><% end %></p>
+      <p><%= f.label :tags_text, "Tags, separated by commas (optional)" %><br><%= f.text_field :tags_text %></p>
       <p><label><%= f.check_box :taxable %> Sales tax applies</label></p>
     </fieldset>
   <% end %>

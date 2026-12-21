@@ -9,6 +9,7 @@ module OsparnaCms
       belongs_to :variant
 
       validates :quantity, numericality: { only_integer: true, greater_than: 0 }
+      validate :product_can_be_bought
       validate :personalization_matches_product
       validate :quantity_in_stock
 
@@ -32,6 +33,10 @@ module OsparnaCms
         lists = variant&.product&.personalization_choice_lists || []
         picks = (personalization_choices || {}).to_h.transform_values { |value| value.to_s.strip }
         self.personalization_choices = picks.slice(*lists.map { |list| list["name"] }).reject { |_, value| value.empty? }
+      end
+
+      def product_can_be_bought
+        errors.add(:base, "This item is sold on another website.") if variant && !variant.product.purchasable?
       end
 
       def personalization_matches_product

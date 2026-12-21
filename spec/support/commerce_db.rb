@@ -20,6 +20,12 @@ ActiveRecord::Migration.verbose = false
 
 ActiveRecord::Base.singleton_class.class_eval do
   def has_many_attached(*); end
+
+  # A file that is never there, so a spec can say a download is or is not attached.
+  def has_one_attached(name, **)
+    empty = Class.new { def attached? = false }.new
+    define_method(name) { empty }
+  end
 end
 
 templates = File.join(engine_root, "lib/generators/osparna_cms/commerce/templates")

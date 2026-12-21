@@ -47,6 +47,8 @@ module OsparnaCms
 
       def success
         @stripe_session_id = params[:session_id]
+        order = Order.find_by(stripe_checkout_session_id: @stripe_session_id) if @stripe_session_id.present?
+        @download_token = order.download_token if order&.receipt_available? && order.digital_products.any?
       end
     end
   end

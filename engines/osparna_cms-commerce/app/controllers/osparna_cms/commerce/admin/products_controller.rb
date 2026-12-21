@@ -50,10 +50,10 @@ module OsparnaCms
         def product_params
           permitted = %i[name brand description price_dollars personalization personalization_prompt personalization_choices_text active]
           permitted << :try_on_enabled if Product.column_names.include?("try_on_enabled")
-          permitted << :category if Product.column_names.include?("category")
           permitted << :supplier if Product.column_names.include?("supplier")
           permitted << :supply
-          permitted.push(:package_profile_id, :product_type, :weight_oz, :taxable, :external_url) if Product.column_names.include?("package_profile_id")
+          permitted.push(:package_profile_id, :product_type, :weight_oz, :taxable, :external_url, :tags_text, :download) if Product.column_names.include?("package_profile_id")
+          permitted << :category_path if Product.column_names.include?("category")
           permitted.push(:lead_days_min, :lead_days_max) if Product.column_names.include?("lead_days_min")
           params.require(:product).permit(*permitted)
         end
