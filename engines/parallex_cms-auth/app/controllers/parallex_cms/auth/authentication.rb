@@ -11,12 +11,18 @@ module ParallexCms
 
       included do
         before_action :require_authentication
-        helper_method :authenticated?
+        helper_method :authenticated?, :current_user
       end
 
       class_methods do
         def allow_unauthenticated_access(**options)
           skip_before_action :require_authentication, **options
+        end
+
+        # Limit a controller to accounts allowed to open one area of the site
+        # (:pages, :posts, :commerce, :booking, :try_on, :team). Owners can open all of them.
+        def restrict_to(area, **options)
+          before_action(**options) { require_area(area) }
         end
       end
 
@@ -27,6 +33,16 @@ module ParallexCms
 
         def require_authentication
           resume_session || request_authentication
+        end
+
+        def current_user
+          Current.user
+        end
+
+        def require_area(area)
+          return if current_user&.can?(area)
+
+          render template: "parallex_cms/auth/forbidden", status: :forbidden, layout: false
         end
 
         def resume_session

@@ -5,6 +5,7 @@ class CreateParallexCmsAuthUsers < ActiveRecord::Migration[<%= ActiveRecord::Mig
     create_table :parallex_cms_auth_users do |t|
       t.string :email_address, null: false
       t.string :password_digest, null: false
+      t.string :role, null: false, default: "owner"
 
       t.timestamps
     end

@@ -7,6 +7,8 @@ module ParallexCms
       # records that it was already paid (cash, check, her own card reader) or gets a Stripe payment
       # link to give the customer. Card numbers never come into this shop. Behind the auth engine's login.
       class PhoneOrdersController < ApplicationController
+        self.area = :support
+
         SLOTS = 6
         DETAIL_FIELDS = %i[customer_name customer_email customer_phone shipping_name shipping_line1 shipping_line2
                            shipping_city shipping_state shipping_postal_code shipping_country].freeze

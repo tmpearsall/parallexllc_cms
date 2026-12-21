@@ -6,6 +6,8 @@ module ParallexCms
       # Hands the orders that are ready to ship to Pirate Ship as a spreadsheet, and takes the tracking
       # numbers back to mark them shipped and tell the customers.
       class PirateShipController < ApplicationController
+        self.area = :support
+
         MAX_BYTES = 1_000_000
 
         def show

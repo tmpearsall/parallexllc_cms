@@ -6,6 +6,8 @@ module ParallexCms
       # A receipt for one paid order that the owner can print or email, for the customer's own records
       # (insurance paperwork, for example). Behind the auth engine's login.
       class ReceiptsController < ApplicationController
+        self.area = :support
+
         before_action :set_order
 
         def show

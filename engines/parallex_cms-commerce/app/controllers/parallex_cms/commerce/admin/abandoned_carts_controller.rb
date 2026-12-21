@@ -6,6 +6,8 @@ module ParallexCms
       # Unpaid carts that have an email on them, so the owner can write to the shopper herself.
       # Nothing is sent from here. Sits behind the auth engine's login.
       class AbandonedCartsController < ApplicationController
+        self.area = :support
+
         before_action :require_columns
 
         def index

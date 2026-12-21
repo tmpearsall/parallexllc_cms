@@ -9,6 +9,7 @@ module ParallexCms
       class ApplicationController < ParallexCms::Posts::ApplicationController
         if defined?(ParallexCms::Auth::Authentication)
           include ParallexCms::Auth::Authentication
+          restrict_to :posts
         else
           before_action { head :not_found }
         end

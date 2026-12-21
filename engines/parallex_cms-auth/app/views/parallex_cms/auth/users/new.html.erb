@@ -1,0 +1,20 @@
+<h1>Add a person</h1>
+<%= form_with model: @user, url: users_path, local: true do |form| %>
+  <% if @user.errors.any? %>
+    <div style="color:red"><% @user.errors.full_messages.each do |message| %><p><%= message %></p><% end %></div>
+  <% end %>
+  <p><%= form.email_field :email_address, required: true, placeholder: "their@email.com", autocomplete: "off" %></p>
+  <fieldset>
+    <legend>What can they open?</legend>
+    <% ParallexCms::Auth::User::ROLES.each do |value, label| %>
+      <p>
+        <label>
+          <%= form.radio_button :role, value %>
+          <strong><%= label %></strong>: <%= ParallexCms::Auth::User::ROLE_NOTES[value] %>
+        </label>
+      </p>
+    <% end %>
+  </fieldset>
+  <%= form.submit "Send invitation" %>
+<% end %>
+<p><%= link_to "Back", users_path %></p>

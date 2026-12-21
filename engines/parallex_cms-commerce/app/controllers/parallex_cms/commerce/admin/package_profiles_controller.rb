@@ -4,6 +4,8 @@ module ParallexCms
   module Commerce
     module Admin
       class PackageProfilesController < ApplicationController
+        self.area = :catalog
+
         include SimpleRecords
 
         private

@@ -5,6 +5,8 @@ module ParallexCms
     module Admin
       # The shop owner's list of quote requests and the page for one. Sits behind the auth engine's login.
       class QuoteRequestsController < ApplicationController
+        self.area = :support
+
         FILTERS = %w[open won lost all].freeze
 
         before_action :require_table

@@ -4,6 +4,8 @@ module ParallexCms
   module Commerce
     module Admin
       class ReviewsController < ApplicationController
+        self.area = :support
+
         FILTERS = %w[pending approved rejected].freeze
 
         def index

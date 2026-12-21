@@ -221,6 +221,26 @@ for now a shop that has auth but not commerce cannot send the reset email.
 To gate any other view (in the host app, or another engine) behind this
 login: `include ParallexCms::Auth::Authentication` in that controller.
 
+**Roles.** Each account is a *super admin*, an *admin* or an *editor*. The account made at install is a
+super admin, and so is every account that existed before roles were added.
+
+- **Super admin** controls everything: shop settings, shipping, sales tax, discount codes, refunds, pages,
+  the blog, and who has an account.
+- **Admin** has catalog and customer-support controls: products, photos, imports and box sizes; orders,
+  shipping labels, reviews, quote requests, phone orders and abandoned carts. An admin cannot change settings,
+  shipping or tax rules, discount codes or refunds, and cannot see the team list.
+- **Editor** can open pages and the blog and nothing else.
+
+Anything a role may not open answers with a plain "not open to your account" page, and the menu only shows
+links the person can use. A new shop screen is closed to everyone but the super admin until it is given an
+area. The super admin keeps the list at `/admin/team` (also in the shop's menu): add a person by email and
+pick a role, and they get an email with a link, good for seven days, to choose their own password. The
+super admin can change a role, send the invitation again, or remove someone. There is always at least one
+super admin, and you cannot remove your own account. To restrict a controller of your own to one area:
+`restrict_to :pages` (or `:posts`, `:catalog`, `:support`, `:team`) after including `Authentication`.
+
+A site installed before roles existed: `bin/rails generate parallex_cms:auth:upgrade`, then `bin/rails db:migrate`.
+
 ```ruby
 ParallexCms::Auth::User.create!(email_address: "...", password: SecureRandom.hex(20))
 ```

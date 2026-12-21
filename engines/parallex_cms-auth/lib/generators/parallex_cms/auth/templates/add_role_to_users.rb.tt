@@ -1,0 +1,8 @@
+# Adds a role to each sign-in account. Everyone who already has an account stays an owner.
+class AddRoleToParallexCmsAuthUsers < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def change
+    unless column_exists?(:parallex_cms_auth_users, :role)
+      add_column :parallex_cms_auth_users, :role, :string, null: false, default: "owner"
+    end
+  end
+end

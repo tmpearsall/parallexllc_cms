@@ -1,10 +1,28 @@
+<%# Each link shows only to an account allowed to open it (catalog, support, or the super admin's shop_setup). %>
+<%
+  commerce = ParallexCms::Commerce
+  has_auth = defined?(ParallexCms::Auth::User)
+  allowed = ->(area) { !has_auth || current_user&.can?(area) }
+  links = []
+  links << ["Products", admin_products_path, :catalog]
+  links << ["Orders", admin_orders_path, :support]
+  links << ["Ship with Pirate Ship", admin_pirate_ship_path, :support]
+  links << ["Quote requests", admin_quote_requests_path, :support] if commerce::QuoteRequest.table_exists?
+  links << ["Import products", new_admin_catalog_import_path, :catalog]
+  links << ["Take a phone order", new_admin_phone_order_path, :support] if commerce::Order.phone_columns?
+  links << ["To order from suppliers", admin_supplier_orders_path, :support] if commerce::OrderItem.supplier_columns?
+  links << ["Abandoned carts", admin_abandoned_carts_path, :support] if commerce::Cart.contact_columns?
+  if commerce::ShippingZone.table_exists?
+    links << ["Shipping", admin_shipping_zones_path, :shop_setup]
+    links << ["Reviews", admin_reviews_path, :support]
+    links << ["Box sizes", admin_package_profiles_path, :catalog]
+    links << ["Sales tax", admin_tax_rates_path, :shop_setup]
+    links << ["Discount codes", admin_coupons_path, :shop_setup]
+  end
+  links << ["Settings", admin_settings_path, :shop_setup] if commerce::ShopSetting.table_exists?
+  links << ["Team", "/admin/team", :team] if has_auth
+  shown = links.select { |_, _, area| allowed.call(area) }
+%>
 <p>
-  <%= link_to "Products", admin_products_path %> | <%= link_to "Orders", admin_orders_path %> | <%= link_to "Ship with Pirate Ship", admin_pirate_ship_path %>
-  <% if ParallexCms::Commerce::QuoteRequest.table_exists? %> | <%= link_to "Quote requests", admin_quote_requests_path %><% end %>
-  | <%= link_to "Import products", new_admin_catalog_import_path %>
-  <% if ParallexCms::Commerce::Order.phone_columns? %> | <%= link_to "Take a phone order", new_admin_phone_order_path %><% end %>
-  <% if ParallexCms::Commerce::OrderItem.supplier_columns? %> | <%= link_to "To order from suppliers", admin_supplier_orders_path %><% end %>
-  <% if ParallexCms::Commerce::Cart.contact_columns? %> | <%= link_to "Abandoned carts", admin_abandoned_carts_path %><% end %>
-  <% if ParallexCms::Commerce::ShippingZone.table_exists? %> | <%= link_to "Shipping", admin_shipping_zones_path %> | <%= link_to "Reviews", admin_reviews_path %> | <%= link_to "Box sizes", admin_package_profiles_path %> | <%= link_to "Sales tax", admin_tax_rates_path %> | <%= link_to "Discount codes", admin_coupons_path %><% end %>
-  <% if ParallexCms::Commerce::ShopSetting.table_exists? %> | <%= link_to "Settings", admin_settings_path %><% end %>
+  <% shown.each_with_index do |(label, path, _), i| %><%= " | " if i.positive? %><%= link_to label, path %><% end %>
 </p>

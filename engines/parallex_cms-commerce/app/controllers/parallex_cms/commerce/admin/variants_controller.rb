@@ -4,6 +4,8 @@ module ParallexCms
   module Commerce
     module Admin
       class VariantsController < ApplicationController
+        self.area = :catalog
+
         before_action :set_product
 
         def create

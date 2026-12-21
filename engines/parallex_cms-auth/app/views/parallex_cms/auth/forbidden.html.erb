@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Not available for your account</title>
+  <style>
+    body { font: 20px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1rem; color: #111; background: #fff; }
+    a { color: #0b4f9c; }
+  </style>
+</head>
+<body>
+  <h1>This part of the site is not open to your account</h1>
+  <p>You are signed in as <%= current_user&.role_name %>. Ask the site owner if you need access to this area.</p>
+  <p><a href="/">Back to the site</a></p>
+</body>
+</html>

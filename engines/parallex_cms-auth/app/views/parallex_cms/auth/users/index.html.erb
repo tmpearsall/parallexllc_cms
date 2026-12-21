@@ -1,0 +1,24 @@
+<h1>Who can sign in</h1>
+<%= tag.p(flash[:notice], style: "color:green") if flash[:notice] %>
+<%= tag.p(flash[:alert], style: "color:red") if flash[:alert] %>
+
+<table>
+  <thead><tr><th>Email</th><th>Can open</th><th></th></tr></thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr>
+        <td><%= user.email_address %><%= " (you)" if user == current_user %></td>
+        <td><strong><%= user.role_name %></strong>: <%= ParallexCms::Auth::User::ROLE_NOTES[user.role] %></td>
+        <td>
+          <%= link_to "Change role", edit_user_path(user) %>
+          <%= button_to "Send invitation again", invite_user_path(user), method: :post, form: { style: "display:inline" } %>
+          <% unless user == current_user %>
+            <%= button_to "Remove", user_path(user), method: :delete, form: { style: "display:inline" }, data: { turbo_confirm: "Remove #{user.email_address}? They will no longer be able to sign in." } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p><%= link_to "Add a person", new_user_path %></p>

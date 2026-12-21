@@ -6,6 +6,8 @@ module ParallexCms
       # The shop owner's list of orders and the page for one order. The rules for moving an order
       # between steps live in the Order model; this only reads the request and shows the result.
       class OrdersController < ApplicationController
+        self.area = :support
+
         FILTERS = %w[to_do shipped cancelled all].freeze
 
         before_action :set_order, only: %i[show update]

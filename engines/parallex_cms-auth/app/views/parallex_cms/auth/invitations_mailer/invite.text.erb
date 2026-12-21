@@ -1,0 +1,5 @@
+<%= @invited_by ? "#{@invited_by.email_address} has" : "You have been" %> given you an account as <%= @user.role_name %> (<%= ParallexCms::Auth::User::ROLE_NOTES[@user.role] %>)
+
+Choose your password: <%= @set_password_url %>
+
+This link works for 7 days. After you choose a password you can sign in at any time. If you were not expecting this, ignore this email.

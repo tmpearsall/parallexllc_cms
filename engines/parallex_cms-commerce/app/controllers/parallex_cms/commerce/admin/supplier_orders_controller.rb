@@ -7,6 +7,8 @@ module ParallexCms
       # by hand as she calls or writes to the supplier: nothing here talks to a supplier. Behind the
       # auth engine's login.
       class SupplierOrdersController < ApplicationController
+        self.area = :support
+
         FILTERS = %w[open all].freeze
 
         before_action :require_columns

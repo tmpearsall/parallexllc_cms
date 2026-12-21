@@ -4,6 +4,8 @@ module ParallexCms
   module Commerce
     module Admin
       class ProductsController < ApplicationController
+        self.area = :catalog
+
         before_action :set_product, only: %i[edit update]
 
         def index

@@ -6,6 +6,8 @@ module ParallexCms
       # Load products from a spreadsheet saved as CSV. Shows what would happen first, then saves only when
       # the owner says so. Behind the auth engine's login.
       class CatalogImportsController < ApplicationController
+        self.area = :catalog
+
         MAX_BYTES = 2_000_000
 
         def new; end

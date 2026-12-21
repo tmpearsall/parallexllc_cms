@@ -24,6 +24,7 @@ module ParallexCms
         def copy_migrations
           migration_template "create_users.rb.tt", "db/migrate/create_parallex_cms_auth_users.rb"
           migration_template "create_sessions.rb.tt", "db/migrate/create_parallex_cms_auth_sessions.rb"
+          migration_template "add_role_to_users.rb.tt", "db/migrate/add_role_to_parallex_cms_auth_users.rb"
         end
 
         def mount_engine_route
