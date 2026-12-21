@@ -18,6 +18,12 @@ module OsparnaCms
           @text = uploaded_text
           return render(:new, status: :unprocessable_entity) if @text.nil?
 
+          # A sheet from Shopify or WooCommerce is turned into ours first, and the owner is told.
+          converted = Importers.convert(@text)
+          @text = converted.text
+          @source = converted.source
+          @notes = converted.notes
+
           @update_existing = params[:update_existing] == "1"
           @result = CatalogImport.new(@text, update_existing: @update_existing).preview
         end

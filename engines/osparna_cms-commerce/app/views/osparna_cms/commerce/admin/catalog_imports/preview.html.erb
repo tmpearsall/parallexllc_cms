@@ -3,6 +3,12 @@
   <h1>Check the sheet</h1>
   <%= render "osparna_cms/commerce/admin/shared/nav" %>
 
+  <% if @source %>
+    <p>This looks like a <strong><%= @source %></strong> export, so I turned it into this shop's sheet.</p>
+    <% if @notes.present? %><ul><% @notes.first(30).each do |note| %><li><%= note %></li><% end %></ul>
+      <% if @notes.size > 30 %><p>and <%= @notes.size - 30 %> more notes.</p><% end %><% end %>
+  <% end %>
+
   <% if @result.fatal %>
     <p role="alert"><%= @result.fatal %></p>
     <p><%= link_to "Back", new_admin_catalog_import_path %></p>

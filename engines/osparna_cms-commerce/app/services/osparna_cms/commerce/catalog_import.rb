@@ -34,12 +34,15 @@ module OsparnaCms
         "personalization" => "none, text (the buyer types a note) or choices (the buyer picks from lists). Default none.",
         "personalization_prompt" => "For text: what to ask for, such as Name for the coaster.",
         "choices" => "For choices: lists as Name: value | value, separated by semicolons. Example: Base color: Tan | Brown; Trim color: White | Cream.",
+        "tags" => "Optional. Words separated by commas.",
+        "weight_oz" => "Optional. Packed weight in ounces, used for shipping prices and Pirate Ship.",
+        "taxable" => "yes or no. Whether sales tax applies. Default yes.",
         "active" => "yes or no. no hides it from the shop. Default yes."
       }.freeze
       # Older sheets used the column order_type and the word made_here. They still load.
       COLUMN_ALIASES = { "order_type" => "supply" }.freeze
       SUPPLY_ALIASES = { "made_here" => "made_to_order" }.freeze
-      MAX_ROWS = 500
+      MAX_ROWS = 2000
 
       Row = Struct.new(:line, :sku, :product_name, :action, :message, :data, keyword_init: true) do
         def error?
@@ -161,6 +164,8 @@ module OsparnaCms
 
           return "option#{i}_name and option#{i}_value must both be filled in, or both left blank."
         end
+        return "weight_oz must be a number of ounces." unless data["weight_oz"].to_s.empty? || data["weight_oz"].match?(/\A\d+(\.\d+)?\z/)
+        return "taxable must be yes or no." unless data["taxable"].to_s.empty? || %w[yes no].include?(data["taxable"].downcase)
         return "active must be yes or no." unless data["active"].to_s.empty? || %w[yes no].include?(data["active"].downcase)
         return "option_price is not a price like 129.00." if data["option_price"].to_s != "" && dollars(data["option_price"]).nil?
 
@@ -231,6 +236,11 @@ module OsparnaCms
         attrs = { name: data["product_name"], brand: data["brand"].presence, description: data["description"].presence,
                   base_price_cents: dollars(data["price"]), active: data["active"].to_s.downcase != "no" }
         attrs[:category_path] = data["category"].presence if Product.column_names.include?("category")
+        if Product.column_names.include?("tags")
+          attrs[:tags_text] = data["tags"] if data["tags"].present?
+          attrs[:weight_oz] = data["weight_oz"].to_f if data["weight_oz"].to_s.match?(/\A\d+(\.\d+)?\z/)
+          attrs[:taxable] = data["taxable"].to_s.downcase != "no"
+        end
         type = supply(data)
         attrs[:made_to_order] = type != "stocked" if Product.column_names.include?("made_to_order")
         attrs[:supplier] = (data["supplier"] if type == "supplier") if Product.column_names.include?("supplier")
