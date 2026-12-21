@@ -1,0 +1,14 @@
+Good news: your order #<%= @order.id %> is on its way.
+
+<% if @order.ship_to_lines.any? %>Sent to: <%= @order.ship_to_lines.join(", ") %>
+<% end %><% if @order.tracking_number.present? %>Carrier: <%= @order.tracking_carrier.presence || "see tracking link" %>
+Tracking number: <%= @order.tracking_number %>
+<% if @order.tracking_url %>Follow it here: <%= @order.tracking_url %>
+<% end %><% end %>
+What is in the package:
+<% @order.order_items.each do |item| %>
+  <%= item.quantity %> x <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %>
+<% end %>
+
+If anything is wrong when it arrives, just reply to this email.
+<%= @shop %>

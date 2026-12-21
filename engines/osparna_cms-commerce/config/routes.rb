@@ -30,6 +30,11 @@ OsparnaCms::Commerce::Engine.routes.draw do
     resources :shipping_zones, except: :show do
       resources :shipping_rates, only: %i[create update destroy]
     end
+    resource :pirate_ship, only: :show, controller: "pirate_ship" do
+      get :export
+      post :preview
+      post :apply
+    end
     resources :package_profiles, except: :show
     resources :tax_rates, except: :show
     resources :coupons, except: :show

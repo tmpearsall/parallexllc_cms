@@ -37,6 +37,8 @@ AddStoreFeaturesToOsparnaCmsCommerce.new.up
 models = File.join(engine_root, "app/models/osparna_cms/commerce")
 require File.join(models, "application_record.rb")
 require File.join(engine_root, "app/services/osparna_cms/commerce/pricing.rb")
+require File.join(engine_root, "app/services/osparna_cms/commerce/pirate_ship_export.rb")
+require File.join(engine_root, "app/services/osparna_cms/commerce/tracking_import.rb")
 Dir[File.join(models, "*.rb")].sort.each { |file| require file }
 
 # Each example runs in a transaction that is rolled back, so examples cannot see each other's rows.

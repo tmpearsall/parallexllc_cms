@@ -98,6 +98,18 @@ module OsparnaCms
         update(changes)
       end
 
+      # A link the customer can follow, when the carrier is one we know.
+      def tracking_url
+        return nil unless has_attribute?(:tracking_number) && tracking_number.present?
+
+        number = ERB::Util.url_encode(tracking_number.delete(" "))
+        case tracking_carrier.to_s.downcase
+        when /usps|u\.s\. postal/ then "https://tools.usps.com/go/TrackConfirmAction?tLabels=#{number}"
+        when /ups/ then "https://www.ups.com/track?tracknum=#{number}"
+        when /fedex/ then "https://www.fedex.com/fedextrack/?trknbr=#{number}"
+        end
+      end
+
       # Only changes the order's step. It does not refund the customer or put stock back: refunds are
       # made in Stripe, and stock is set by hand on the product.
       def cancel

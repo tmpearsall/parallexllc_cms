@@ -96,6 +96,9 @@
       <% else %>
         <p>To record tracking numbers, run <code>bin/rails generate osparna_cms:commerce:upgrade</code> and then <code>bin/rails db:migrate</code>.</p>
       <% end %>
+      <% if OsparnaCms::Commerce::ShipmentNotice.available? && @order.customer_email.present? %>
+        <p><label><%= check_box_tag :notify, "1", true %> Email <%= @order.customer_email %> that it shipped</label></p>
+      <% end %>
       <%= button_tag "Mark shipped", name: "step", value: "ship", type: "submit" %>
     <% end %>
 

@@ -25,7 +25,7 @@ module OsparnaCms
           notice =
             case params[:step]
             when "start_production" then "Marked as in production." if @order.start_production
-            when "ship" then "Marked as shipped." if @order.ship(**tracking_params)
+            when "ship" then ship_order
             when "confirm_charge" then "Charged. The order is now new, ready to make or ship." if @order.confirm_and_charge
             when "cancel" then cancel_order
             else
@@ -57,6 +57,14 @@ module OsparnaCms
 
         def tracking_params
           params.fetch(:order, {}).permit(:tracking_number, :tracking_carrier).to_h.symbolize_keys
+        end
+
+        def ship_order
+          return nil unless @order.ship(**tracking_params)
+
+          return "Marked as shipped." unless params[:notify] == "1"
+
+          ShipmentNotice.deliver(@order) ? "Marked as shipped, and #{@order.customer_email} was emailed." : "Marked as shipped. The email could not be sent."
         end
 
         # Cancelling needs the box ticked, because it cannot be undone from this page.
