@@ -31,6 +31,9 @@ module OsparnaCms
         "supplier" => "Required when supply is supplier.",
         "lead_days_min" => "Optional. Whole days until it ships or is ready: the shortest, such as 3 for \"3 to 5 days\".",
         "lead_days_max" => "Optional. The longest, such as 5. Leave both blank to say nothing.",
+        "personalization" => "none, text (the buyer types a note) or choices (the buyer picks from lists). Default none.",
+        "personalization_prompt" => "For text: what to ask for, such as Name for the coaster.",
+        "choices" => "For choices: lists as Name: value | value, separated by semicolons. Example: Base color: Tan | Brown; Trim color: White | Cream.",
         "active" => "yes or no. no hides it from the shop. Default yes."
       }.freeze
       # Older sheets used the column order_type and the word made_here. They still load.
@@ -58,10 +61,20 @@ module OsparnaCms
       def self.template_csv
         CSV.generate do |csv|
           csv << COLUMNS.keys
-          csv << ["BOB-BLK-12", "Classic bob", "Acme", "Lace front", "Soft, easy to wear.", "129.00", "Color", "Black", "Length", "12 in", "", "", "", "3", "stocked", "", "1", "2", "yes"]
-          csv << ["BOB-BRN-12", "Classic bob", "", "", "", "", "Color", "Brown", "Length", "12 in", "", "", "", "2", "stocked", "", "", "", "yes"]
-          csv << ["LONG-BLD-20", "Long wave", "Acme", "Toppers", "", "249.00", "Color", "Blonde", "Length", "20 in", "", "", "", "", "supplier", "Acme Hair", "5", "10", "yes"]
-          csv << ["DUCK-RED", "Duck coaster", "", "Seasonal", "Printed here.", "12.00", "Color", "Red", "", "", "", "", "", "", "made_to_order", "", "3", "5", "yes"]
+          [
+            { "sku" => "BOB-BLK-12", "product_name" => "Classic bob", "brand" => "Acme", "category" => "Lace front",
+              "description" => "Soft, easy to wear.", "price" => "129.00", "option1_name" => "Color", "option1_value" => "Black",
+              "option2_name" => "Length", "option2_value" => "12 in", "stock" => "3", "supply" => "stocked",
+              "lead_days_min" => "1", "lead_days_max" => "2", "active" => "yes" },
+            { "sku" => "BOB-BRN-12", "product_name" => "Classic bob", "option1_name" => "Color", "option1_value" => "Brown",
+              "option2_name" => "Length", "option2_value" => "12 in", "stock" => "2", "active" => "yes" },
+            { "sku" => "LONG-BLD-20", "product_name" => "Long wave", "brand" => "Acme", "category" => "Toppers", "price" => "249.00",
+              "option1_name" => "Color", "option1_value" => "Blonde", "option2_name" => "Length", "option2_value" => "20 in",
+              "supply" => "supplier", "supplier" => "Acme Hair", "lead_days_min" => "5", "lead_days_max" => "10", "active" => "yes" },
+            { "sku" => "COASTER-STD", "product_name" => "Custom coaster", "category" => "Seasonal", "description" => "Printed here.",
+              "price" => "12.00", "supply" => "made_to_order", "lead_days_min" => "3", "lead_days_max" => "5",
+              "personalization" => "choices", "choices" => "Base color: Tan | Brown; Trim color: White | Cream", "active" => "yes" }
+          ].each { |row| csv << COLUMNS.keys.map { |column| row[column] } }
         end
       end
 
@@ -140,6 +153,8 @@ module OsparnaCms
         return "supply must be stocked, supplier or made_to_order." unless Product::SUPPLIES.include?(supply(data))
         return "A supplier name is needed when supply is supplier." if supply(data) == "supplier" && data["supplier"].to_s.empty?
         return "lead_days_min and lead_days_max must be whole numbers of days." unless lead_days_ok?(data)
+        problem = personalization_problem(data)
+        return problem if problem
         return "stock must be a whole number." unless data["stock"].to_s.empty? || data["stock"].match?(/\A\d+\z/)
         (1..Variant::MAX_OPTIONS).each do |i|
           next if data["option#{i}_name"].to_s.empty? == data["option#{i}_value"].to_s.empty?
@@ -171,6 +186,24 @@ module OsparnaCms
       def supply(data)
         value = data["supply"].to_s.downcase
         value.empty? ? "stocked" : SUPPLY_ALIASES.fetch(value, value)
+      end
+
+      def personalization(data)
+        data["personalization"].to_s.downcase.presence || "none"
+      end
+
+      def personalization_problem(data)
+        mode = personalization(data)
+        return "personalization must be none, text or choices." unless Product::PERSONALIZATIONS.include?(mode)
+        return if mode == "none"
+        return "Run the shop upgrade before using personalization in a sheet (bin/rails generate osparna_cms:commerce:upgrade)." if
+          mode == "choices" && !Product.column_names.include?("personalization_choices")
+        return if mode == "text"
+
+        probe = Product.new(personalization: "choices", personalization_choices_text: data["choices"])
+        probe.valid?
+        message = probe.errors[:personalization_choices].first
+        message && "choices #{message}."
       end
 
       def lead_days_ok?(data)
@@ -205,7 +238,12 @@ module OsparnaCms
           attrs[:lead_days_min] = data["lead_days_min"].presence&.to_i
           attrs[:lead_days_max] = data["lead_days_max"].presence&.to_i
         end
-        Product.create!(attrs.compact)
+        Product.new(attrs.compact).tap do |product|
+          product.personalization = personalization(data)
+          product.personalization_prompt = data["personalization_prompt"].presence if product.has_attribute?(:personalization_prompt)
+          product.personalization_choices_text = data["choices"] if personalization(data) == "choices"
+          product.save!
+        end
       end
 
       def variant_attributes(data, product)

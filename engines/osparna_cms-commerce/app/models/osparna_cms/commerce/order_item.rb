@@ -16,6 +16,8 @@ module OsparnaCms
 
       belongs_to :order
 
+      include PersonalizationSummary
+
       validates :supplier_status, inclusion: { in: SUPPLIER_STATUSES.keys }, allow_nil: true, if: -> { has_attribute?(:supplier_status) }
 
       def self.supplier_columns?

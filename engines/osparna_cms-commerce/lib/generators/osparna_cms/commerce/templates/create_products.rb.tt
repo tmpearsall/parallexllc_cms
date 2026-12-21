@@ -18,6 +18,12 @@ class CreateOsparnaCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecor
       t.string :supplier
       # A shelf the shop groups things on ("Lace front", "Toppers", "Seasonal"). Free text; blank means none.
       t.string :category
+      # What the buyer can add to this item: "none", "text" (a box they type in; personalization_prompt is its
+      # label) or "choices" (pick from lists the shop sets up in personalization_choices, such as
+      # [{"name" => "Base color", "values" => ["Tan", "Brown"]}]). Blank reads from personalization_enabled.
+      t.string :personalization_mode
+      t.string :personalization_prompt
+      t.json :personalization_choices, null: false, default: []
       # How many days from an order until it ships (or is ready), as a range: 3 and 5 for "3 to 5 days".
       # Blank means the shop does not say. Applies to stocked, supplier and made-to-order items alike.
       t.integer :lead_days_min

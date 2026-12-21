@@ -11,6 +11,14 @@ module OsparnaCms
       #   made_to_order the shop makes it when it sells, so there is no stock to run out of
       SUPPLIES = %w[stocked supplier made_to_order].freeze
 
+      # What a buyer can add to an item.
+      #   none     nothing
+      #   text     a box they type in, labelled with personalization_prompt ("Name for the coaster")
+      #   choices  pick one value from each list the shop sets up ("Base color": Tan, Brown)
+      PERSONALIZATIONS = %w[none text choices].freeze
+      MAX_CHOICE_LISTS = 4
+      MAX_CHOICE_VALUES = 20
+
       has_many :variants, dependent: :destroy
       has_many_attached :photos
 
@@ -23,6 +31,8 @@ module OsparnaCms
                 if: :lead_time_columns?
       validate :lead_days_in_order
       validate :supply_is_known_and_complete
+      before_validation :tidy_personalization
+      validate :personalization_is_known_and_complete
       after_save { @supply_requested = nil }
 
       scope :active, -> { where(active: true) }
@@ -53,6 +63,59 @@ module OsparnaCms
 
         @supply_requested = value
         self.made_to_order = value != "stocked" if SUPPLIES.include?(value) && has_attribute?(:made_to_order)
+      end
+
+      # One of PERSONALIZATIONS. A product saved before there were three kinds, with only the old on/off
+      # flag, reads as "text".
+      def personalization
+        return personalization_mode if has_attribute?(:personalization_mode) && personalization_mode.present?
+
+        personalization_enabled ? "text" : "none"
+      end
+
+      def personalization=(value)
+        value = value.to_s.strip
+        return if value.empty?
+
+        if has_attribute?(:personalization_mode)
+          self.personalization_mode = value
+        elsif PERSONALIZATIONS.include?(value)
+          self.personalization_enabled = value != "none"
+        end
+      end
+
+      # The label above the typed box.
+      def personalization_label
+        (has_attribute?(:personalization_prompt) && personalization_prompt.presence) || "Personalization"
+      end
+
+      # The lists a buyer picks from: [{"name" => "Base color", "values" => ["Tan", "Brown"]}]. Empty unless
+      # personalization is "choices".
+      def personalization_choice_lists
+        return [] unless personalization == "choices" && has_attribute?(:personalization_choices)
+
+        Array(personalization_choices)
+      end
+
+      # The same lists as the shop owner types them, one per line: "Base color: Tan | Brown | Black".
+      def personalization_choices_text
+        return "" unless has_attribute?(:personalization_choices)
+
+        Array(personalization_choices).map { |list| "#{list['name']}: #{Array(list['values']).join(' | ')}" }.join("\n")
+      end
+
+      def personalization_choices_text=(text)
+        self.personalization_choices = self.class.parse_choices(text) if has_attribute?(:personalization_choices)
+      end
+
+      # "Base color: Tan | Brown; Trim color: White, Cream" (lines work too) -> the lists. Values are split
+      # on | when the line has one, and on commas otherwise.
+      def self.parse_choices(text)
+        text.to_s.split(/[\n;]/).map(&:strip).reject(&:empty?).map do |line|
+          name, values = line.split(":", 2)
+          separator = values.to_s.include?("|") ? "|" : ","
+          { "name" => name.to_s.squish, "values" => values.to_s.split(separator).map(&:squish).reject(&:empty?).uniq }
+        end
       end
 
       # "Ships in 3 to 5 days", "Ready the same day". Nil when the shop does not give a lead time.
@@ -87,6 +150,49 @@ module OsparnaCms
       # A supplier name only means something when the item is ordered from that supplier.
       def clear_supplier_unless_supplied
         self.supplier = nil if @supply_requested && @supply_requested != "supplier" && has_attribute?(:supplier)
+      end
+
+      # Keeps the old on/off flag true to the new setting, and drops lists and a prompt that no longer apply.
+      def tidy_personalization
+        return unless has_attribute?(:personalization_mode) && personalization_mode.present?
+
+        self.personalization_enabled = personalization_mode != "none" if has_attribute?(:personalization_enabled)
+        self.personalization_choices = [] if personalization_mode != "choices" && has_attribute?(:personalization_choices)
+        self.personalization_prompt = nil if personalization_mode != "text" && has_attribute?(:personalization_prompt)
+        self.personalization_prompt = personalization_prompt.to_s.squish.presence if has_attribute?(:personalization_prompt)
+      end
+
+      def personalization_is_known_and_complete
+        return unless has_attribute?(:personalization_mode) && personalization_mode.present?
+
+        unless PERSONALIZATIONS.include?(personalization_mode)
+          errors.add(:personalization, "must be none, text or choices")
+          return
+        end
+        return unless personalization_mode == "choices"
+
+        lists = Array(personalization_choices)
+        if lists.empty?
+          errors.add(:personalization_choices, "need at least one list to pick from")
+        elsif lists.size > MAX_CHOICE_LISTS
+          errors.add(:personalization_choices, "can have at most #{MAX_CHOICE_LISTS} lists")
+        else
+          check_choice_lists(lists)
+        end
+      end
+
+      def check_choice_lists(lists)
+        names = lists.map { |list| list["name"].to_s.downcase }
+        errors.add(:personalization_choices, "need a name on every list, before the colon") if names.any?(&:empty?)
+        errors.add(:personalization_choices, "can't use the same list name twice") if names.uniq.size != names.size
+        lists.each do |list|
+          values = Array(list["values"])
+          if values.size < 2
+            errors.add(:personalization_choices, "#{list['name'].presence || 'A list'} needs at least two things to pick from")
+          elsif values.size > MAX_CHOICE_VALUES
+            errors.add(:personalization_choices, "#{list['name']} can have at most #{MAX_CHOICE_VALUES} things to pick from")
+          end
+        end
       end
 
       def lead_days_in_order

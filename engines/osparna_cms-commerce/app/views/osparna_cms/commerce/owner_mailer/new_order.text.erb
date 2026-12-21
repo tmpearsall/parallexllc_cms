@@ -5,7 +5,7 @@ Customer: <%= [@order.customer_name, @order.customer_email].compact.join(" ") %>
 
 Items:
 <% @order.order_items.each do |item| %>
-- <%= item.quantity %> x <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %><% if item.personalization_text.present? %> (personalization: <%= item.personalization_text %>)<% end %>
+- <%= item.quantity %> x <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %><% if item.personalization_summary.present? %> (personalization: <%= item.personalization_summary %>)<% end %>
 <% end %>
 
 Ship to:

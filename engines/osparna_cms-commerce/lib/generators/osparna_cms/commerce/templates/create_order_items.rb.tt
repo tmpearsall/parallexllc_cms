@@ -5,6 +5,8 @@ class CreateOsparnaCmsCommerceOrderItems < ActiveRecord::Migration[<%= ActiveRec
       t.string :product_name, null: false
       t.string :variant_label
       t.text :personalization_text
+      # Copied from the cart line: what the buyer picked from the product's lists.
+      t.json :personalization_choices, null: false, default: {}
       t.integer :quantity, null: false
       t.integer :unit_price_cents, null: false
       # Copied from the product at order time. Where the owner is in ordering this line from its

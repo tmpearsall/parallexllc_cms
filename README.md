@@ -96,9 +96,15 @@ OsparnaCms::Booking::AvailabilityRule.create!(day_of_week: 2, start_time: "10:00
 Products, variants, cart, and Stripe-hosted Checkout. A product's variants carry
 up to three choices the shop names itself (Color and Length, or Material and
 Size) or none at all -- but every product needs at least one variant row, even a
-bare one. `personalization_enabled` adds a free-text field at checkout instead
-(a custom inscription, not an option). Mounts at `/shop`. Needs
-`STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` in `.env`.
+bare one. Mounts at `/shop`. Needs `STRIPE_SECRET_KEY` and
+`STRIPE_WEBHOOK_SECRET` in `.env`.
+
+What a buyer can add to an item is set with `personalization`: `none`, `text`
+(a box they type in, labelled with `personalization_prompt`, such as "Name for
+the coaster") or `choices` (they pick one value from each list the shop sets up,
+such as `Base color: Tan | Brown` and `Trim color: White | Cream`, up to four
+lists). What they picked is saved on the cart line and the order line, and shows
+in the cart, the order screen and the owner's email.
 
 How a product reaches the buyer is one of three, set with `supply`:
 `stocked` (kept on the shelf and counted), `supplier` (ordered from a named
@@ -109,7 +115,9 @@ give the time as a range of days, shown on the product page and in the cart
 
 ```ruby
 p = OsparnaCms::Commerce::Product.create!(name: "...", base_price_cents: 9900,
-                                          supply: "made_to_order", lead_days_min: 3, lead_days_max: 5)
+                                          supply: "made_to_order", lead_days_min: 3, lead_days_max: 5,
+                                          personalization: "choices",
+                                          personalization_choices_text: "Base color: Tan | Brown\nTrim color: White | Cream")
 p.variants.create!(options: { "Color" => "Black", "Length" => "18 in" }, stock_quantity: 5)
 ```
 

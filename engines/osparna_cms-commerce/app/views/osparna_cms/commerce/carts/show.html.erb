@@ -15,7 +15,7 @@
       <tr>
         <td><%= item.variant.product.name %> <%= item.variant.label %>
           <% if item.variant.product.lead_time_text %><br><small><%= item.variant.product.lead_time_text %></small><% end %></td>
-        <td><%= item.personalization_text %></td>
+        <td><%= item.personalization_summary %></td>
         <td><%= item.quantity %></td>
         <td><%= number_to_currency(item.unit_price_cents / 100.0) %></td>
         <td><%= button_to "Remove", cart_item_path(item), method: :delete %></td>

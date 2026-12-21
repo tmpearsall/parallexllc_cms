@@ -31,7 +31,21 @@
        <label>Shortest <%= f.number_field :lead_days_min, min: 0, style: "width:5rem" %></label>
        <label>Longest <%= f.number_field :lead_days_max, min: 0, style: "width:5rem" %></label></p>
   <% end %>
-  <p><label><%= f.check_box :personalization_enabled %> Let buyers add a personal note at checkout</label></p>
+  <fieldset>
+    <legend>What a buyer can add to it</legend>
+    <p><label><%= f.radio_button :personalization, "none", checked: product.personalization == "none" %> Nothing</label></p>
+    <p><label><%= f.radio_button :personalization, "text", checked: product.personalization == "text" %> A note they type, such as a name</label></p>
+    <p><label><%= f.radio_button :personalization, "choices", checked: product.personalization == "choices" %> Pick from lists you set up, such as base color</label></p>
+    <% if product.has_attribute?(:personalization_prompt) %>
+      <p><%= f.label :personalization_prompt, "What to ask for, if they type a note (for example: Name for the coaster)" %><br>
+         <%= f.text_field :personalization_prompt, size: 40 %></p>
+    <% end %>
+    <% if product.has_attribute?(:personalization_choices) %>
+      <p><%= f.label :personalization_choices_text, "The lists, one per line, the list name then a colon, then the things to pick from" %><br>
+         <%= f.text_area :personalization_choices_text, rows: 4, cols: 50, placeholder: "Base color: Tan | Brown | Black\nTrim color: White | Cream" %><br>
+         <small>Separate the things to pick from with | or a comma. Up to <%= OsparnaCms::Commerce::Product::MAX_CHOICE_LISTS %> lists. Each needs at least two.</small></p>
+    <% end %>
+  </fieldset>
   <% if product.has_attribute?(:try_on_enabled) %>
     <p><label><%= f.check_box :try_on_enabled %> Offer on the virtual try-on (uses the first photo)</label></p>
   <% end %>

@@ -26,9 +26,16 @@
       </label>
     <% end %>
 
-    <% if @product.personalization_enabled %>
+    <% if @product.personalization == "text" %>
       <label>
-        Personalization <%= f.text_field :personalization_text %>
+        <%= @product.personalization_label %> <%= f.text_field :personalization_text, required: true %>
+      </label>
+    <% end %>
+    <% @product.personalization_choice_lists.each do |list| %>
+      <label>
+        <%= list["name"] %>
+        <%= select_tag "cart_item[personalization_choices][#{list['name']}]",
+                       options_for_select(Array(list["values"])), prompt: "Choose...", required: true %>
       </label>
     <% end %>
 

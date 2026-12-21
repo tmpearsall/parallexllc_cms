@@ -6,6 +6,8 @@ class CreateOsparnaCmsCommerceCartItems < ActiveRecord::Migration[<%= ActiveReco
       t.integer :quantity, null: false, default: 1
       t.integer :unit_price_cents
       t.text :personalization_text
+      # What the buyer picked from the product's lists: {"Base color" => "Tan", "Trim color" => "White"}.
+      t.json :personalization_choices, null: false, default: {}
 
       t.timestamps
     end

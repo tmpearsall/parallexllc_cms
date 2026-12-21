@@ -30,7 +30,10 @@ module OsparnaCms
       private
 
       def cart_item_params
-        params.require(:cart_item).permit(:variant_id, :quantity, :personalization_text)
+        permitted = params.require(:cart_item).permit(:variant_id, :quantity, :personalization_text, personalization_choices: {})
+        # A plain hash, so it is saved as the picks themselves and not as a wrapped params object.
+        permitted[:personalization_choices] = permitted[:personalization_choices].to_h if permitted.key?(:personalization_choices)
+        permitted
       end
     end
   end

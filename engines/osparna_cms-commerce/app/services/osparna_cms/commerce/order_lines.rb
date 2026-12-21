@@ -13,6 +13,7 @@ module OsparnaCms
           product_name: product.name,
           variant_label: item.variant.label,
           personalization_text: item.personalization_text,
+          personalization_choices: item.personalization_answers,
           quantity: item.quantity,
           unit_price_cents: item.unit_price_cents
         }

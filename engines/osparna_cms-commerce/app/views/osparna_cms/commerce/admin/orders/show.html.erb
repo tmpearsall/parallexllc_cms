@@ -30,7 +30,7 @@
         <tr>
           <td>
             <%= [item.product_name, item.variant_label.presence].compact.join(" - ") %>
-            <% if item.personalization_text.present? %><br><strong>Personalization:</strong> <%= item.personalization_text %><% end %>
+            <% if item.personalization_summary.present? %><br><strong>Personalization:</strong> <%= item.personalization_summary %><% end %>
             <% if item.has_attribute?(:supplier) && item.supplier.present? %><br>From <%= item.supplier %>: <%= OsparnaCms::Commerce::OrderItem::SUPPLIER_STATUSES[item.supplier_status] %><% end %>
           </td>
           <td><%= item.quantity %></td>

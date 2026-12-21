@@ -3,6 +3,7 @@
 require "bigdecimal"
 require "stripe"
 require "osparna_cms/commerce/mail_setup"
+require "osparna_cms/commerce/personalization_summary"
 require "osparna_cms/commerce/engine"
 
 module OsparnaCms

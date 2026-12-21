@@ -48,7 +48,7 @@ module OsparnaCms
         end
 
         def product_params
-          permitted = %i[name brand description price_dollars personalization_enabled active]
+          permitted = %i[name brand description price_dollars personalization personalization_prompt personalization_choices_text active]
           permitted << :try_on_enabled if Product.column_names.include?("try_on_enabled")
           permitted << :category if Product.column_names.include?("category")
           permitted << :supplier if Product.column_names.include?("supplier")

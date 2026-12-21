@@ -9,10 +9,13 @@ module OsparnaCms
       belongs_to :variant
 
       validates :quantity, numericality: { only_integer: true, greater_than: 0 }
-      validate :personalization_required_if_enabled
+      validate :personalization_matches_product
       validate :quantity_in_stock
 
+      include PersonalizationSummary
+
       before_validation :snapshot_unit_price, on: :create
+      before_validation :keep_only_the_products_picks
       after_save { cart.record_activity }
       after_destroy { cart.record_activity }
 
@@ -22,11 +25,32 @@ module OsparnaCms
         self.unit_price_cents ||= variant.effective_price_cents
       end
 
-      def personalization_required_if_enabled
-        return unless variant&.product&.personalization_enabled
-        return if personalization_text.present?
+      # The buyer's picks are kept only for the lists this product has, so nothing else can be slipped in.
+      def keep_only_the_products_picks
+        return unless has_attribute?(:personalization_choices)
 
-        errors.add(:personalization_text, "can't be blank for this product")
+        lists = variant&.product&.personalization_choice_lists || []
+        picks = (personalization_choices || {}).to_h.transform_values { |value| value.to_s.strip }
+        self.personalization_choices = picks.slice(*lists.map { |list| list["name"] }).reject { |_, value| value.empty? }
+      end
+
+      def personalization_matches_product
+        product = variant&.product
+        return unless product
+
+        case product.personalization
+        when "text"
+          errors.add(:personalization_text, "can't be blank for this product") if personalization_text.blank?
+        when "choices"
+          product.personalization_choice_lists.each do |list|
+            pick = personalization_answers[list["name"]]
+            if pick.blank?
+              errors.add(:base, "Choose #{list['name']}.")
+            elsif !Array(list["values"]).include?(pick)
+              errors.add(:base, "#{list['name']} must be one of the choices offered.")
+            end
+          end
+        end
       end
 
       def quantity_in_stock
