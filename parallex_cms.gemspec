@@ -5,8 +5,8 @@ require_relative "lib/parallex_cms/version"
 Gem::Specification.new do |spec|
   spec.name = "parallex_cms"
   spec.version = ParallexCms::VERSION
-  spec.authors = ["tmpOsparna"]
-  spec.email = ["troy@osparna.com"]
+  spec.authors = ["Troy M. Pearsall"]
+  spec.email = ["troy@parallexllc.com"]
 
   spec.summary = "Generates a standalone Rails app (page builder, Stripe, virtual try-on) as its output"
   spec.description = "A CLI that scaffolds a real, ordinary Rails application for a client site -- " \
@@ -14,7 +14,7 @@ Gem::Specification.new do |spec|
     "try-on feature ship as mountable Rails Engines on standard ActiveRecord naming " \
     "conventions, so what comes out is a codebase any Rails developer (including a first-time " \
     "one) can own and deploy independently, with no platform lock-in."
-  spec.homepage = "https://github.com/tmpearsall/parallex_cms"
+  spec.homepage = "https://github.com/tmpearsall/parallexllc_cms"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
   spec.metadata["homepage_uri"] = spec.homepage

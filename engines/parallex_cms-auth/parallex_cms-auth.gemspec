@@ -3,8 +3,8 @@
 Gem::Specification.new do |spec|
   spec.name = "parallex_cms-auth"
   spec.version = "0.1.0"
-  spec.authors = ["tmpOsparna"]
-  spec.email = ["troy@osparna.com"]
+  spec.authors = ["Troy M. Pearsall"]
+  spec.email = ["troy@parallexllc.com"]
 
   spec.summary = "Site-operator authentication Rails Engine for parallex_cms"
   spec.description = "Single-admin (or small-team) sign-in for a generated site's own operator -- " \
@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
     "Devise, no third-party gem), the same pattern proven end-to-end in doayni's own registration " \
     "before being generalized here. Not public registration -- parallex_cms new seeds the first " \
     "admin account from --admin-email; there is no public signup form."
-  spec.homepage = "https://github.com/tmpearsall/parallex_cms"
+  spec.homepage = "https://github.com/tmpearsall/parallexllc_cms"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
