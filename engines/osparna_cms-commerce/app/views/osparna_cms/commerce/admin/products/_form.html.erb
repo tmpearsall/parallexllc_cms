@@ -27,9 +27,11 @@
   <% end %>
   <% if product.new_record? %>
     <h2>First option</h2>
-    <p>One row per color and length people can buy. You can add more after saving.</p>
-    <p><label>Color <%= text_field_tag "option[color]", params.dig(:option, :color) %></label>
-       <label>Length (inches) <%= number_field_tag "option[length_inches]", params.dig(:option, :length_inches), style: "width:5rem" %></label></p>
+    <p>One row per way people can buy it. You can add more after saving. Name the choice yourself, such as Color or Length, then give its value. Leave these blank if there is only one way to buy it.</p>
+    <p><label>Choice name <%= text_field_tag "option[option1_name]", params.dig(:option, :option1_name), placeholder: "Color" %></label>
+       <label>Value <%= text_field_tag "option[option1_value]", params.dig(:option, :option1_value), placeholder: "Black" %></label></p>
+    <p><label>Second choice name <%= text_field_tag "option[option2_name]", params.dig(:option, :option2_name), placeholder: "Length" %></label>
+       <label>Value <%= text_field_tag "option[option2_value]", params.dig(:option, :option2_value), placeholder: "14 in" %></label></p>
     <p><label>Item number (SKU) <%= text_field_tag "option[sku]", params.dig(:option, :sku) %></label>
        <label>How many in stock <%= number_field_tag "option[stock_quantity]", params.dig(:option, :stock_quantity) || 0, min: 0, style: "width:5rem" %></label>
        <label>Price for this option, if different <%= text_field_tag "option[price_dollars]", params.dig(:option, :price_dollars), size: 7, inputmode: "decimal" %></label></p>

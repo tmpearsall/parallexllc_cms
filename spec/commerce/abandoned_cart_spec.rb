@@ -6,7 +6,7 @@ require "erb"
 RSpec.describe "commerce abandoned carts" do
   let(:commerce) { OsparnaCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
-  let(:variant) { product.variants.create!(color: "Black", stock_quantity: 5) }
+  let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
   let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
 
   def cart_with_item(email: "pat@example.test", idle_for: 2.hours)

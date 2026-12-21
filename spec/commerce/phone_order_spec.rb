@@ -6,7 +6,7 @@ require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparn
 RSpec.describe "phone orders and receipts" do
   let(:commerce) { OsparnaCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
-  let(:variant) { product.variants.create!(color: "Black", stock_quantity: 5) }
+  let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
   let(:details) { { customer_name: "Pat Buyer", customer_phone: "555-0100", shipping_line1: "1 Main", shipping_city: "Reston", shipping_state: "VA" } }
 
   def cart_for(variant, quantity = 2)
@@ -41,7 +41,7 @@ RSpec.describe "phone orders and receipts" do
 
   it "marks supplier lines on a phone order as needing ordering" do
     ordered = commerce::Product.create!(name: "Ordered", price_dollars: "50", made_to_order: true, supplier: "Acme")
-    order = commerce::ManualOrder.new(cart_for(ordered.variants.create!(color: "Red")), details, "Check").call
+    order = commerce::ManualOrder.new(cart_for(ordered.variants.create!(options: { "Color" => "Red" })), details, "Check").call
     expect(order.order_items.first.supplier_status).to eq("needs_ordering")
   end
 

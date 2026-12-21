@@ -4,7 +4,7 @@ require "support/commerce_db"
 
 RSpec.describe "commerce cart" do
   let(:product) { OsparnaCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
-  let(:variant) { product.variants.create!(color: "Black", stock_quantity: 3) }
+  let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 3) }
   let(:cart) { OsparnaCms::Commerce::Cart.create! }
 
   it "starts open" do
@@ -13,7 +13,7 @@ RSpec.describe "commerce cart" do
 
   it "adds up the price each line was added at, times its quantity" do
     cart.cart_items.create!(variant: variant, quantity: 2)
-    other = product.variants.create!(color: "Brown", price_dollars: "50", stock_quantity: 5)
+    other = product.variants.create!(options: { "Color" => "Brown" }, price_dollars: "50", stock_quantity: 5)
     cart.cart_items.create!(variant: other, quantity: 1)
     expect(cart.total_cents).to eq(25_000)
   end

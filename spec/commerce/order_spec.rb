@@ -6,7 +6,7 @@ require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparn
 
 RSpec.describe OsparnaCms::Commerce::OrderFromCheckoutSession do
   let(:product) { OsparnaCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
-  let(:variant) { product.variants.create!(color: "Black", stock_quantity: 5) }
+  let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
   let(:cart) { OsparnaCms::Commerce::Cart.create! }
 
   def stripe_session(id: "cs_1", cart_id: cart.id, total: 20_000)

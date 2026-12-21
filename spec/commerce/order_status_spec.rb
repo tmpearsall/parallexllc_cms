@@ -107,7 +107,7 @@ RSpec.describe OsparnaCms::Commerce::Order do
 
     it "does not put stock back" do
       product = commerce::Product.create!(name: "Coaster", price_dollars: "5")
-      variant = product.variants.create!(color: "Blue", stock_quantity: 3)
+      variant = product.variants.create!(options: { "Color" => "Blue" }, stock_quantity: 3)
       order = make_order
       order.order_items.create!(product_name: "Coaster", variant_label: "Blue", quantity: 2, unit_price_cents: 500)
       order.cancel

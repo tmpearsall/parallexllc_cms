@@ -12,8 +12,8 @@ RSpec.describe "supplier ordering and holding a payment" do
   let(:stocked) { commerce::Product.create!(name: "Stock wig", price_dollars: "100") }
   let(:on_demand) { commerce::Product.create!(name: "Ordered wig", price_dollars: "200", made_to_order: true, supplier: "Acme Hair") }
   let(:printed) { commerce::Product.create!(name: "Printed", price_dollars: "10", made_to_order: true) }
-  let(:stock_variant) { stocked.variants.create!(color: "Black", stock_quantity: 5) }
-  let(:demand_variant) { on_demand.variants.create!(color: "Brown") }
+  let(:stock_variant) { stocked.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
+  let(:demand_variant) { on_demand.variants.create!(options: { "Color" => "Brown" }) }
   let(:cart) { commerce::Cart.create! }
 
   def stripe_session(id: "cs_1")

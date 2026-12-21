@@ -1,0 +1,23 @@
+# Upgrade for shops installed before options were free-form. Copies any old color and length into
+# options and leaves the old columns alone. Safe to run twice.
+class AddOptionsToOsparnaCmsCommerceVariants < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    table = :osparna_cms_commerce_variants
+    return if column_exists?(table, :options)
+
+    add_column table, :options, :json, null: false, default: {}
+    return unless column_exists?(table, :color) && column_exists?(table, :length_inches)
+
+    select_rows("SELECT id, color, length_inches FROM #{table}").each do |id, color, length|
+      options = {}
+      options["Color"] = color if color.to_s != ""
+      options["Length"] = "#{length} in" if length.to_s != ""
+      next if options.empty?
+
+      execute("UPDATE #{table} SET options = #{quote(options.to_json)} WHERE id = #{id.to_i}")
+    end
+  end
+
+  # Nothing to undo: on a new shop this column came from the original install.
+  def down; end
+end

@@ -19,8 +19,12 @@ module OsparnaCms
         "category" => "Optional. A shelf to group on, such as Lace front or Toppers.",
         "description" => "Optional.",
         "price" => "Price in dollars for the product, like 129.00. Required on the first row of a product.",
-        "color" => "Optional.",
-        "length_inches" => "Optional whole number.",
+        "option1_name" => "Optional. What this choice is called, in your words: Color, Length, Material, Size.",
+        "option1_value" => "The value for option1_name, such as Black or 14 in.",
+        "option2_name" => "Optional. A second choice.",
+        "option2_value" => "The value for option2_name.",
+        "option3_name" => "Optional. A third choice.",
+        "option3_value" => "The value for option3_name.",
         "option_price" => "Optional. Use only if this option costs different from the product price.",
         "stock" => "How many you have. Whole number, default 0. Ignored for items ordered from a supplier.",
         "order_type" => "stocked (you keep it), supplier (you order it when it sells) or made_here (you make it). Default stocked.",
@@ -50,9 +54,9 @@ module OsparnaCms
       def self.template_csv
         CSV.generate do |csv|
           csv << COLUMNS.keys
-          csv << ["BOB-BLK-12", "Classic bob", "Acme", "Lace front", "Soft, easy to wear.", "129.00", "Black", "12", "", "3", "stocked", "", "yes"]
-          csv << ["BOB-BRN-12", "Classic bob", "", "", "", "", "Brown", "12", "", "2", "stocked", "", "yes"]
-          csv << ["LONG-BLD-20", "Long wave", "Acme", "Toppers", "", "249.00", "Blonde", "20", "", "", "supplier", "Acme Hair", "yes"]
+          csv << ["BOB-BLK-12", "Classic bob", "Acme", "Lace front", "Soft, easy to wear.", "129.00", "Color", "Black", "Length", "12 in", "", "", "", "3", "stocked", "", "yes"]
+          csv << ["BOB-BRN-12", "Classic bob", "", "", "", "", "Color", "Brown", "Length", "12 in", "", "", "", "2", "stocked", "", "yes"]
+          csv << ["LONG-BLD-20", "Long wave", "Acme", "Toppers", "", "249.00", "Color", "Blonde", "Length", "20 in", "", "", "", "", "supplier", "Acme Hair", "yes"]
         end
       end
 
@@ -131,7 +135,11 @@ module OsparnaCms
         return "order_type must be stocked, supplier or made_here." unless ORDER_TYPES.include?(order_type(data))
         return "A supplier name is needed when order_type is supplier." if order_type(data) == "supplier" && data["supplier"].to_s.empty?
         return "stock must be a whole number." unless data["stock"].to_s.empty? || data["stock"].match?(/\A\d+\z/)
-        return "length_inches must be a whole number." unless data["length_inches"].to_s.empty? || data["length_inches"].match?(/\A\d+\z/)
+        (1..Variant::MAX_OPTIONS).each do |i|
+          next if data["option#{i}_name"].to_s.empty? == data["option#{i}_value"].to_s.empty?
+
+          return "option#{i}_name and option#{i}_value must both be filled in, or both left blank."
+        end
         return "active must be yes or no." unless data["active"].to_s.empty? || %w[yes no].include?(data["active"].downcase)
         return "option_price is not a price like 129.00." if data["option_price"].to_s != "" && dollars(data["option_price"]).nil?
 
@@ -179,8 +187,15 @@ module OsparnaCms
 
       def variant_attributes(data, product)
         stock = product.made_to_order ? 0 : data["stock"].to_i
-        { sku: data["sku"], color: data["color"].presence, length_inches: data["length_inches"].presence&.to_i,
+        { sku: data["sku"], options: options_from(data),
           price_cents: data["option_price"].present? ? dollars(data["option_price"]) : nil, stock_quantity: stock }
+      end
+
+      def options_from(data)
+        (1..Variant::MAX_OPTIONS).each_with_object({}) do |i, hash|
+          name = data["option#{i}_name"].to_s
+          hash[name] = data["option#{i}_value"].to_s unless name.empty?
+        end
       end
 
       # Only what is about the option itself. The product's own fields are never touched.

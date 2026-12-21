@@ -8,7 +8,7 @@ require File.expand_path("../../engines/osparna_cms-commerce/app/services/osparn
 RSpec.describe "Shipping address on orders" do
   let(:commerce) { OsparnaCms::Commerce }
   let(:product) { commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
-  let(:variant) { product.variants.create!(color: "Black", stock_quantity: 5) }
+  let(:variant) { product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 5) }
   let(:cart) { commerce::Cart.create! }
   let(:templates) { File.expand_path("../../engines/osparna_cms-commerce/lib/generators/osparna_cms/commerce/templates", __dir__) }
 

@@ -69,7 +69,7 @@ module OsparnaCms
 
         def variants
           Variant.includes(:product).joins(:product).where(osparna_cms_commerce_products: { active: true })
-                 .order("osparna_cms_commerce_products.name", :color, :length_inches)
+                 .order("osparna_cms_commerce_products.name", :id)
         end
 
         def require_columns

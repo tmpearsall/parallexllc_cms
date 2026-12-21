@@ -28,7 +28,8 @@ module OsparnaCms
             "add_contact_to_carts" => "add_contact_to_osparna_cms_commerce_carts",
             "add_supplier_ordering_and_payment_hold" => "add_supplier_ordering_and_payment_hold_to_osparna_cms_commerce",
             "add_category_to_products" => "add_category_to_osparna_cms_commerce_products",
-            "add_phone_orders_and_receipts" => "add_phone_orders_and_receipts_to_osparna_cms_commerce"
+            "add_phone_orders_and_receipts" => "add_phone_orders_and_receipts_to_osparna_cms_commerce",
+            "add_options_to_variants" => "add_options_to_osparna_cms_commerce_variants"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end

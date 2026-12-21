@@ -2,8 +2,9 @@ class CreateOsparnaCmsCommerceVariants < ActiveRecord::Migration[<%= ActiveRecor
   def change
     create_table :osparna_cms_commerce_variants do |t|
       t.references :product, null: false, foreign_key: { to_table: :osparna_cms_commerce_products }
-      t.string :color
-      t.integer :length_inches
+      # What makes this one different from the product's other options, in the shop's own words:
+      # {"Color" => "Black", "Length" => "14 in"}, {"Material" => "PETG"}. Nothing is fixed.
+      t.json :options, null: false, default: {}
       t.integer :price_cents
       t.string :sku
       t.integer :stock_quantity, null: false, default: 0

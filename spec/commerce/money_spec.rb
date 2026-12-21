@@ -61,12 +61,12 @@ RSpec.describe "commerce prices" do
     let(:product) { OsparnaCms::Commerce::Product.create!(name: "Bob wig", price_dollars: "100") }
 
     it "uses the product's price when it has none of its own" do
-      variant = product.variants.create!(color: "Black", stock_quantity: 1)
+      variant = product.variants.create!(options: { "Color" => "Black" }, stock_quantity: 1)
       expect(variant.effective_price_cents).to eq(10_000)
     end
 
     it "uses its own price when it has one" do
-      variant = product.variants.create!(color: "Black", price_dollars: "179", stock_quantity: 1)
+      variant = product.variants.create!(options: { "Color" => "Black" }, price_dollars: "179", stock_quantity: 1)
       expect(variant.effective_price_cents).to eq(17_900)
     end
 
@@ -76,8 +76,8 @@ RSpec.describe "commerce prices" do
     end
 
     it "labels itself from the options it has" do
-      expect(described_class.new(color: "Black", length_inches: 14).label).to eq("Black / 14 in")
-      expect(described_class.new(color: "Black").label).to eq("Black")
+      expect(described_class.new(options: { "Color" => "Black", "Length" => "14 in" }).label).to eq("Black / 14 in")
+      expect(described_class.new(options: { "Color" => "Black" }).label).to eq("Black")
       expect(described_class.new.label).to be_nil
     end
 

@@ -44,7 +44,7 @@ module OsparnaCms
           say "  3. Add products, options and photos at /shop/admin/products (needs the auth engine's login),"
           say "     or from the Rails console or a seed:"
           say "       p = OsparnaCms::Commerce::Product.create!(name: \"...\", base_price_cents: 9900)"
-          say "       p.variants.create!(color: \"...\", length_inches: 18, stock_quantity: 5)"
+          say "       p.variants.create!(options: { \"Color\" => \"...\" }, stock_quantity: 5)"
           say "  4. Visit /shop\n\n"
         end
       end

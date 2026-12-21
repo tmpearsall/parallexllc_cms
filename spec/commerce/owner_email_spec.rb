@@ -220,7 +220,7 @@ RSpec.describe "Emails to the shop owner" do
 
   describe "a paid order" do
     let(:product) { commerce::Product.create!(name: "Coaster", price_dollars: "12") }
-    let(:variant) { product.variants.create!(color: "Blue", stock_quantity: 5) }
+    let(:variant) { product.variants.create!(options: { "Color" => "Blue" }, stock_quantity: 5) }
     let(:cart) { commerce::Cart.create! }
 
     before do

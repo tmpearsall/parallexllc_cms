@@ -39,7 +39,7 @@ module OsparnaCms
         end
 
         def variant_params
-          params.require(:variant).permit(:color, :length_inches, :price_dollars, :sku, :stock_quantity)
+          params.require(:variant).permit(*Variant::OPTION_FIELDS, :price_dollars, :sku, :stock_quantity)
         end
       end
     end

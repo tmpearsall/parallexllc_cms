@@ -58,7 +58,7 @@ module OsparnaCms
 
         # The first option on the new-product form. Anything left blank falls back to a bare, 0-stock option.
         def first_option_params
-          option = params.fetch(:option, {}).permit(:color, :length_inches, :sku, :stock_quantity, :price_dollars)
+          option = params.fetch(:option, {}).permit(*Variant::OPTION_FIELDS, :sku, :stock_quantity, :price_dollars)
           option[:stock_quantity] = option[:stock_quantity].presence || 0
           option
         end
