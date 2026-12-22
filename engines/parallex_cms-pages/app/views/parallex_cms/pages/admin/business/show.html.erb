@@ -1,0 +1,42 @@
+<% content_for(:title) { "Business details" } %>
+<main class="pages-admin">
+  <p><%= link_to "Pages", admin_pages_path %></p>
+  <h1>Business details</h1>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if @setting.errors.any? %>
+    <div role="alert"><ul><% @setting.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div>
+  <% end %>
+  <p>These show on every page: your phone number at the top, and your address and hours at the bottom. Search engines read them too, which helps people nearby find you.</p>
+
+  <%= form_with model: @setting, url: admin_business_path, method: :patch, scope: :setting do |f| %>
+    <p><%= f.label :business_name, "Business name" %><br><%= f.text_field :business_name, size: 40, maxlength: 120 %></p>
+    <p><%= f.label :business_type, "What kind of business" %><br>
+       <%= f.select :business_type, ParallexCms::Pages::Setting::BUSINESS_TYPES.map { |key, label| [label, key] }, selected: @setting.business_type || "LocalBusiness" %></p>
+    <p><%= f.label :phone, "Phone number" %><br><%= f.telephone_field :phone, size: 20, maxlength: 40 %></p>
+
+    <h2>Address</h2>
+    <p><%= f.label :street, "Street" %><br><%= f.text_field :street, size: 40 %></p>
+    <p><%= f.label :city, "City" %><br><%= f.text_field :city, size: 30 %>
+       <%= f.label :region, "State" %> <%= f.text_field :region, size: 4, maxlength: 20 %>
+       <%= f.label :postal_code, "ZIP" %> <%= f.text_field :postal_code, size: 10, maxlength: 20 %></p>
+    <p><%= f.label :area_served, "Where your customers come from (optional, for example: Leesburg, Loudoun County and Northern Virginia)" %><br>
+       <%= f.text_field :area_served, size: 60 %></p>
+
+    <h2>Hours</h2>
+    <p>Leave both times empty for a day you are closed.</p>
+    <table>
+      <% ParallexCms::Pages::Setting::DAYS.each do |key, label, _| %>
+        <tr>
+          <th scope="row"><%= label %></th>
+          <td><%= f.label :"hours_#{key}_opens", "Opens", class: "visually-hidden" %> <%= f.time_field :"hours_#{key}_opens" %></td>
+          <td>to</td>
+          <td><%= f.label :"hours_#{key}_closes", "Closes", class: "visually-hidden" %> <%= f.time_field :"hours_#{key}_closes" %></td>
+        </tr>
+      <% end %>
+    </table>
+    <p><%= f.label :hours_note, "A line about hours (optional, for example: Fittings by appointment. Please call first.)" %><br>
+       <%= f.text_field :hours_note, size: 60 %></p>
+
+    <p><%= f.submit "Save" %></p>
+  <% end %>
+</main>

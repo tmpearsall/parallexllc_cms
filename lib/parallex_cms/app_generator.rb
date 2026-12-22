@@ -194,10 +194,17 @@ module ParallexCms
             <%# Base org-level structured data, every page. Per-page views add their own
                 @type (Article, BlogPosting, Product, LocalBusiness, ...) via `content_for
                 :jsonld` -- see [[oluwadi show_blog.html.erb]] for the pattern to copy. %>
-            <%= tag.script type: "application/ld+json" do %>
-              <%= raw({ "@context": "https://schema.org", "@type": "Organization",
-                        name: "#{@app_name.tr('_', ' ').capitalize}", url: "https://#{@domain}",
-                        description: description }.to_json) %>
+            <%# When the owner has saved business details (pages engine), search engines get the local
+                business, with its address and hours, in place of the plain organization. %>
+            <% local_business = respond_to?(:parallex_local_business_jsonld) ? parallex_local_business_jsonld : nil %>
+            <% if local_business %>
+              <%= local_business %>
+            <% else %>
+              <%= tag.script type: "application/ld+json" do %>
+                <%= raw({ "@context": "https://schema.org", "@type": "Organization",
+                          name: "#{@app_name.tr('_', ' ').capitalize}", url: "https://#{@domain}",
+                          description: description }.to_json) %>
+              <% end %>
             <% end %>
             <%= yield(:jsonld) if content_for?(:jsonld) %>
 

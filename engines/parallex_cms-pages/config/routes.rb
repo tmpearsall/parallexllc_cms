@@ -12,6 +12,7 @@ ParallexCms::Pages::Engine.routes.draw do
       end
     end
     resource :settings, only: %i[show update]
+    resource :business, only: %i[show update], controller: "business"
     resources :redirects, except: :show
     resources :media, only: %i[index create update destroy]
   end

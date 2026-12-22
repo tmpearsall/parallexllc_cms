@@ -1,0 +1,16 @@
+# The business's address, phone and opening hours, kept on the one row of site-wide settings. They are shown
+# on every page and given to search engines as local-business data. Safe to run twice.
+class AddBusinessDetailsToParallexCmsPages < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    table = :parallex_cms_pages_settings
+    {
+      business_name: :string, business_type: :string, phone: :string,
+      street: :string, city: :string, region: :string, postal_code: :string,
+      hours_note: :string, area_served: :string
+    }.each { |column, type| add_column table, column, type unless column_exists?(table, column) }
+    # Opening hours by day: { "mon" => { "opens" => "10:00", "closes" => "18:00" } }. A day that is missing is closed.
+    add_column table, :hours, :json, null: false, default: {} unless column_exists?(table, :hours)
+  end
+
+  def down; end
+end

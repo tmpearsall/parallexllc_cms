@@ -35,7 +35,10 @@ module ParallexCms
 
       # The menu helper is usable from the host app's own layout.
       initializer "parallex_cms_pages.menu_helper" do
-        ActiveSupport.on_load(:action_view) { include ParallexCms::Pages::MenuHelper }
+        ActiveSupport.on_load(:action_view) do
+          include ParallexCms::Pages::MenuHelper
+          include ParallexCms::Pages::BusinessHelper
+        end
       end
     end
   end

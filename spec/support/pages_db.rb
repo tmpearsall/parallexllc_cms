@@ -14,6 +14,8 @@ ActiveRecord::Migration.verbose = false
 source = ERB.new(File.read(File.join(engine_root, "lib/generators/parallex_cms/pages/templates/create_pages.rb.tt"))).result
 Object.class_eval(source)
 CreateParallexCmsPagesPages.new.change
+Object.class_eval(ERB.new(File.read(File.join(engine_root, "lib/generators/parallex_cms/pages/templates/add_business_details.rb.tt"))).result)
+AddBusinessDetailsToParallexCmsPages.new.up
 
 require "action_view"
 require "parallex_cms/pages/coming_soon"
@@ -35,6 +37,7 @@ module ParallexCms
   end
 end
 require File.join(engine_root, "app/helpers/parallex_cms/pages/menu_helper.rb")
+require File.join(engine_root, "app/helpers/parallex_cms/pages/business_helper.rb")
 
 RSpec.configure do |config|
   config.around do |example|
