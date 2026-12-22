@@ -1,0 +1,43 @@
+<% content_for(:title) { "Request a visit" } %>
+<% phone = ParallexCms::Booking::OwnerNotifier.shop_phone %>
+<h1>Request a visit</h1>
+<p>Leave your name and a phone number. We will call you to find a time that suits you. There is no charge and no obligation.</p>
+<% if phone.present? %>
+  <p>Would you rather talk now? Call <%= link_to phone, "tel:#{phone.gsub(/[^0-9+]/, '')}" %>.</p>
+<% end %>
+
+<% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+<% if @visit_request.errors.any? %>
+  <div role="alert">
+    <p>Please fix this and send it again:</p>
+    <ul>
+      <% @visit_request.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @visit_request, scope: :visit_request, url: visit_path, method: :post do |f| %>
+  <p><%= f.label :name, "Your name" %><br>
+     <%= f.text_field :name, required: true, maxlength: 120, autocomplete: "name" %></p>
+
+  <p><%= f.label :phone, "Phone number (the best one to call)" %><br>
+     <%= f.telephone_field :phone, maxlength: 40, autocomplete: "tel" %></p>
+
+  <p><%= f.label :email, "Email (only if you would rather we write)" %><br>
+     <%= f.email_field :email, maxlength: 200, autocomplete: "email" %></p>
+
+  <p><%= f.label :best_times, "When is a good time to call you?" %><br>
+     <%= f.text_field :best_times, maxlength: 200, placeholder: "For example: weekday mornings" %></p>
+
+  <p><%= f.label :notes, "Anything you would like us to know? (optional)" %><br>
+     <small>You never have to tell us why you are coming.</small><br>
+     <%= f.text_area :notes, rows: 4, maxlength: 4000 %></p>
+
+  <%# Hidden from people. A script that fills in every box fills this one too. %>
+  <div style="position: absolute; left: -10000px;" aria-hidden="true">
+    <%= label_tag :website, "Leave this empty" %>
+    <%= text_field_tag :website, nil, tabindex: -1, autocomplete: "off" %>
+  </div>
+
+  <p><%= f.submit "Send request" %></p>
+<% end %>

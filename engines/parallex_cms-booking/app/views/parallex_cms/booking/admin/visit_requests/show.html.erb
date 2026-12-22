@@ -1,0 +1,32 @@
+<% content_for(:title) { "Visit request ##{@visit_request.id}" } %>
+<main>
+  <p><%= link_to "All visit requests", admin_visit_requests_path %></p>
+  <h1>Visit request #<%= @visit_request.id %> -- <%= @visit_request.status_label %></h1>
+
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if @visit_request.errors.any? %><p role="alert"><%= @visit_request.errors.full_messages.to_sentence %></p><% end %>
+
+  <p>Received <%= @visit_request.created_at.strftime("%b %-d, %Y at %-l:%M %p %Z") %></p>
+
+  <h2>Who</h2>
+  <p>
+    <strong><%= @visit_request.name %></strong><br>
+    Phone: <%= @visit_request.phone.presence || "not given" %><br>
+    Email: <%= @visit_request.email.presence || "not given" %><br>
+    Good time to call: <%= @visit_request.best_times.presence || "not said" %>
+  </p>
+
+  <% if @visit_request.notes.present? %>
+    <h2>What they chose to tell us</h2>
+    <%= simple_format(h(@visit_request.notes)) %>
+  <% end %>
+
+  <h2>Your side</h2>
+  <%= form_with url: admin_visit_request_path(@visit_request), method: :patch, scope: :visit_request do |f| %>
+    <p><%= f.label :status, "Status" %><br>
+       <%= f.select :status, ParallexCms::Booking::VisitRequest::STATUS_LABELS.map { |key, label| [label, key] }, selected: @visit_request.status %></p>
+    <p><%= f.label :owner_note, "Private note, such as the time you agreed (the customer never sees this)" %><br>
+       <%= f.text_area :owner_note, rows: 4, maxlength: 4000, value: params.dig(:visit_request, :owner_note) || @visit_request.owner_note %></p>
+    <p><%= f.submit "Save" %></p>
+  <% end %>
+</main>

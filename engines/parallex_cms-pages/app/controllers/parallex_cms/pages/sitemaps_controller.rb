@@ -15,6 +15,7 @@ module ParallexCms
           Disallow: /admin
           Disallow: /shop/admin
           Disallow: /blog/admin
+          Disallow: /booking/admin
           Disallow: /shop/cart
           Disallow: /shop/checkout
 

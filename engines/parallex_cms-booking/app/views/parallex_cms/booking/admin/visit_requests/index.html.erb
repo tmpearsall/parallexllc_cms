@@ -1,0 +1,37 @@
+<% content_for(:title) { "Visit requests" } %>
+<main>
+  <h1>Visit requests</h1>
+
+  <p>
+    <% { "open" => "Open", "done" => "Done", "cancelled" => "Cancelled", "all" => "All" }.each_with_index do |(key, label), i| %>
+      <%= "|" if i.positive? %>
+      <% text = "#{label} (#{@counts[key]})" %>
+      <% if key == @filter %><strong><%= text %></strong><% else %><%= link_to text, admin_visit_requests_path(show: key) %><% end %>
+    <% end %>
+  </p>
+
+  <% if @visit_requests.empty? %>
+    <p><%= @filter == "open" ? "No open requests right now." : "No requests here." %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr><th>Request</th><th>Received</th><th>Name</th><th>Phone</th><th>Email</th><th>Good time to call</th><th>Note?</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% @visit_requests.each do |request| %>
+          <tr>
+            <td><%= link_to "##{request.id}", admin_visit_request_path(request) %></td>
+            <td><%= request.created_at.strftime("%b %-d, %Y") %></td>
+            <td><%= request.name %></td>
+            <td><%= request.phone %></td>
+            <td><%= request.email %></td>
+            <td><%= request.best_times %></td>
+            <td><%= "yes" if request.notes.present? %></td>
+            <td><%= request.status_label %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @visit_requests.size == 200 %><p>Showing the newest 200 requests.</p><% end %>
+  <% end %>
+</main>

@@ -1,0 +1,12 @@
+<% content_for(:title) { "Request received" } %>
+<% shop_phone = ParallexCms::Booking::OwnerNotifier.shop_phone %>
+<h1>Thank you</h1>
+<% if @phone.present? %>
+  <p>We will call you at <strong><%= @phone %></strong> soon.</p>
+<% else %>
+  <p>We will get back to you soon.</p>
+<% end %>
+<% if shop_phone.present? %>
+  <p>If you would like to talk sooner, call <%= link_to shop_phone, "tel:#{shop_phone.gsub(/[^0-9+]/, '')}" %>.</p>
+<% end %>
+<p><%= link_to "Back to the home page", "/" %></p>

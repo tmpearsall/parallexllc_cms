@@ -1,0 +1,26 @@
+# Someone asking the shop to call them to set up a visit. Safe to run twice.
+class CreateParallexCmsBookingVisitRequests < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    return if table_exists?(:parallex_cms_booking_visit_requests)
+
+    create_table :parallex_cms_booking_visit_requests do |t|
+      t.string :name, null: false
+      t.string :phone
+      t.string :email
+      # In their own words: "Weekday mornings".
+      t.string :best_times
+      # What they chose to tell us. Never put in email.
+      t.text :notes
+      # 0 new, 1 called back, 2 visit booked, 3 done, 4 cancelled.
+      t.integer :status, null: false, default: 0
+      # The owner's private note.
+      t.text :owner_note
+      t.timestamps
+    end
+    add_index :parallex_cms_booking_visit_requests, :status
+  end
+
+  def down
+    drop_table :parallex_cms_booking_visit_requests, if_exists: true
+  end
+end

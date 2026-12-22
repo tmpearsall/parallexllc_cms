@@ -1,0 +1,13 @@
+Someone would like a call to set up a visit.
+
+Name: <%= @visit_request.name %>
+Phone: <%= @visit_request.phone.presence || "not given" %>
+Email: <%= @visit_request.email.presence || "not given" %>
+Good time to call: <%= @visit_request.best_times.presence || "not said" %>
+<% if @visit_request.notes.present? %>
+
+They left a note. It is not put in email. You can read it in the admin.
+<% end %>
+
+Call them back, then mark it here:
+<%= @admin_url %>

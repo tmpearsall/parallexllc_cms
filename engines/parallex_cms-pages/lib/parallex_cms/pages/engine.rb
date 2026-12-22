@@ -23,6 +23,9 @@ module ParallexCms
             [["/blog", nil]] + ParallexCms::Posts::Post.published.map { |post| ["/blog/#{post.slug}", post.updated_at] }
           end
         end
+        if defined?(ParallexCms::Booking::VisitRequest)
+          ParallexCms::Pages::Sitemap.add_source { [["/booking", nil]] }
+        end
         if defined?(ParallexCms::Commerce::Product)
           ParallexCms::Pages::Sitemap.add_source do
             [["/shop", nil]] + ParallexCms::Commerce::Product.active.map { |product| ["/shop/products/#{product.id}", product.updated_at] }
