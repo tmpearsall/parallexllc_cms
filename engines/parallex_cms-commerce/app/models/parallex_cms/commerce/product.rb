@@ -44,6 +44,10 @@ module ParallexCms
       validate :lead_days_in_order
       validate :supply_is_known_and_complete
       before_validation :tidy_personalization
+      before_validation :tidy_seo_text
+      validates :meta_title, length: { maximum: 120 }, if: -> { has_attribute?(:meta_title) }
+      validates :meta_description, length: { maximum: 320 }, if: -> { has_attribute?(:meta_description) }
+      validates :photo_alt, length: { maximum: 160 }, if: -> { has_attribute?(:photo_alt) }
       validate :personalization_is_known_and_complete
       after_save { @supply_requested = nil }
 
@@ -77,6 +81,9 @@ module ParallexCms
       end
 
       def tags_text = Array(tags).join(", ")
+
+      # What search engines read for this product (see ProductSeo).
+      def seo(site_name: nil) = ProductSeo.new(self, site_name: site_name)
 
       def tags_text=(text)
         self.tags = text.to_s.split(/[,;\n]/).map(&:squish).reject(&:empty?).map { |t| t.first(40) }.uniq.first(20)
@@ -270,6 +277,12 @@ module ParallexCms
           errors.add(:supply, "must be stocked, supplier or made_to_order")
         elsif @supply_requested == "supplier" && supplier.to_s.strip.empty?
           errors.add(:supplier, "needs a name when you order this from a supplier")
+        end
+      end
+
+      def tidy_seo_text
+        %i[meta_title meta_description photo_alt].each do |column|
+          self[column] = self[column].to_s.squish.presence if has_attribute?(column)
         end
       end
     end

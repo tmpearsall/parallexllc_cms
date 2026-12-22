@@ -1,3 +1,14 @@
+<% shop_name = ParallexCms::Commerce::ShopSetting.shop_name %>
+<% seo = @product.seo(site_name: shop_name) %>
+<% photo_urls = @product.photos.map { |photo| request.base_url + Rails.application.routes.url_helpers.rails_blob_path(photo, only_path: true) } %>
+<% rated = @product.respond_to?(:reviews) && @reviews.any? %>
+<% content_for(:title) { seo.title } %>
+<% content_for(:description) { seo.description } %>
+<% content_for(:image) { photo_urls.first } if photo_urls.any? %>
+<% content_for(:jsonld) do %>
+  <script type="application/ld+json"><%= raw seo.json_ld_text(url: request.base_url + request.path, image_urls: photo_urls,
+       rating: (@product.reviews.average_rating if rated), review_count: (@reviews.size if rated).to_i) %></script>
+<% end %>
 <div id="product-app" data-cart-items-path="<%= cart_items_path %>">
   <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
   <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
@@ -5,8 +16,8 @@
   <p><%= number_to_currency(@product.base_price_cents / 100.0) %></p>
 
   <div id="productPhotos">
-    <% @product.photos.each do |photo| %>
-      <%= image_tag Rails.application.routes.url_helpers.rails_blob_path(photo, only_path: true), alt: @product.name %>
+    <% @product.photos.each_with_index do |photo, index| %>
+      <%= image_tag Rails.application.routes.url_helpers.rails_blob_path(photo, only_path: true), alt: seo.photo_alt(index) %>
     <% end %>
   </div>
 
@@ -59,8 +70,6 @@
       <% if @reviews.any? %>
         <% average = @product.reviews.average_rating %>
         <p><%= average %> out of 5, from <%= pluralize(@reviews.size, "review") %></p>
-        <script type="application/ld+json"><%= raw({ "@context" => "https://schema.org", "@type" => "Product", "name" => @product.name,
-          "aggregateRating" => { "@type" => "AggregateRating", "ratingValue" => average, "reviewCount" => @reviews.size } }.to_json.gsub("<", "\\u003c")) %></script>
         <% @reviews.each do |review| %>
           <article>
             <p><strong><%= review.name %></strong> &mdash; <span aria-label="<%= review.rating %> out of 5 stars"><%= "★" * review.rating %><%= "☆" * (5 - review.rating) %></span><%= " (bought it here)" if review.verified %></p>

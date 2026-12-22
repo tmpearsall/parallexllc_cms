@@ -1,0 +1,12 @@
+# Search-result title and description for each product, and the words describing its photos.
+# All three are optional: blank falls back to the product's own name, brand and description.
+# Safe to run twice, and safe on a shop that already has them.
+class AddSeoToParallexCmsCommerceProducts < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    { meta_title: :string, meta_description: :string, photo_alt: :string }.each do |column, type|
+      add_column :parallex_cms_commerce_products, column, type unless column_exists?(:parallex_cms_commerce_products, column)
+    end
+  end
+
+  def down; end
+end

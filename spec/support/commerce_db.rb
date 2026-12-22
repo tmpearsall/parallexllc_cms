@@ -40,10 +40,13 @@ end
 Object.class_eval(ERB.new(File.read(File.join(templates, "add_store_features.rb.tt"))).result)
 Object.class_eval(ERB.new(File.read(File.join(templates, "add_api_keys.rb.tt"))).result)
 AddStoreFeaturesToParallexCmsCommerce.new.up
+Object.class_eval(ERB.new(File.read(File.join(templates, "add_seo_to_products.rb.tt"))).result)
+AddSeoToParallexCmsCommerceProducts.new.up
 
 models = File.join(engine_root, "app/models/parallex_cms/commerce")
 require File.join(models, "application_record.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/pricing.rb")
+require File.join(engine_root, "app/services/parallex_cms/commerce/product_seo.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/pirate_ship_export.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/tracking_import.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/refunder.rb")

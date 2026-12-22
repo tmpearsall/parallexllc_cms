@@ -14,6 +14,14 @@
   <p><%= f.label :price_dollars, "Price (dollars)" %><br><%= f.text_field :price_dollars, inputmode: "decimal" %></p>
   <p><%= f.label :photos, "Add photos" %><br><%= f.file_field :photos, multiple: true, accept: "image/*" %></p>
   <p><label><%= f.check_box :active %> Show in the shop</label></p>
+  <% if f.object.has_attribute?(:meta_title) %>
+    <details>
+      <summary>How it looks in search results (optional)</summary>
+      <p><%= f.label :meta_title, "Title in search results (blank uses the name and brand; about 60 letters shows in full)" %><br><%= f.text_field :meta_title, size: 60, maxlength: 120 %></p>
+      <p><%= f.label :meta_description, "One or two plain sentences for search results (blank uses the start of the description; about 155 letters shows in full)" %><br><%= f.text_area :meta_description, rows: 3, cols: 60, maxlength: 320 %></p>
+      <p><%= f.label :photo_alt, "Say what the photo shows, for people who cannot see it and for search (for example: Short gray wig on a model, front view)" %><br><%= f.text_field :photo_alt, size: 60, maxlength: 160 %></p>
+    </details>
+  <% end %>
   <% if product.has_attribute?(:package_profile_id) %>
     <fieldset>
       <legend>Shipping</legend>
