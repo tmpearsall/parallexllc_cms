@@ -50,6 +50,7 @@ module ParallexCms
       validates :meta_description, length: { maximum: 320 }, if: -> { has_attribute?(:meta_description) }
       validates :photo_alt, length: { maximum: 160 }, if: -> { has_attribute?(:photo_alt) }
       validate :personalization_is_known_and_complete
+      validate :materials_are_sensible
       after_save { @supply_requested = nil }
 
       scope :active, -> { where(active: true) }
@@ -153,10 +154,71 @@ module ParallexCms
 
       # The lists a buyer picks from: [{"name" => "Base color", "values" => ["Tan", "Brown"]}]. Empty unless
       # personalization is "choices".
-      def personalization_choice_lists
+      # When the buyer has picked a material, a color list that does not name its own material is narrowed to
+      # the colors the shop has mapped to that material.
+      def personalization_choice_lists(material: nil)
         return [] unless %w[choices both].include?(personalization) && has_attribute?(:personalization_choices)
 
-        Array(personalization_choices).map { |list| with_palette(list) }
+        Array(personalization_choices).map { |list| with_palette(list, material) }
+      end
+
+      # The materials this product is offered in, as the owner set them: [{"name" => "PETG", "note" => "..."}].
+      def material_options
+        return [] unless has_attribute?(:materials_offered)
+
+        Array(materials_offered).filter_map do |item|
+          name = item["name"].to_s.squish
+          { "name" => name, "note" => item["note"].to_s.squish } unless name.empty?
+        end
+      end
+
+      def material_names
+        material_options.map { |item| item["name"] }
+      end
+
+      def offers_materials?
+        material_options.any?
+      end
+
+      # More than one, so the buyer has to pick. A single material is simply recorded.
+      def chooses_material?
+        material_options.size > 1
+      end
+
+      # The material's name as the owner wrote it, or nil when it is not one this product offers. A product
+      # with a single material always answers with it.
+      def material_for(name)
+        return material_names.first if material_names.size == 1
+
+        material_names.find { |candidate| candidate.casecmp?(name.to_s.squish) }
+      end
+
+      # "PLA: Best for indoors", one per line, for the owner's form.
+      def materials_text
+        material_options.map { |item| item["note"].empty? ? item["name"] : "#{item['name']}: #{item['note']}" }.join("\n")
+      end
+
+      def materials_text=(text)
+        return unless has_attribute?(:materials_offered)
+
+        seen = []
+        self.materials_offered = text.to_s.split(/\r?\n/).filter_map do |line|
+          name, note = line.split(":", 2).map { |part| part.to_s.squish }
+          next if name.blank? || seen.include?(name.downcase)
+
+          seen << name.downcase
+          { "name" => name, "note" => note.to_s }
+        end
+      end
+
+      # The picks that are special order for the chosen material, as "Base color: Navy". Special order means
+      # the shop has to order the filament in, so the job becomes a quote instead of an add to cart.
+      def special_order_picks(picks, material)
+        picks = (picks || {}).to_h
+        personalization_choice_lists(material: material).filter_map do |list|
+          pick = picks[list["name"]]
+          "#{list['name']}: #{pick}" if pick.present? && Array(list["special"]).include?(pick)
+        end
       end
 
       # The same lists as the shop owner types them, one per line: "Base color: Tan | Brown | Black".
@@ -253,16 +315,29 @@ module ParallexCms
       # A list that says `@palette` (or `@palette:Woods`) stands for the shop's colors. Its values are looked up
       # when the buyer sees it, so a color added or switched off in the palette shows on every product at once.
       # The swatches are the color for each name, so the page can draw them.
-      def with_palette(list)
+      def with_palette(list, material = nil)
         values = Array(list["values"])
         return list unless values.size == 1 && PaletteColor.token?(values.first)
 
-        colors = PaletteColor.for_token(values.first)
-        _group, source = PaletteColor.token_parts(values.first)
+        group, source = PaletteColor.token_parts(values.first)
+        source ||= material.presence
+        token = "@palette#{":#{group}" if group}#{"/#{source}" if source}"
+        colors = PaletteColor.for_token(token)
         expanded = list.merge("values" => colors.map(&:name),
                               "swatches" => colors.to_h { |color| [color.name, source ? color.shade_for(source) : color.hex] })
         special = source ? colors.select { |color| color.availability_in(source) == "special" }.map(&:name) : []
         special.any? ? expanded.merge("special" => special) : expanded
+      end
+
+      MAX_MATERIALS = 8
+
+      def materials_are_sensible
+        return unless has_attribute?(:materials_offered)
+
+        items = material_options
+        errors.add(:materials_offered, "can list at most #{MAX_MATERIALS} materials") if items.size > MAX_MATERIALS
+        errors.add(:materials_offered, "need a name of 40 letters or fewer") if items.any? { |item| item["name"].length > 40 }
+        errors.add(:materials_offered, "can have a note of 300 letters or fewer") if items.any? { |item| item["note"].length > 300 }
       end
 
       def check_choice_lists(lists)

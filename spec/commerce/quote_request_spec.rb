@@ -7,14 +7,14 @@ RSpec.describe ParallexCms::Commerce::QuoteRequest do
   let(:templates) { File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__) }
 
   def valid_attributes(**extra)
-    { name: "Pat Buyer", email: "pat@example.test", item: "Coasters with our logo" }.merge(extra)
+    { name: "Pat Buyer", email: "pat@example.test", phone: "703-555-0142", item: "Coasters with our logo" }.merge(extra)
   end
 
   def build(**extra)
     described_class.new(valid_attributes(**extra))
   end
 
-  it "saves with only a name, an email and what is wanted, and starts as New" do
+  it "saves with only a name, an email, a phone number and what is wanted, and starts as New" do
     request = described_class.create!(valid_attributes)
     expect(request).to be_received
     expect(request.status_label).to eq("New")
@@ -104,6 +104,7 @@ RSpec.describe ParallexCms::Commerce::QuoteRequest do
       source = ERB.new(File.read(File.join(templates, "add_quote_requests.rb.tt"))).result
       Object.class_eval(source) unless Object.const_defined?(:AddQuoteRequestsToParallexCmsCommerce)
       2.times { AddQuoteRequestsToParallexCmsCommerce.new.up }
+      2.times { AddMaterialsAndQuoteContactToParallexCmsCommerce.new.up }
       described_class.reset_column_information
 
       upgraded = ActiveRecord::Base.connection.columns(:parallex_cms_commerce_quote_requests)

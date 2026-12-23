@@ -144,8 +144,10 @@ RSpec.describe "the shop's color palette" do
         expect(make("Color: @palette/PLA", name: "On the shelf").personalization_choice_lists.first).not_to have_key("special")
       end
 
-      it "lets a buyer pick a special-order color" do
-        expect(line(make("Color: @palette/ASA"), { "Color" => "Navy" })).to be_valid
+      it "keeps a special-order color out of the cart, because it becomes a quote" do
+        item = line(make("Color: @palette/ASA"), { "Color" => "Navy" })
+        expect(item).not_to be_valid
+        expect(item.errors.full_messages.join).to include("special order")
       end
     end
 

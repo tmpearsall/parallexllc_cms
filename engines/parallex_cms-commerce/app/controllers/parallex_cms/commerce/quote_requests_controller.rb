@@ -11,8 +11,9 @@ module ParallexCms
       # A shop that has not run the upgrade has no table for these yet, so the page does not exist.
       before_action { head :not_found unless QuoteRequest.table_exists? }
 
+      # A link from a product page can fill in the item, material and colors the buyer had picked.
       def new
-        @quote_request = QuoteRequest.new
+        @quote_request = QuoteRequest.new(prefill_params)
       end
 
       def create
@@ -37,8 +38,13 @@ module ParallexCms
       private
 
       def quote_params
-        params.require(:quote_request)
-              .permit(:name, :email, :organization, :item, :quantity, :color_count, :colors, :needed_by, :details)
+        params.require(:quote_request).permit(*QuoteRequest.fields_for(QuoteRequest::FIELDS))
+      end
+
+      def prefill_params
+        return {} unless params[:quote_request].respond_to?(:permit)
+
+        params[:quote_request].permit(*QuoteRequest.fields_for(QuoteRequest::PREFILL)).to_h
       end
     end
   end

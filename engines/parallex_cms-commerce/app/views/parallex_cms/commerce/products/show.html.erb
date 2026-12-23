@@ -29,8 +29,31 @@
   <% if !@product.purchasable? %>
     <p><%= link_to "Buy it here", @product.external_url, rel: "noopener", target: "_blank", class: "button" %></p>
   <% else %>
+  <% chosen_material = @product.offers_materials? ? @product.material_for(params[:material]) : nil %>
+  <% if @product.chooses_material? && chosen_material.nil? %>
+    <%= form_with url: product_path(@product), method: :get, local: true do %>
+      <fieldset class="material-choice">
+        <legend>Material</legend>
+        <% @product.material_options.each do |option| %>
+          <label class="material-choice__option">
+            <%= radio_button_tag :material, option["name"], false, required: true, id: "material_#{option['name'].parameterize}" %>
+            <strong><%= option["name"] %></strong><%= " - #{option['note']}" if option["note"].present? %>
+          </label>
+        <% end %>
+      </fieldset>
+      <%= submit_tag "Continue", name: nil %>
+    <% end %>
+  <% else %>
   <%= form_with url: cart_items_path, method: :post, scope: :cart_item, local: true do |f| %>
     <%= f.hidden_field :variant_id, value: nil, id: "variantIdField" %>
+
+    <% if chosen_material %>
+      <p>Material: <strong><%= chosen_material %></strong>
+        <%= link_to("Change", product_path(@product)) if @product.chooses_material? %><br>
+        <% note = @product.material_options.find { |option| option["name"] == chosen_material }&.dig("note") %>
+        <% if note.present? %><small><%= note %></small><% end %></p>
+      <%= hidden_field_tag "cart_item[personalization_choices][Material]", chosen_material, id: nil %>
+    <% end %>
 
     <% if @product.variants.any? %>
       <label>
@@ -50,7 +73,7 @@
         <%= @product.personalization_label %> <%= f.text_field :personalization_text, required: true %>
       </label>
     <% end %>
-    <% @product.personalization_choice_lists.each do |list| %>
+    <% @product.personalization_choice_lists(material: chosen_material).each do |list| %>
       <% if list["swatches"].present? %>
         <fieldset class="color-choice">
           <legend><%= list["name"] %></legend>
@@ -74,6 +97,11 @@
     <label>Quantity <%= f.number_field :quantity, value: 1, min: 1 %></label>
 
     <%= f.submit "Add to Cart" %>
+  <% end %>
+  <% end %>
+  <% if ParallexCms::Commerce::QuoteRequest.table_exists? %>
+    <p><small>More than two colors, a special order, or something not listed?
+      <%= link_to "Request a quote", quote_path(quote_request: { item: @product.name, product_id: @product.id, material: chosen_material }.compact) %>.</small></p>
   <% end %>
   <% end %>
 

@@ -56,6 +56,7 @@ module ParallexCms
           permitted << :supply
           permitted.push(:package_profile_id, :product_type, :weight_oz, :taxable, :external_url, :tags_text, :download) if Product.column_names.include?("package_profile_id")
           permitted << :category_path if Product.column_names.include?("category")
+          permitted << :materials_text if Product.column_names.include?("materials_offered")
           permitted.push(:lead_days_min, :lead_days_max) if Product.column_names.include?("lead_days_min")
           permitted.push(:meta_title, :meta_description, :photo_alt) if Product.column_names.include?("meta_title")
           params.require(:product).permit(*permitted)

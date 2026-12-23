@@ -13,11 +13,14 @@
     <%= @quote_request.name %><br>
     <% if @quote_request.organization.present? %><%= @quote_request.organization %><br><% end %>
     <%= @quote_request.email %> (reply to this address with the price)
+    <% if @quote_request.has_attribute?(:phone) && @quote_request.phone.present? %><br>Phone: <%= @quote_request.phone %> (the quote is a conversation: call or text)<% end %>
   </p>
 
   <h2>What they want</h2>
   <p><strong><%= @quote_request.item %></strong></p>
   <ul>
+    <% if @quote_request.has_attribute?(:material) %><li>Material: <%= @quote_request.material.presence || "not said" %></li><% end %>
+    <% if @quote_request.has_attribute?(:product_id) && @quote_request.product %><li>Product: <%= link_to @quote_request.product.name, edit_admin_product_path(@quote_request.product) %></li><% end %>
     <li>Quantity: <%= @quote_request.quantity || "not said" %></li>
     <li>Number of colors: <%= @quote_request.color_count || "not said" %></li>
     <li>Colors: <%= @quote_request.colors.presence || "not said" %></li>

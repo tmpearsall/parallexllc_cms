@@ -1,0 +1,25 @@
+# Materials a product is offered in, and the contact details and material on a quote request.
+# Safe to run twice. New shops get it with the install; older shops get it from the upgrade.
+class AddMaterialsAndQuoteContactToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  PRODUCTS = :parallex_cms_commerce_products
+  QUOTES = :parallex_cms_commerce_quote_requests
+
+  def up
+    # [{"name" => "PLA", "note" => "Best for indoors"}]. Empty means the product has no material choice.
+    add_missing PRODUCTS, :materials_offered, :json, null: false, default: []
+    return unless table_exists?(QUOTES)
+
+    add_missing QUOTES, :phone, :string
+    add_missing QUOTES, :material, :string
+    add_missing QUOTES, :product_id, :integer
+  end
+
+  # Nothing to undo: this is an addition only.
+  def down; end
+
+  private
+
+  def add_missing(table, column, type, **options)
+    add_column table, column, type, **options unless column_exists?(table, column)
+  end
+end

@@ -17,8 +17,19 @@ module ParallexCms
       MAX_QUANTITY = 100_000
       MAX_COLORS = 8
 
+      # What the public form may fill in, and what a link from a product page may fill in ahead of time.
+      FIELDS = %i[name email phone organization item quantity color_count colors material product_id needed_by details].freeze
+      PREFILL = %i[item quantity color_count colors material product_id].freeze
+
+      # Only the columns this shop has, so a shop that has not run the upgrade still works.
+      def self.fields_for(list)
+        list.select { |field| column_names.include?(field.to_s) }
+      end
+
       # Requests still waiting on the owner or on the buyer.
       scope :open_requests, -> { where(status: %i[received quoted]) }
+
+      belongs_to :product, class_name: "ParallexCms::Commerce::Product", optional: true
 
       before_validation :tidy_text
 
@@ -34,6 +45,8 @@ module ParallexCms
       validates :color_count, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_COLORS }, allow_nil: true
       validates :quoted_total_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
       validate :needed_by_not_in_the_past, on: :create
+      validate :phone_can_be_called, on: :create
+      validates :material, length: { maximum: 60 }, if: -> { has_attribute?(:material) }
 
       def status_label
         STATUS_LABELS.fetch(status, status.to_s.humanize)
@@ -47,8 +60,19 @@ module ParallexCms
       private
 
       def tidy_text
-        %i[name email organization item colors details].each do |field|
-          self[field] = self[field].to_s.strip.presence
+        %i[name email phone organization item colors material details].each do |field|
+          self[field] = self[field].to_s.strip.presence if has_attribute?(field)
+        end
+      end
+
+      # A quote is a conversation, so the owner needs a number to call. Older requests have none and stay valid.
+      def phone_can_be_called
+        return unless has_attribute?(:phone)
+
+        if phone.blank?
+          errors.add(:phone, "is needed, so we can reach you about the quote")
+        elsif !phone.to_s.count("0-9").between?(7, 15) || phone.to_s.length > 40
+          errors.add(:phone, "does not look like a phone number")
         end
       end
 

@@ -19,11 +19,25 @@
   <p><%= f.label :email, "Your email" %><br>
      <%= f.email_field :email, required: true, maxlength: 200, autocomplete: "email" %></p>
 
+  <% if @quote_request.has_attribute?(:phone) %>
+    <p><%= f.label :phone, "Your phone number" %><br>
+       <%= f.telephone_field :phone, required: true, maxlength: 40, autocomplete: "tel" %><br>
+       <small>A quote is worked out in a conversation, so we will call or text you. We use your details only to answer this request.</small></p>
+  <% end %>
+
   <p><%= f.label :organization, "Organization, school or business (if any)" %><br>
      <%= f.text_field :organization, maxlength: 200, autocomplete: "organization" %></p>
 
   <p><%= f.label :item, "What do you want made?" %><br>
      <%= f.text_field :item, required: true, maxlength: 200, placeholder: "For example: coasters with our logo" %></p>
+
+  <% if @quote_request.has_attribute?(:material) %>
+    <p><%= f.label :material, "Material (if you know)" %><br>
+       <%= f.text_field :material, maxlength: 60, placeholder: "For example: PETG" %></p>
+  <% end %>
+  <% if @quote_request.has_attribute?(:product_id) && @quote_request.product_id %>
+    <%= f.hidden_field :product_id %>
+  <% end %>
 
   <p><%= f.label :quantity, "How many?" %><br>
      <%= f.number_field :quantity, min: 1, max: ParallexCms::Commerce::QuoteRequest::MAX_QUANTITY, step: 1 %></p>

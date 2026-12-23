@@ -72,6 +72,12 @@
          To offer your shop's colors, write <code>Base color: @palette</code>, or <code>Base color: @palette:Woods</code> for one group. Set the colors up under Colors.</small></p>
     <% end %>
   </fieldset>
+  <% if product.has_attribute?(:materials_offered) %>
+    <p><%= f.label :materials_text, "Materials it can be made in, one per line: the material, a colon, then your note to the buyer" %><br>
+       <%= f.text_area :materials_text, rows: 3, cols: 50, placeholder: "PLA: Our pick for indoors and cooler places\nPETG: Made for warm places, such as Tampa\nASA: Best for hot, sunny places, such as South Florida" %><br>
+       <small>One material means no choice is shown and it is simply recorded on the order. Several means the buyer picks first and the colors narrow to that material.
+       Write each name exactly as it is a column on the Color map. A special-order color or material becomes a quote request instead of an add to cart.</small></p>
+  <% end %>
   <% if product.has_attribute?(:try_on_enabled) %>
     <p><label><%= f.check_box :try_on_enabled %> Offer on the virtual try-on (uses the first photo)</label></p>
   <% end %>
