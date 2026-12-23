@@ -43,17 +43,15 @@ module ParallexCms
         product = variant&.product
         return unless product
 
-        case product.personalization
-        when "text"
-          errors.add(:personalization_text, "can't be blank for this product") if personalization_text.blank?
-        when "choices"
-          product.personalization_choice_lists.each do |list|
-            pick = personalization_answers[list["name"]]
-            if pick.blank?
-              errors.add(:base, "Choose #{list['name']}.")
-            elsif !Array(list["values"]).include?(pick)
-              errors.add(:base, "#{list['name']} must be one of the choices offered.")
-            end
+        if %w[text both].include?(product.personalization) && personalization_text.blank?
+          errors.add(:personalization_text, "can't be blank for this product")
+        end
+        product.personalization_choice_lists.each do |list|
+          pick = personalization_answers[list["name"]]
+          if pick.blank?
+            errors.add(:base, "Choose #{list['name']}.")
+          elsif !Array(list["values"]).include?(pick)
+            errors.add(:base, "#{list['name']} must be one of the choices offered.")
           end
         end
       end

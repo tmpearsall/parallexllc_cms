@@ -125,9 +125,9 @@ bare one. Mounts at `/shop`. Needs `STRIPE_SECRET_KEY` and
 
 What a buyer can add to an item is set with `personalization`: `none`, `text`
 (a box they type in, labelled with `personalization_prompt`, such as "Name for
-the coaster") or `choices` (they pick one value from each list the shop sets up,
+the coaster"), `choices` (they pick one value from each list the shop sets up,
 such as `Base color: Tan | Brown` and `Trim color: White | Cream`, up to four
-lists). What they picked is saved on the cart line and the order line, and shows
+lists) or `both` (the lists and the typed box, such as colors and a name on one coaster). What they picked is saved on the cart line and the order line, and shows
 in the cart, the order screen and the owner's email.
 
 How a product reaches the buyer is one of three, set with `supply`:

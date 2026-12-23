@@ -15,7 +15,8 @@ module ParallexCms
       #   none     nothing
       #   text     a box they type in, labelled with personalization_prompt ("Name for the coaster")
       #   choices  pick one value from each list the shop sets up ("Base color": Tan, Brown)
-      PERSONALIZATIONS = %w[none text choices].freeze
+      #   both     the lists above and the typed box (colors and a name on one coaster)
+      PERSONALIZATIONS = %w[none text choices both].freeze
       MAX_CHOICE_LISTS = 4
       MAX_CHOICE_VALUES = 20
 
@@ -153,7 +154,7 @@ module ParallexCms
       # The lists a buyer picks from: [{"name" => "Base color", "values" => ["Tan", "Brown"]}]. Empty unless
       # personalization is "choices".
       def personalization_choice_lists
-        return [] unless personalization == "choices" && has_attribute?(:personalization_choices)
+        return [] unless %w[choices both].include?(personalization) && has_attribute?(:personalization_choices)
 
         Array(personalization_choices)
       end
@@ -225,8 +226,8 @@ module ParallexCms
         return unless has_attribute?(:personalization_mode) && personalization_mode.present?
 
         self.personalization_enabled = personalization_mode != "none" if has_attribute?(:personalization_enabled)
-        self.personalization_choices = [] if personalization_mode != "choices" && has_attribute?(:personalization_choices)
-        self.personalization_prompt = nil if personalization_mode != "text" && has_attribute?(:personalization_prompt)
+        self.personalization_choices = [] unless %w[choices both].include?(personalization_mode) && has_attribute?(:personalization_choices)
+        self.personalization_prompt = nil unless %w[text both].include?(personalization_mode) && has_attribute?(:personalization_prompt)
         self.personalization_prompt = personalization_prompt.to_s.squish.presence if has_attribute?(:personalization_prompt)
       end
 
@@ -234,10 +235,10 @@ module ParallexCms
         return unless has_attribute?(:personalization_mode) && personalization_mode.present?
 
         unless PERSONALIZATIONS.include?(personalization_mode)
-          errors.add(:personalization, "must be none, text or choices")
+          errors.add(:personalization, "must be none, text, choices or both")
           return
         end
-        return unless personalization_mode == "choices"
+        return unless %w[choices both].include?(personalization_mode)
 
         lists = Array(personalization_choices)
         if lists.empty?

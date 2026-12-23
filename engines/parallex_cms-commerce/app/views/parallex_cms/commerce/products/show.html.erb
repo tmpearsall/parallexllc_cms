@@ -45,7 +45,7 @@
       </label>
     <% end %>
 
-    <% if @product.personalization == "text" %>
+    <% if %w[text both].include?(@product.personalization) %>
       <label>
         <%= @product.personalization_label %> <%= f.text_field :personalization_text, required: true %>
       </label>

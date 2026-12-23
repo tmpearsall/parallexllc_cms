@@ -142,4 +142,42 @@ RSpec.describe "what a buyer can add to an item" do
       expect(commerce::Product.find_by!(name: "Custom coaster").personalization).to eq("choices")
     end
   end
+
+  describe "lists and a typed note together (both)" do
+    let(:both) { make(name: "Name coaster", personalization: "both", personalization_prompt: "Name for the coaster", personalization_choices_text: lists) }
+
+    it "keeps the lists and the prompt" do
+      expect(both.personalization).to eq("both")
+      expect(both.personalization_choice_lists.map { |l| l["name"] }).to eq(["Base color", "Trim color"])
+      expect(both.personalization_label).to eq("Name for the coaster")
+    end
+
+    it "still refuses lists that do not work" do
+      expect(commerce::Product.new(name: "A", personalization: "both")).not_to be_valid
+      expect(commerce::Product.new(name: "A", personalization: "both", personalization_choices_text: "Color: Tan")).not_to be_valid
+    end
+
+    it "needs the name and a pick from every list" do
+      expect(line(both, personalization_choices: { "Base color" => "Tan", "Trim color" => "White" })).not_to be_valid
+      expect(line(both, personalization_text: "Sam", personalization_choices: { "Base color" => "Tan" })).not_to be_valid
+      item = line(both, personalization_text: "Sam", personalization_choices: { "Base color" => "Tan", "Trim color" => "White" })
+      expect(item).to be_valid
+      expect(item.personalization_summary).to eq("Base color: Tan; Trim color: White; Sam")
+    end
+
+    it "loads from a spreadsheet row" do
+      sheet = "sku,product_name,price,personalization,personalization_prompt,choices\n" \
+              "C1,Name coaster,7,both,Name for the coaster,\"Base color: Tan | Brown; Trim color: White | Cream\"\n"
+      commerce::CatalogImport.new(sheet).apply!
+      product = commerce::Product.find_by!(name: "Name coaster")
+      expect(product.personalization).to eq("both")
+      expect(product.personalization_label).to eq("Name for the coaster")
+      expect(product.personalization_choice_lists.size).to eq(2)
+    end
+
+    it "refuses a both row with no lists" do
+      sheet = "sku,product_name,price,personalization,personalization_prompt,choices\nC2,Bad,7,both,Name,\n"
+      expect(commerce::CatalogImport.new(sheet).preview.rows.map(&:action)).to eq([:error])
+    end
+  end
 end

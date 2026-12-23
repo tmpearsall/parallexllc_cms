@@ -31,9 +31,9 @@ module ParallexCms
         "supplier" => "Required when supply is supplier.",
         "lead_days_min" => "Optional. Whole days until it ships or is ready: the shortest, such as 3 for \"3 to 5 days\".",
         "lead_days_max" => "Optional. The longest, such as 5. Leave both blank to say nothing.",
-        "personalization" => "none, text (the buyer types a note) or choices (the buyer picks from lists). Default none.",
-        "personalization_prompt" => "For text: what to ask for, such as Name for the coaster.",
-        "choices" => "For choices: lists as Name: value | value, separated by semicolons. Example: Base color: Tan | Brown; Trim color: White | Cream.",
+        "personalization" => "none, text (the buyer types a note), choices (the buyer picks from lists) or both (lists and a note, such as colors and a name). Default none.",
+        "personalization_prompt" => "For text or both: what to ask for, such as Name for the coaster.",
+        "choices" => "For choices or both: lists as Name: value | value, separated by semicolons. Example: Base color: Tan | Brown; Trim color: White | Cream.",
         "tags" => "Optional. Words separated by commas.",
         "weight_oz" => "Optional. Packed weight in ounces, used for shipping prices and Pirate Ship.",
         "taxable" => "yes or no. Whether sales tax applies. Default yes.",
@@ -199,10 +199,10 @@ module ParallexCms
 
       def personalization_problem(data)
         mode = personalization(data)
-        return "personalization must be none, text or choices." unless Product::PERSONALIZATIONS.include?(mode)
+        return "personalization must be none, text, choices or both." unless Product::PERSONALIZATIONS.include?(mode)
         return if mode == "none"
         return "Run the shop upgrade before using personalization in a sheet (bin/rails generate parallex_cms:commerce:upgrade)." if
-          mode == "choices" && !Product.column_names.include?("personalization_choices")
+          %w[choices both].include?(mode) && !Product.column_names.include?("personalization_choices")
         return if mode == "text"
 
         probe = Product.new(personalization: "choices", personalization_choices_text: data["choices"])
@@ -251,7 +251,7 @@ module ParallexCms
         Product.new(attrs.compact).tap do |product|
           product.personalization = personalization(data)
           product.personalization_prompt = data["personalization_prompt"].presence if product.has_attribute?(:personalization_prompt)
-          product.personalization_choices_text = data["choices"] if personalization(data) == "choices"
+          product.personalization_choices_text = data["choices"] if %w[choices both].include?(personalization(data))
           product.save!
         end
       end
