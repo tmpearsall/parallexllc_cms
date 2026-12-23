@@ -25,6 +25,14 @@
       <p><%= f.label :shop_phone, "Shop phone" %><br><%= f.text_field :shop_phone, maxlength: 40 %></p>
       <p><%= f.label :receipt_note, "A line at the bottom (optional)" %><br><%= f.text_field :receipt_note, maxlength: 200 %></p>
     <% end %>
+    <% if @setting.has_attribute?(:material_label) %>
+      <h2>Choices and quotes</h2>
+      <p><%= f.label :material_label, "What you call the first thing a buyer picks, when a product comes in more than one (Material, Maker, Supplier...)" %><br>
+         <%= f.text_field :material_label, maxlength: 30, placeholder: ParallexCms::Commerce::ShopSetting::DEFAULT_MATERIAL_LABEL %></p>
+      <p><label><%= f.check_box :quote_phone_required %> A phone number is required to ask for a quote</label></p>
+      <p><%= f.label :quote_max_colors, "The most colors a quote can ask for" %><br>
+         <%= f.number_field :quote_max_colors, min: 1, max: ParallexCms::Commerce::ShopSetting::MAX_COLORS_LIMIT %></p>
+    <% end %>
     <p><%= f.submit "Save" %></p>
   <% end %>
 

@@ -1,0 +1,23 @@
+# Three settings the shop owner can change: what the first choice on a product is called, whether a quote
+# needs a phone number, and the most colors a quote may ask for. Safe to run twice.
+class AddChoiceAndQuoteSettingsToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  SETTINGS = :parallex_cms_commerce_shop_settings
+
+  def up
+    return unless table_exists?(SETTINGS)
+
+    # "Material" for a print shop, "Maker" or "Supplier" for a wig shop. Blank means "Material".
+    add_missing :material_label, :string
+    add_missing :quote_phone_required, :boolean, null: false, default: true
+    add_missing :quote_max_colors, :integer, null: false, default: 8
+  end
+
+  # Nothing to undo: this is an addition only.
+  def down; end
+
+  private
+
+  def add_missing(column, type, **options)
+    add_column SETTINGS, column, type, **options unless column_exists?(SETTINGS, column)
+  end
+end

@@ -3,7 +3,7 @@ A new quote request came in.
 From: <%= @quote_request.asker %> <<%= @quote_request.email %>>
 <% if @quote_request.has_attribute?(:phone) && @quote_request.phone.present? %>Phone: <%= @quote_request.phone %>
 <% end %>Wants: <%= @quote_request.item %>
-<% if @quote_request.has_attribute?(:material) && @quote_request.material.present? %>Material: <%= @quote_request.material %>
+<% if @quote_request.has_attribute?(:material) && @quote_request.material.present? %><%= ParallexCms::Commerce::ShopSetting.material_label %>: <%= @quote_request.material %>
 <% end %>Quantity: <%= @quote_request.quantity || "not said" %>
 Number of colors: <%= @quote_request.color_count || "not said" %>
 Colors: <%= @quote_request.colors.presence || "not said" %>

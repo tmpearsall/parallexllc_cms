@@ -15,7 +15,10 @@ module ParallexCms
 
       include PersonalizationSummary
 
-      MATERIAL = "Material"
+      # The name the first choice is saved under on a line: "Material" unless the owner renamed it in Settings.
+      def self.material_key
+        ShopSetting.material_label
+      end
 
       before_validation :snapshot_unit_price, on: :create
       before_validation :keep_only_the_products_picks
@@ -24,7 +27,7 @@ module ParallexCms
 
       # What the buyer chose to have it made in, when the product offers more than one.
       def material
-        personalization_answers[MATERIAL].presence
+        personalization_answers[self.class.material_key].presence
       end
 
       # Picks the shop has to order in. These cannot go in the cart: they become a quote.
@@ -32,7 +35,7 @@ module ParallexCms
         product = variant&.product
         return [] unless product
 
-        product.special_order_picks(personalization_answers, product.material_for(personalization_answers[MATERIAL]))
+        product.special_order_picks(personalization_answers, product.material_for(personalization_answers[self.class.material_key]))
       end
 
       private
@@ -48,11 +51,11 @@ module ParallexCms
         product = variant&.product
         picks = (personalization_choices || {}).to_h.transform_values { |value| value.to_s.strip }
         # A product with one material records it without asking.
-        material = product&.material_for(picks[MATERIAL])
-        picks[MATERIAL] = material if material
+        material = product&.material_for(picks[self.class.material_key])
+        picks[self.class.material_key] = material if material
         lists = product&.personalization_choice_lists(material: material) || []
         names = lists.map { |list| list["name"] }
-        names << MATERIAL if product&.offers_materials?
+        names << self.class.material_key if product&.offers_materials?
         self.personalization_choices = picks.slice(*names).reject { |_, value| value.empty? }
       end
 
@@ -68,14 +71,14 @@ module ParallexCms
           errors.add(:personalization_text, "can't be blank for this product")
         end
         if product.offers_materials?
-          pick = personalization_answers[MATERIAL]
+          pick = personalization_answers[self.class.material_key]
           if pick.blank?
-            errors.add(:base, "Choose #{MATERIAL}.")
+            errors.add(:base, "Choose #{self.class.material_key}.")
           elsif product.material_names.exclude?(pick)
-            errors.add(:base, "#{MATERIAL} must be one of the choices offered.")
+            errors.add(:base, "#{self.class.material_key} must be one of the choices offered.")
           end
         end
-        product.personalization_choice_lists(material: product.material_for(personalization_answers[MATERIAL])).each do |list|
+        product.personalization_choice_lists(material: product.material_for(personalization_answers[self.class.material_key])).each do |list|
           pick = personalization_answers[list["name"]]
           if pick.blank?
             errors.add(:base, "Choose #{list['name']}.")

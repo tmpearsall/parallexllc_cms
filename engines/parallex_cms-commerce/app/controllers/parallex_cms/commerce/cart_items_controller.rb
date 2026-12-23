@@ -40,7 +40,7 @@ module ParallexCms
       # What goes into the quote form ahead of time, so the buyer does not retype their picks.
       def quote_prefill(item)
         product = item.variant.product
-        colors = item.personalization_answers.except(CartItem::MATERIAL).map { |name, value| "#{name}: #{value}" }.join(", ")
+        colors = item.personalization_answers.except(CartItem.material_key).map { |name, value| "#{name}: #{value}" }.join(", ")
         { item: product.name, product_id: product.id, material: item.material, colors: colors.presence,
           quantity: item.quantity }.compact
       end

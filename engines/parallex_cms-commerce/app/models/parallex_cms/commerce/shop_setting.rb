@@ -20,7 +20,18 @@ module ParallexCms
         self.shop_address = shop_address.to_s.strip.presence if has_attribute?(:shop_address)
       end
 
+      DEFAULT_MATERIAL_LABEL = "Material"
+      DEFAULT_MAX_COLORS = 8
+      MAX_COLORS_LIMIT = 50
+
+      before_validation do
+        self.material_label = material_label.to_s.squish.presence if has_attribute?(:material_label)
+      end
+
       validates :shop_name, length: { maximum: 80 }, allow_nil: true
+      validates :material_label, length: { maximum: 30 }, allow_nil: true, if: -> { has_attribute?(:material_label) }
+      validates :quote_max_colors, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: MAX_COLORS_LIMIT },
+                                   if: -> { has_attribute?(:quote_max_colors) }
 
       validates :owner_email, length: { maximum: 200 },
                               format: { with: URI::MailTo::EMAIL_REGEXP, message: "does not look like an email address" },
@@ -37,6 +48,24 @@ module ParallexCms
       def self.receipt_note
         row = table_exists? ? order(:id).first : nil
         row.receipt_note if row&.has_attribute?(:receipt_note)
+      end
+
+      # What the first choice on a product is called to the buyer: "Material" by default, or "Maker", "Supplier"...
+      def self.material_label
+        row = table_exists? ? order(:id).first : nil
+        (row.material_label.presence if row&.has_attribute?(:material_label)) || DEFAULT_MATERIAL_LABEL
+      end
+
+      # Whether a quote request must come with a phone number. Yes unless the owner turned it off.
+      def self.quote_phone_required?
+        row = table_exists? ? order(:id).first : nil
+        row&.has_attribute?(:quote_phone_required) ? row.quote_phone_required : true
+      end
+
+      # The most colors a quote request may ask for.
+      def self.quote_max_colors
+        row = table_exists? ? order(:id).first : nil
+        (row.quote_max_colors if row&.has_attribute?(:quote_max_colors)) || DEFAULT_MAX_COLORS
       end
 
       # The row to show and save. Not saved until the owner saves it.

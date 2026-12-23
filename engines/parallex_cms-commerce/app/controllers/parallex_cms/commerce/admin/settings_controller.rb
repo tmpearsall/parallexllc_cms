@@ -56,7 +56,7 @@ module ParallexCms
         end
 
         def setting_params
-          params.fetch(:shop_setting, {}).permit(*[:owner_email, :shop_name, *(%i[shop_address shop_phone receipt_note] & ShopSetting.column_names.map(&:to_sym))])
+          params.fetch(:shop_setting, {}).permit(*[:owner_email, :shop_name, *(%i[shop_address shop_phone receipt_note material_label quote_phone_required quote_max_colors] & ShopSetting.column_names.map(&:to_sym))])
         end
       end
     end

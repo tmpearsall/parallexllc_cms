@@ -33,7 +33,7 @@
   <% if @product.chooses_material? && chosen_material.nil? %>
     <%= form_with url: product_path(@product), method: :get, local: true do %>
       <fieldset class="material-choice">
-        <legend>Material</legend>
+        <legend><%= ParallexCms::Commerce::ShopSetting.material_label %></legend>
         <% @product.material_options.each do |option| %>
           <label class="material-choice__option">
             <%= radio_button_tag :material, option["name"], false, required: true, id: "material_#{option['name'].parameterize}" %>
@@ -48,11 +48,11 @@
     <%= f.hidden_field :variant_id, value: nil, id: "variantIdField" %>
 
     <% if chosen_material %>
-      <p>Material: <strong><%= chosen_material %></strong>
+      <p><%= ParallexCms::Commerce::ShopSetting.material_label %>: <strong><%= chosen_material %></strong>
         <%= link_to("Change", product_path(@product)) if @product.chooses_material? %><br>
         <% note = @product.material_options.find { |option| option["name"] == chosen_material }&.dig("note") %>
         <% if note.present? %><small><%= note %></small><% end %></p>
-      <%= hidden_field_tag "cart_item[personalization_choices][Material]", chosen_material, id: nil %>
+      <%= hidden_field_tag "cart_item[personalization_choices][#{ParallexCms::Commerce::CartItem.material_key}]", chosen_material, id: nil %>
     <% end %>
 
     <% if @product.variants.any? %>

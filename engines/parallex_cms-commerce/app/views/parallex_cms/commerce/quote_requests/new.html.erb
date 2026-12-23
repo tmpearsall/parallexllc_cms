@@ -20,8 +20,8 @@
      <%= f.email_field :email, required: true, maxlength: 200, autocomplete: "email" %></p>
 
   <% if @quote_request.has_attribute?(:phone) %>
-    <p><%= f.label :phone, "Your phone number" %><br>
-       <%= f.telephone_field :phone, required: true, maxlength: 40, autocomplete: "tel" %><br>
+    <p><%= f.label :phone, (ParallexCms::Commerce::ShopSetting.quote_phone_required? ? "Your phone number" : "Your phone number (optional)") %><br>
+       <%= f.telephone_field :phone, required: ParallexCms::Commerce::ShopSetting.quote_phone_required?, maxlength: 40, autocomplete: "tel" %><br>
        <small>A quote is worked out in a conversation, so we will call or text you. We use your details only to answer this request.</small></p>
   <% end %>
 
@@ -32,8 +32,8 @@
      <%= f.text_field :item, required: true, maxlength: 200, placeholder: "For example: coasters with our logo" %></p>
 
   <% if @quote_request.has_attribute?(:material) %>
-    <p><%= f.label :material, "Material (if you know)" %><br>
-       <%= f.text_field :material, maxlength: 60, placeholder: "For example: PETG" %></p>
+    <p><%= f.label :material, "#{ParallexCms::Commerce::ShopSetting.material_label} (if you know)" %><br>
+       <%= f.text_field :material, maxlength: 60, placeholder: "" %></p>
   <% end %>
   <% if @quote_request.has_attribute?(:product_id) && @quote_request.product_id %>
     <%= f.hidden_field :product_id %>
@@ -43,7 +43,7 @@
      <%= f.number_field :quantity, min: 1, max: ParallexCms::Commerce::QuoteRequest::MAX_QUANTITY, step: 1 %></p>
 
   <p><%= f.label :color_count, "How many colors?" %><br>
-     <%= f.number_field :color_count, min: 1, max: ParallexCms::Commerce::QuoteRequest::MAX_COLORS, step: 1 %></p>
+     <%= f.number_field :color_count, min: 1, max: ParallexCms::Commerce::QuoteRequest.max_colors, step: 1 %></p>
 
   <p><%= f.label :colors, "Which colors?" %><br>
      <%= f.text_field :colors, maxlength: 200, placeholder: "For example: blue and white" %></p>
