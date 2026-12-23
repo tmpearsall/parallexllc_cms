@@ -33,11 +33,14 @@ module ParallexCms
         def create
           @text = params[:csv_text].to_s
           update_existing = params[:update_existing] == "1"
-          result = CatalogImport.new(@text, update_existing: update_existing).apply!
+          importer = CatalogImport.new(@text, update_existing: update_existing)
+          result = importer.apply!
           if result.is_a?(CatalogImport::Result)
             redirect_to new_admin_catalog_import_path, alert: result.fatal
           else
-            redirect_to admin_products_path, notice: "Loaded: #{result[:create]} new, #{result[:update]} updated. Add photos on each product."
+            problems = importer.photo_problems.map { |name, link, why| "#{name}: #{link.truncate(60)} #{why}" }
+            redirect_to admin_products_path, notice: "Loaded: #{result[:create]} new, #{result[:update]} updated. Add photos on each product that has none.",
+                                             alert: problems.presence && "Some photos did not load: #{problems.join('; ')}"
           end
         end
 

@@ -1,0 +1,32 @@
+<% content_for(:title) { "Site identity" } %>
+<main class="pages-admin">
+  <p><%= link_to "Pages", admin_pages_path %></p>
+  <h1>Site identity</h1>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if @setting.errors.any? %>
+    <div role="alert"><ul><% @setting.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul></div>
+  <% end %>
+  <p>Your logo and tagline show at the top of every page. The favicon is the small picture in the browser tab. Your name, phone and address are on <%= link_to "Business details", admin_business_path %>.</p>
+
+  <%= form_with model: @setting, url: admin_identity_path, method: :patch, scope: :setting, multipart: true do |f| %>
+    <p><%= f.label :tagline, "Tagline (a short line under the logo, for example: For the Diva in You)" %><br>
+       <%= f.text_field :tagline, size: 50, maxlength: 120 %></p>
+
+    <h2>Logo</h2>
+    <% if @setting.logo&.file&.attached? %>
+      <p><%= image_tag main_app.url_for(@setting.logo.file), alt: "Current logo", style: "max-height:6rem;width:auto" %></p>
+      <p><label><%= check_box_tag :remove_logo, "1" %> Remove the logo</label></p>
+    <% end %>
+    <p><%= label_tag :logo_file, "Choose a logo (JPEG, PNG, GIF or WebP)" %><br><%= file_field_tag :logo_file, accept: "image/jpeg,image/png,image/gif,image/webp" %></p>
+    <p><%= label_tag :logo_alt, "Words a screen reader says for the logo (optional)" %><br><%= text_field_tag :logo_alt, @setting.logo&.alt_text, size: 50 %></p>
+
+    <h2>Favicon</h2>
+    <% if @setting.favicon&.file&.attached? %>
+      <p><%= image_tag main_app.url_for(@setting.favicon.file), alt: "Current favicon", style: "height:2rem;width:2rem" %></p>
+      <p><label><%= check_box_tag :remove_favicon, "1" %> Remove the favicon</label></p>
+    <% end %>
+    <p><%= label_tag :favicon_file, "Choose a favicon (a square PNG works best, at least 180 by 180 pixels)" %><br><%= file_field_tag :favicon_file, accept: "image/jpeg,image/png,image/gif,image/webp" %></p>
+
+    <p><%= f.submit "Save" %></p>
+  <% end %>
+</main>

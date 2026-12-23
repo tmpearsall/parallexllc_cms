@@ -1,0 +1,14 @@
+# Upgrade for sites installed before site identity. Safe to run twice. New sites get it with the install.
+# A tagline, plus a logo and a favicon chosen from the picture library (parallex_cms_pages_media).
+class AddIdentityToParallexCmsPages < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    settings = :parallex_cms_pages_settings
+    add_column settings, :tagline, :string unless column_exists?(settings, :tagline)
+    add_column settings, :logo_id, :bigint unless column_exists?(settings, :logo_id)
+    add_column settings, :favicon_id, :bigint unless column_exists?(settings, :favicon_id)
+  end
+
+  def down
+    raise ActiveRecord::IrreversibleMigration
+  end
+end

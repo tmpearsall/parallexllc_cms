@@ -34,6 +34,7 @@ module ParallexCms
         "personalization" => "none, text (the buyer types a note), choices (the buyer picks from lists) or both (lists and a note, such as colors and a name). Default none.",
         "personalization_prompt" => "For text or both: what to ask for, such as Name for the coaster.",
         "choices" => "For choices or both: lists as Name: value | value, separated by semicolons. Example: Base color: Tan | Brown; Trim color: White | Cream. Write @palette to offer the shop's colors, or @palette:Woods for one group.",
+        "photo_urls" => "Optional. Links (https://...) to the product's pictures, up to 6, separated by spaces or |. Loaded when the product is first made; photos you added yourself are never replaced.",
         "tags" => "Optional. Words separated by commas.",
         "weight_oz" => "Optional. Packed weight in ounces, used for shipping prices and Pirate Ship.",
         "taxable" => "yes or no. Whether sales tax applies. Default yes.",
@@ -81,9 +82,16 @@ module ParallexCms
         end
       end
 
-      def initialize(text, update_existing: false)
+      MAX_PHOTO_LINKS = 6
+
+      # What did not load: [[product name, link, reason], ...]. Read it after apply!.
+      attr_reader :photo_problems
+
+      def initialize(text, update_existing: false, photo_fetcher: nil)
         @text = text.to_s.sub(/\A\uFEFF/, "")
         @update_existing = update_existing
+        @photo_fetcher = photo_fetcher
+        @photo_problems = []
       end
 
       # Reads and checks the sheet. Saves nothing.
@@ -164,6 +172,8 @@ module ParallexCms
 
           return "option#{i}_name and option#{i}_value must both be filled in, or both left blank."
         end
+        problem = photo_links_problem(data)
+        return problem if problem
         return "weight_oz must be a number of ounces." unless data["weight_oz"].to_s.empty? || data["weight_oz"].match?(/\A\d+(\.\d+)?\z/)
         return "taxable must be yes or no." unless data["taxable"].to_s.empty? || %w[yes no].include?(data["taxable"].downcase)
         return "active must be yes or no." unless data["active"].to_s.empty? || %w[yes no].include?(data["active"].downcase)
@@ -211,6 +221,30 @@ module ParallexCms
         message && "choices #{message}."
       end
 
+      def photo_links(data)
+        data["photo_urls"].to_s.split(/[\s|]+/).reject(&:empty?)
+      end
+
+      def photo_links_problem(data)
+        links = photo_links(data)
+        return if links.empty?
+        return "photo_urls can hold at most #{MAX_PHOTO_LINKS} links." if links.size > MAX_PHOTO_LINKS
+
+        bad = links.find { |link| !link.match?(%r{\Ahttps://[^/\s]+}i) }
+        bad && "photo_urls must be https:// links (not #{bad.truncate(40)})."
+      end
+
+      def attach_photos(product, data)
+        return unless product.respond_to?(:photos)
+
+        photo_links(data).first(MAX_PHOTO_LINKS).each do |link|
+          photo = (@photo_fetcher || PhotoFetcher).fetch(link)
+          product.photos.attach(io: photo.io, filename: photo.filename, content_type: photo.content_type)
+        rescue PhotoFetcher::Error => e
+          @photo_problems << [product.name, link, e.message]
+        end
+      end
+
       def lead_days_ok?(data)
         values = data.values_at("lead_days_min", "lead_days_max").map(&:to_s).reject(&:empty?)
         return false unless values.all? { |v| v.match?(/\A\d+\z/) }
@@ -253,6 +287,7 @@ module ParallexCms
           product.personalization_prompt = data["personalization_prompt"].presence if product.has_attribute?(:personalization_prompt)
           product.personalization_choices_text = data["choices"] if %w[choices both].include?(personalization(data))
           product.save!
+          attach_photos(product, data)
         end
       end
 

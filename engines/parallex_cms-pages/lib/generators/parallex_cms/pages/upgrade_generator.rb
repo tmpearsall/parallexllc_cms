@@ -22,7 +22,8 @@ module ParallexCms
           {
             "add_parent_to_pages" => "add_parent_to_parallex_cms_pages_pages",
             "add_seo_media_and_redirects" => "add_seo_media_and_redirects_to_parallex_cms_pages",
-            "add_business_details" => "add_business_details_to_parallex_cms_pages"
+            "add_business_details" => "add_business_details_to_parallex_cms_pages",
+            "add_identity" => "add_identity_to_parallex_cms_pages"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end
@@ -49,8 +50,24 @@ module ParallexCms
           end
         end
 
+        # The logo and tagline at the top, and the favicon in the head, unless they are already there.
+        def add_identity_to_layout
+          layout = "app/views/layouts/application.html.erb"
+          path = File.join(destination_root, layout)
+          return unless File.exist?(path)
+
+          text = File.read(path)
+          unless text.include?("parallex_site_header")
+            inject_into_file layout, "    <%= parallex_site_header %>\n", before: /^\s*<%= parallex_business_header %>/
+          end
+          unless text.include?("parallex_site_head")
+            inject_into_file layout, "    <%= parallex_site_head %>\n", before: /^\s*<%= stylesheet_link_tag/
+          end
+        end
+
         def print_post_upgrade
           say "\nNow run: bin/rails db:migrate", :green
+          say "Logo, favicon and tagline are at /manage/identity."
           say "Business details are at /manage/business. An older layout keeps plain organization data for search engines;"
           say "a site built after this change sends the local business (address, hours) instead."
         end

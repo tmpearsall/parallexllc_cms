@@ -13,6 +13,7 @@ ParallexCms::Pages::Engine.routes.draw do
     end
     resource :settings, only: %i[show update]
     resource :business, only: %i[show update], controller: "business"
+    resource :identity, only: %i[show update], controller: "identity"
     resources :redirects, except: :show
     resources :media, only: %i[index create update destroy]
   end
@@ -21,5 +22,6 @@ ParallexCms::Pages::Engine.routes.draw do
   get "robots.txt", to: "sitemaps#robots", defaults: { format: "text" }, as: :robots
 
   # Last on purpose: any other address is a page, "about" or "about/team".
-  get "*path", to: "pages#show", as: :page, format: false
+  # Rails' own addresses (/rails/active_storage/... pictures) are not pages: see ReservedPaths.
+  get "*path", to: "pages#show", as: :page, format: false, constraints: ParallexCms::Pages::ReservedPaths.page_address
 end

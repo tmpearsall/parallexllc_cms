@@ -24,6 +24,7 @@ module ParallexCms
         def copy_migrations
           migration_template "create_pages.rb.tt", "db/migrate/create_parallex_cms_pages_pages.rb"
           migration_template "add_business_details.rb.tt", "db/migrate/add_business_details_to_parallex_cms_pages.rb"
+          migration_template "add_identity.rb.tt", "db/migrate/add_identity_to_parallex_cms_pages.rb"
         end
 
         # The media library keeps files with Active Storage.
@@ -51,7 +52,8 @@ module ParallexCms
           layout = "app/views/layouts/application.html.erb"
           return unless File.exist?(File.join(destination_root, layout))
 
-          inject_into_file layout, "    <%= parallex_business_header %>\n    <%= parallex_pages_menu %>\n", before: /^\s*<%= yield %>/
+          inject_into_file layout, "    <%= parallex_site_header %>\n    <%= parallex_business_header %>\n    <%= parallex_pages_menu %>\n", before: /^\s*<%= yield %>/
+          inject_into_file layout, "    <%= parallex_site_head %>\n", before: /^\s*<%= stylesheet_link_tag/
           inject_into_file layout, "    <%= parallex_business_footer %>\n", after: /^\s*<%= yield %>\n/
         end
 

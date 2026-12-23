@@ -10,6 +10,13 @@ module ParallexCms
       self.table_name_prefix = "parallex_cms_pages_"
       self.table_name = "parallex_cms_pages_settings"
 
+      # --- Identity: the logo and favicon are pictures from the library; the tagline is one short line ---
+
+      belongs_to :logo, class_name: "ParallexCms::Pages::Medium", optional: true
+      belongs_to :favicon, class_name: "ParallexCms::Pages::Medium", optional: true
+      validates :tagline, length: { maximum: 120 }, if: -> { has_attribute?(:tagline) }
+      before_validation { self.tagline = tagline.to_s.squish.presence if has_attribute?(:tagline) }
+
       before_create { self.preview_token = SecureRandom.hex(16) if preview_token.blank? }
 
       def self.current

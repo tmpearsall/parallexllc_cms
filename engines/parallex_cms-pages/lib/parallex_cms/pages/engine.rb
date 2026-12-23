@@ -2,6 +2,7 @@
 
 require "parallex_cms/pages/coming_soon"
 require "parallex_cms/pages/redirector"
+require "parallex_cms/pages/reserved_paths"
 require "parallex_cms/pages/sitemap"
 
 module ParallexCms
@@ -38,6 +39,7 @@ module ParallexCms
         ActiveSupport.on_load(:action_view) do
           include ParallexCms::Pages::MenuHelper
           include ParallexCms::Pages::BusinessHelper
+          include ParallexCms::Pages::IdentityHelper
         end
       end
     end

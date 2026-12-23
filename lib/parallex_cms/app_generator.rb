@@ -41,6 +41,7 @@ module ParallexCms
       @engines.each { |name| mount_engine(name) }
       add_customer_accounts if @customer_accounts
       generate_palette unless @palette.to_s.strip.empty?
+      generate_base_styles
       generate_render_blueprint if @host == "render"
 
       puts "\nDone. #{@app_name} is a real Rails app -- cd into it and run it like any other:"
@@ -244,6 +245,18 @@ module ParallexCms
     # already wires into the layout -- so dropping a new file here is enough, no manifest edit
     # needed. Kept as its own file, not appended into application.css, so regenerating a palette
     # later is a clean overwrite, not a diff against hand-written styles.
+    # A starting design that uses the palette's colors, so a new site looks finished. It is the site's own file
+    # to edit. application.css pulls in the palette (when there is one) and then the design.
+    def generate_base_styles
+      puts "Writing base styles"
+      styles = File.join(@app_path, "app", "assets", "stylesheets")
+      FileUtils.cp(File.expand_path("templates/parallex_base.css", __dir__), File.join(styles, "parallex_base.css"))
+      imports = []
+      imports << %(@import url("palette.css");) unless @palette.to_s.strip.empty?
+      imports << %(@import url("parallex_base.css");)
+      File.write(File.join(styles, "application.css"), "#{imports.join("\n")}\n")
+    end
+
     def generate_palette
       puts "Generating palette from #{@palette}"
       path = File.join(@app_path, "app", "assets", "stylesheets", "palette.css")
@@ -279,7 +292,7 @@ module ParallexCms
 
             <%# Open Graph / Twitter -- per-page overrides via content_for :title / :description %>
             <meta property="og:type" content="website">
-            <meta property="og:site_name" content="#{@app_name.tr('_', ' ').capitalize}">
+            <meta property="og:site_name" content="<%= respond_to?(:parallex_site_name) ? parallex_site_name("#{@app_name.tr('_', ' ').capitalize}") : "#{@app_name.tr('_', ' ').capitalize}" %>">
             <meta property="og:title" content="<%= title %>">
             <meta property="og:description" content="<%= description %>">
             <meta property="og:url" content="<%= canonical %>">

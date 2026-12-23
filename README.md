@@ -137,6 +137,10 @@ svc = ParallexCms::Booking::Service.create!(name: "In-Person Fitting", duration_
 ParallexCms::Booking::AvailabilityRule.create!(day_of_week: 2, start_time: "10:00", end_time: "18:00")
 ```
 
+### Site identity (pages engine)
+
+`/manage/identity` sets the tagline, the logo and the favicon. The logo and tagline show at the top of every page; the favicon (a square PNG at least 180 pixels wide works best) goes in the browser tab. Name, phone, address and hours are on Business details. Sites made before this: `bin/rails generate parallex_cms:pages:upgrade`, then `bin/rails db:migrate`.
+
 ### commerce (`parallex_cms-commerce`)
 
 Products, variants, cart, and Stripe-hosted Checkout. A product's variants carry
