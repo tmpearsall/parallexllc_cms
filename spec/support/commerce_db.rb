@@ -42,6 +42,8 @@ Object.class_eval(ERB.new(File.read(File.join(templates, "add_api_keys.rb.tt")))
 AddStoreFeaturesToParallexCmsCommerce.new.up
 Object.class_eval(ERB.new(File.read(File.join(templates, "add_seo_to_products.rb.tt"))).result)
 AddSeoToParallexCmsCommerceProducts.new.up
+Object.class_eval(ERB.new(File.read(File.join(templates, "add_color_palette.rb.tt"))).result)
+AddColorPaletteToParallexCmsCommerce.new.up
 
 models = File.join(engine_root, "app/models/parallex_cms/commerce")
 require File.join(models, "application_record.rb")

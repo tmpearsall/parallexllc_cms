@@ -26,6 +26,7 @@ module ParallexCms
           migration_template "add_store_features.rb.tt", "db/migrate/add_store_features_to_parallex_cms_commerce.rb"
           migration_template "add_api_keys.rb.tt", "db/migrate/add_api_keys_to_parallex_cms_commerce.rb"
           migration_template "add_seo_to_products.rb.tt", "db/migrate/add_seo_to_parallex_cms_commerce_products.rb"
+          migration_template "add_color_palette.rb.tt", "db/migrate/add_color_palette_to_parallex_cms_commerce.rb"
         end
 
         def copy_stripe_initializer

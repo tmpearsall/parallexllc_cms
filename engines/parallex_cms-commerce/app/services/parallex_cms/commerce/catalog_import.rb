@@ -33,7 +33,7 @@ module ParallexCms
         "lead_days_max" => "Optional. The longest, such as 5. Leave both blank to say nothing.",
         "personalization" => "none, text (the buyer types a note), choices (the buyer picks from lists) or both (lists and a note, such as colors and a name). Default none.",
         "personalization_prompt" => "For text or both: what to ask for, such as Name for the coaster.",
-        "choices" => "For choices or both: lists as Name: value | value, separated by semicolons. Example: Base color: Tan | Brown; Trim color: White | Cream.",
+        "choices" => "For choices or both: lists as Name: value | value, separated by semicolons. Example: Base color: Tan | Brown; Trim color: White | Cream. Write @palette to offer the shop's colors, or @palette:Woods for one group.",
         "tags" => "Optional. Words separated by commas.",
         "weight_oz" => "Optional. Packed weight in ounces, used for shipping prices and Pirate Ship.",
         "taxable" => "yes or no. Whether sales tax applies. Default yes.",

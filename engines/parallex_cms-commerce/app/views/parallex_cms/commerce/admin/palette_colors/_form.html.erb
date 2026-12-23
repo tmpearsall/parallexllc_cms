@@ -1,0 +1,9 @@
+<%= form_with model: record, url: (record.persisted? ? admin_palette_color_path(record) : admin_palette_colors_path), scope: :palette_color do |f| %>
+  <% if f.object.errors.any? %><div role="alert"><ul><% f.object.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+  <p><%= f.label :name, "Name buyers see, such as Navy or Walnut" %><br><%= f.text_field :name %></p>
+  <p><%= f.label :hex, "Color for the swatch" %><br><%= f.color_field :hex, value: record.hex.presence || "#cccccc" %></p>
+  <p><%= f.label :group_name, "Group, such as Colors or Woods" %><br><%= f.text_field :group_name, value: record.group_name.presence || "Colors" %></p>
+  <p><%= f.label :position, "Order in the list (smaller comes first)" %><br><%= f.number_field :position, value: record.position || 0 %></p>
+  <p><label><%= f.check_box :active %> In use (untick when it runs out)</label></p>
+  <p><%= f.submit "Save" %> <%= link_to "Cancel", admin_palette_colors_path %></p>
+<% end %>

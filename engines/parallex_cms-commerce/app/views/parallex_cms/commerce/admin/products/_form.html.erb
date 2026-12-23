@@ -68,7 +68,8 @@
     <% if product.has_attribute?(:personalization_choices) %>
       <p><%= f.label :personalization_choices_text, "The lists, one per line, the list name then a colon, then the things to pick from" %><br>
          <%= f.text_area :personalization_choices_text, rows: 4, cols: 50, placeholder: "Base color: Tan | Brown | Black\nTrim color: White | Cream" %><br>
-         <small>Separate the things to pick from with | or a comma. Up to <%= ParallexCms::Commerce::Product::MAX_CHOICE_LISTS %> lists. Each needs at least two.</small></p>
+         <small>Separate the things to pick from with | or a comma. Up to <%= ParallexCms::Commerce::Product::MAX_CHOICE_LISTS %> lists. Each needs at least two.
+         To offer your shop's colors, write <code>Base color: @palette</code>, or <code>Base color: @palette:Woods</code> for one group. Set the colors up under Colors.</small></p>
     <% end %>
   </fieldset>
   <% if product.has_attribute?(:try_on_enabled) %>

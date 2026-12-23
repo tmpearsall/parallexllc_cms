@@ -156,7 +156,7 @@ module ParallexCms
       def personalization_choice_lists
         return [] unless %w[choices both].include?(personalization) && has_attribute?(:personalization_choices)
 
-        Array(personalization_choices)
+        Array(personalization_choices).map { |list| with_palette(list) }
       end
 
       # The same lists as the shop owner types them, one per line: "Base color: Tan | Brown | Black".
@@ -250,12 +250,25 @@ module ParallexCms
         end
       end
 
+      # A list that says `@palette` (or `@palette:Woods`) stands for the shop's colors. Its values are looked up
+      # when the buyer sees it, so a color added or switched off in the palette shows on every product at once.
+      # The swatches are the color for each name, so the page can draw them.
+      def with_palette(list)
+        values = Array(list["values"])
+        return list unless values.size == 1 && PaletteColor.token?(values.first)
+
+        colors = PaletteColor.for_token(values.first)
+        list.merge("values" => colors.map(&:name), "swatches" => colors.to_h { |color| [color.name, color.hex] })
+      end
+
       def check_choice_lists(lists)
         names = lists.map { |list| list["name"].to_s.downcase }
         errors.add(:personalization_choices, "need a name on every list, before the colon") if names.any?(&:empty?)
         errors.add(:personalization_choices, "can't use the same list name twice") if names.uniq.size != names.size
         lists.each do |list|
           values = Array(list["values"])
+          next if values.size == 1 && PaletteColor.token?(values.first)
+
           if values.size < 2
             errors.add(:personalization_choices, "#{list['name'].presence || 'A list'} needs at least two things to pick from")
           elsif values.size > MAX_CHOICE_VALUES

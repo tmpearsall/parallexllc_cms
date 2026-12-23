@@ -34,7 +34,8 @@ module ParallexCms
             "add_personalization_choices" => "add_personalization_choices_to_parallex_cms_commerce",
             "add_store_features" => "add_store_features_to_parallex_cms_commerce",
             "add_api_keys" => "add_api_keys_to_parallex_cms_commerce",
-            "add_seo_to_products" => "add_seo_to_parallex_cms_commerce_products"
+            "add_seo_to_products" => "add_seo_to_parallex_cms_commerce_products",
+            "add_color_palette" => "add_color_palette_to_parallex_cms_commerce"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end

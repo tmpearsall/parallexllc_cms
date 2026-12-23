@@ -51,11 +51,24 @@
       </label>
     <% end %>
     <% @product.personalization_choice_lists.each do |list| %>
-      <label>
-        <%= list["name"] %>
-        <%= select_tag "cart_item[personalization_choices][#{list['name']}]",
-                       options_for_select(Array(list["values"])), prompt: "Choose...", required: true %>
-      </label>
+      <% if list["swatches"].present? %>
+        <fieldset class="color-choice">
+          <legend><%= list["name"] %></legend>
+          <% list["values"].each do |value| %>
+            <label class="color-choice__option">
+              <%= radio_button_tag "cart_item[personalization_choices][#{list['name']}]", value, false, required: true %>
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="<%= list['swatches'][value] %>" stroke="#888" stroke-width="1"/></svg>
+              <%= value %>
+            </label>
+          <% end %>
+        </fieldset>
+      <% else %>
+        <label>
+          <%= list["name"] %>
+          <%= select_tag "cart_item[personalization_choices][#{list['name']}]",
+                         options_for_select(Array(list["values"])), prompt: "Choose...", required: true %>
+        </label>
+      <% end %>
     <% end %>
 
     <label>Quantity <%= f.number_field :quantity, value: 1, min: 1 %></label>

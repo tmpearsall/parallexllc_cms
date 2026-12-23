@@ -1,0 +1,112 @@
+# frozen_string_literal: true
+
+require "support/commerce_db"
+require File.expand_path("../../engines/parallex_cms-commerce/app/services/parallex_cms/commerce/catalog_import", __dir__)
+
+RSpec.describe "the shop's color palette" do
+  let(:commerce) { ParallexCms::Commerce }
+  let(:templates) { File.expand_path("../../engines/parallex_cms-commerce/lib/generators/parallex_cms/commerce/templates", __dir__) }
+
+  before do
+    {
+      "Black" => ["#1f1f22", "Colors"], "Navy" => ["#21305c", "Colors"], "Pink" => ["#f06fa8", "Colors"],
+      "Walnut" => ["#5a3b28", "Woods"], "Oak" => ["#c19a5b", "Woods"]
+    }.each_with_index { |(name, (hex, group)), i| commerce::PaletteColor.create!(name: name, hex: hex, group_name: group, position: i) }
+  end
+
+  def make(lists, **attrs)
+    commerce::Product.create!({ name: "Coaster", price_dollars: "7", personalization: "choices", personalization_choices_text: lists }.merge(attrs))
+  end
+
+  def line(product, picks)
+    variant = product.variants.create!(stock_quantity: 5)
+    commerce::Cart.create!.cart_items.build(variant: variant, quantity: 1, personalization_choices: picks)
+  end
+
+  describe "a color" do
+    it "needs a name that is not already used, whatever the capitals" do
+      expect(commerce::PaletteColor.new(name: "black", hex: "#000000")).not_to be_valid
+      expect(commerce::PaletteColor.new(name: "", hex: "#000000")).not_to be_valid
+    end
+
+    it "needs a real color, and tidies what was typed" do
+      expect(commerce::PaletteColor.new(name: "Teal", hex: "teal")).not_to be_valid
+      color = commerce::PaletteColor.create!(name: "  Electric   blue ", hex: "1F6BFF", group_name: " ")
+      expect([color.name, color.hex, color.group_name]).to eq(["Electric blue", "#1f6bff", "Colors"])
+    end
+  end
+
+  describe "a product's list that says @palette" do
+    it "offers every color in use, in the shop's order, with a swatch for each" do
+      list = make("Base color: @palette").personalization_choice_lists.first
+      expect(list["values"]).to eq(%w[Black Navy Pink Walnut Oak])
+      expect(list["swatches"]).to include("Navy" => "#21305c", "Walnut" => "#5a3b28")
+    end
+
+    it "offers just one group when it names one" do
+      list = make("Base color: @palette:Woods").personalization_choice_lists.first
+      expect(list["values"]).to eq(%w[Walnut Oak])
+    end
+
+    it "keeps the @palette wording for the owner to edit" do
+      expect(make("Base color: @palette; Trim color: @palette:Woods").personalization_choices_text).to eq("Base color: @palette\nTrim color: @palette:Woods")
+    end
+
+    it "mixes with ordinary lists" do
+      lists = make("Base color: @palette; Material: PLA | PETG | ABS | ASA").personalization_choice_lists
+      expect(lists.map { |l| l["values"].size }).to eq([5, 4])
+      expect(lists.last).not_to have_key("swatches")
+    end
+
+    it "drops a color the shop has switched off, on every product at once" do
+      product = make("Base color: @palette")
+      commerce::PaletteColor.find_by!(name: "Pink").update!(active: false)
+      expect(product.personalization_choice_lists.first["values"]).to eq(%w[Black Navy Walnut Oak])
+    end
+
+    it "picks up a color added later" do
+      product = make("Base color: @palette")
+      commerce::PaletteColor.create!(name: "Electric blue", hex: "#1f6bff", position: 9)
+      expect(product.personalization_choice_lists.first["values"]).to include("Electric blue")
+    end
+  end
+
+  describe "what a buyer may pick" do
+    it "accepts a color from the palette and refuses one that is not" do
+      product = make("Base color: @palette")
+      expect(line(product, { "Base color" => "Navy" })).to be_valid
+      expect(line(product, { "Base color" => "Hot green" })).not_to be_valid
+    end
+
+    it "refuses a color that was switched off" do
+      product = make("Base color: @palette")
+      commerce::PaletteColor.find_by!(name: "Navy").update!(active: false)
+      expect(line(product, { "Base color" => "Navy" })).not_to be_valid
+    end
+
+    it "limits a woods-only list to the woods" do
+      product = make("Base color: @palette:Woods")
+      expect(line(product, { "Base color" => "Walnut" })).to be_valid
+      expect(line(product, { "Base color" => "Navy" })).not_to be_valid
+    end
+  end
+
+  describe "the catalog import" do
+    it "accepts @palette in the choices column" do
+      csv = "sku,product_name,price,personalization,choices\nc1,Coaster,6.99,choices,Base color: @palette; Trim color: @palette:Woods\n"
+      import = commerce::CatalogImport.new(csv)
+      expect(import.preview.fatal).to be_nil
+      expect(import.preview.errors?).to be(false)
+      import.apply!
+      expect(commerce::Product.find_by!(name: "Coaster").personalization_choice_lists.map { |l| l["values"].size }).to eq([5, 2])
+    end
+  end
+
+  describe "the upgrade" do
+    it "is safe to run on a shop that already has the table" do
+      Object.class_eval(ERB.new(File.read(File.join(templates, "add_color_palette.rb.tt"))).result)
+      expect { AddColorPaletteToParallexCmsCommerce.new.up }.not_to raise_error
+      expect(commerce::PaletteColor.count).to eq(5)
+    end
+  end
+end

@@ -1,0 +1,26 @@
+# The shop's color palette: the colors a buyer can pick from, defined once and used by any product.
+# Safe to run twice. New shops get it with the install; older shops get it from the upgrade.
+class AddColorPaletteToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  TABLE = :parallex_cms_commerce_palette_colors
+
+  def up
+    return if table_exists?(TABLE)
+
+    create_table TABLE do |t|
+      t.string :name, null: false
+      # "#a24b2a". Shown as a swatch next to the name.
+      t.string :hex, null: false, default: "#cccccc"
+      # Colors can be grouped ("Colors", "Woods") so a product can offer just one group.
+      t.string :group_name, null: false, default: "Colors"
+      t.integer :position, null: false, default: 0
+      # Switch a color off when the filament or stock runs out. It stays in the list, hidden from buyers.
+      t.boolean :active, null: false, default: true
+
+      t.timestamps
+    end
+    add_index TABLE, :name, unique: true
+  end
+
+  # Nothing to undo: this is an addition only.
+  def down; end
+end
