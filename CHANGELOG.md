@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Menu links: a page in the menu can be a link to another part of the site (/shop) or an https:// address (`link_url`). Links stay out of the sitemap.
+- Shop wording settings: the quote line, the options dropdown label and days-or-weeks lead times are now owner settings. The dropdown is hidden when a product has one unnamed option. Shops that upgrade keep their old quote line. Run the upgrade generator, then db:migrate.
 - **pages: site identity.** `/manage/identity`: a tagline, a logo and a favicon, uploaded from the screen. The logo and tagline show at the top of every page, the favicon and touch icon go in the head, and the logo is the sharing picture on pages without their own. The name search engines see comes from Business details. Existing sites: run the pages upgrade, then `db:migrate`.
 - **pages: fix for broken pictures.** The page catch-all answered Rails' own `/rails/active_storage/...` addresses "not found", so no uploaded picture loaded on a site with pages. It now leaves `/rails/` alone.
 - **commerce: photo links in the catalog sheet.** A `photo_urls` column (https links, up to 6, separated by spaces or `|`) loads a product's pictures when it is first made. Only https, never a private address, picture types only, 10 MB each. A picture that does not load is reported and the product is still made.

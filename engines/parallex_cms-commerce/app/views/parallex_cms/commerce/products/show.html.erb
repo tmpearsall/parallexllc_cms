@@ -56,9 +56,10 @@
       <%= hidden_field_tag "cart_item[personalization_choices][#{ParallexCms::Commerce::CartItem.material_key}]", chosen_material, id: nil %>
     <% end %>
 
-    <% if @product.variants.any? %>
+    <%# One unlabeled variant is not a choice: no dropdown, the cart takes the only one. %>
+    <% if @product.variants.size > 1 || @product.variants.any? { |variant| variant.label.present? } %>
       <label>
-        Option
+        <%= ParallexCms::Commerce::ShopSetting.variant_label %>
         <select name="variant_select" id="variantSelect">
           <% @product.variants.each do |v| %>
             <option value="<%= v.id %>" data-price="<%= v.effective_price_cents %>">
@@ -100,8 +101,8 @@
     <%= f.submit "Add to Cart" %>
   <% end %>
   <% end %>
-  <% if ParallexCms::Commerce::QuoteRequest.table_exists? %>
-    <p><small>More than two colors, a special order, or something not listed?
+  <% if ParallexCms::Commerce::QuoteRequest.table_exists? && ParallexCms::Commerce::ShopSetting.quote_prompt.present? %>
+    <p><small><%= ParallexCms::Commerce::ShopSetting.quote_prompt %>
       <%= link_to "Request a quote", quote_path(quote_request: { item: @product.name, product_id: @product.id, material: chosen_material }.compact) %>.</small></p>
   <% end %>
   <% end %>

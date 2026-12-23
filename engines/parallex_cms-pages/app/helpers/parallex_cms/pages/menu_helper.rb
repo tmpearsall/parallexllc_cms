@@ -13,9 +13,9 @@ module ParallexCms
 
         links = pages.map do |page|
           subs = page.menu_children.to_a
-          sub_list = subs.empty? ? "".html_safe : tag.ul(safe_join(subs.map { |sub| tag.li(link_to(sub.menu_title, sub.url_path)) }),
+          sub_list = subs.empty? ? "".html_safe : tag.ul(safe_join(subs.map { |sub| tag.li(link_to(sub.menu_title, sub.menu_href)) }),
             style: "list-style:none;margin:.25rem 0 0;padding:0 0 0 1rem")
-          tag.li(safe_join([link_to(page.menu_title, page.url_path), sub_list]))
+          tag.li(safe_join([link_to(page.menu_title, page.menu_href), sub_list]))
         end
         tag.nav(tag.ul(safe_join(links), style: "display:flex;flex-wrap:wrap;gap:1.25rem;list-style:none;margin:0;padding:1rem 0"),
                 "aria-label": "Main")

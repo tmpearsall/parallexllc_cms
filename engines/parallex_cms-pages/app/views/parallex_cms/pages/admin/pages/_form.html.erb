@@ -79,6 +79,11 @@
   <%= f.label :menu_label, "Menu wording (blank uses the title)" %>
   <%= f.text_field :menu_label %>
 
+  <% if page.has_attribute?(:link_url) %>
+    <%= f.label :link_url, "Make this a link instead of a page. Type where it goes: /shop, /try-on, /booking, or an https:// address. Visitors who open it are sent there; the text above is not shown." %>
+    <%= f.text_field :link_url, placeholder: "/shop" %>
+  <% end %>
+
   <%= f.label :position, "Menu order (1 comes first)" %>
   <%= f.number_field :position %>
 

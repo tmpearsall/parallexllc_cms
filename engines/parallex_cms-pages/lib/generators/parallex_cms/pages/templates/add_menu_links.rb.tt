@@ -1,0 +1,12 @@
+# Lets a page in the menu be a link to somewhere else on the site (the shop, the try-on, a booking form) or to
+# another website. Safe to run twice. New sites get it with the install.
+class AddMenuLinksToParallexCmsPages < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    pages = :parallex_cms_pages_pages
+    add_column pages, :link_url, :string unless column_exists?(pages, :link_url)
+  end
+
+  def down
+    raise ActiveRecord::IrreversibleMigration
+  end
+end

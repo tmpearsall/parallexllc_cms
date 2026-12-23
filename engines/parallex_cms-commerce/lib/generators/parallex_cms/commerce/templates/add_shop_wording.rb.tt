@@ -1,0 +1,20 @@
+# Words the shop owner can change so the shop reads right for their business: the line that offers a quote, what
+# the dropdown of a product's options is called, and whether lead times read in days or weeks. Safe to run twice.
+# A shop that already had quotes keeps the line it always showed; a new shop starts with a plain one.
+class AddShopWordingToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  SETTINGS = :parallex_cms_commerce_shop_settings
+  OLD_QUOTE_LINE = "More than two colors, a special order, or something not listed?"
+
+  def up
+    return unless table_exists?(SETTINGS)
+
+    added = !column_exists?(SETTINGS, :quote_prompt)
+    add_column SETTINGS, :quote_prompt, :string, default: "Need something not listed?" if added
+    add_column SETTINGS, :variant_label, :string, null: false, default: "Option" unless column_exists?(SETTINGS, :variant_label)
+    add_column SETTINGS, :lead_time_unit, :string, null: false, default: "days" unless column_exists?(SETTINGS, :lead_time_unit)
+    execute "UPDATE #{SETTINGS} SET quote_prompt = #{quote(OLD_QUOTE_LINE)}" if added
+  end
+
+  # Nothing to undo: this is an addition only.
+  def down; end
+end

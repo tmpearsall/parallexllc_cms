@@ -263,11 +263,22 @@ module ParallexCms
         high = lead_days_max || lead_days_min
         span =
           if high.zero? then "the same day"
+          elsif ShopSetting.lead_time_unit == "weeks" then lead_span_in_weeks(low, high)
           elsif low == high then "in #{low} #{low == 1 ? 'day' : 'days'}"
           else "in #{low} to #{high} days"
           end
         "#{supply == 'stocked' ? 'Ships' : 'Ready'} #{span}"
       end
+
+      # 28 to 42 days reads "in 4 to 6 weeks". Never rounds down to nothing: a few days is "in 1 week".
+      def lead_span_in_weeks(low, high)
+        low_weeks = [(low / 7.0).round, 1].max
+        high_weeks = [(high / 7.0).round, 1].max
+        return "in #{low_weeks} #{low_weeks == 1 ? 'week' : 'weeks'}" if low_weeks == high_weeks
+
+        "in #{low_weeks} to #{high_weeks} weeks"
+      end
+      private :lead_span_in_weeks
 
       # The admin form works in dollars; the table stores whole cents.
       def price_dollars

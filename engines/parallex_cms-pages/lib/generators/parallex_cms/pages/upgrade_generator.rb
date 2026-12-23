@@ -23,7 +23,8 @@ module ParallexCms
             "add_parent_to_pages" => "add_parent_to_parallex_cms_pages_pages",
             "add_seo_media_and_redirects" => "add_seo_media_and_redirects_to_parallex_cms_pages",
             "add_business_details" => "add_business_details_to_parallex_cms_pages",
-            "add_identity" => "add_identity_to_parallex_cms_pages"
+            "add_identity" => "add_identity_to_parallex_cms_pages",
+            "add_menu_links" => "add_menu_links_to_parallex_cms_pages"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end

@@ -25,6 +25,7 @@ module ParallexCms
           migration_template "create_pages.rb.tt", "db/migrate/create_parallex_cms_pages_pages.rb"
           migration_template "add_business_details.rb.tt", "db/migrate/add_business_details_to_parallex_cms_pages.rb"
           migration_template "add_identity.rb.tt", "db/migrate/add_identity_to_parallex_cms_pages.rb"
+          migration_template "add_menu_links.rb.tt", "db/migrate/add_menu_links_to_parallex_cms_pages.rb"
         end
 
         # The media library keeps files with Active Storage.

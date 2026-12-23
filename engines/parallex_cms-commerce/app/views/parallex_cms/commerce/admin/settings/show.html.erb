@@ -33,6 +33,16 @@
       <p><%= f.label :quote_max_colors, "The most colors a quote can ask for" %><br>
          <%= f.number_field :quote_max_colors, min: 1, max: ParallexCms::Commerce::ShopSetting::MAX_COLORS_LIMIT %></p>
     <% end %>
+    <% if @setting.has_attribute?(:quote_prompt) %>
+      <h2>Words on the shop</h2>
+      <p>Make the shop read the way you talk about your business.</p>
+      <p><%= f.label :quote_prompt, "The line that offers a quote on a product page. Leave it empty to show no quote line at all." %><br>
+         <%= f.text_field :quote_prompt, maxlength: 120, size: 60 %></p>
+      <p><%= f.label :variant_label, "What you call the dropdown of a product's options (Option, Length, Size...)" %><br>
+         <%= f.text_field :variant_label, maxlength: 30, placeholder: ParallexCms::Commerce::ShopSetting::DEFAULT_VARIANT_LABEL %></p>
+      <p><%= f.label :lead_time_unit, "Show lead times in" %><br>
+         <%= f.select :lead_time_unit, [["Days", "days"], ["Weeks", "weeks"]] %></p>
+    <% end %>
     <p><%= f.submit "Save" %></p>
   <% end %>
 

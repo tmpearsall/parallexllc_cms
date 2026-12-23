@@ -49,7 +49,7 @@ module ParallexCms
           top = ParallexCms::Pages::Page.published.top_level.where(home: false).order(:position, :id).to_a
           top_ids = top.map(&:id)
           subs = ParallexCms::Pages::Page.published.where(parent_id: top_ids).order(:position, :id).to_a
-          (top + subs).map { |page| [page.url_path, page.updated_at] }
+          (top + subs).reject(&:link?).map { |page| [page.url_path, page.updated_at] }
         end
       end
     end

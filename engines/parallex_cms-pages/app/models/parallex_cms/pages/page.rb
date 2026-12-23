@@ -36,6 +36,8 @@ module ParallexCms
       validates :status, inclusion: { in: STATUSES }
       validates :layout, inclusion: { in: LAYOUTS.keys }
       validate :parent_is_allowed
+      validate :link_is_an_address, if: -> { has_attribute?(:link_url) }
+      before_validation { self.link_url = link_url.to_s.strip.presence if has_attribute?(:link_url) }
 
       scope :published, -> { where(status: "published") }
       scope :top_level, -> { where(parent_id: nil) }
@@ -107,12 +109,29 @@ module ParallexCms
         home? ? "/" : "/#{path}"
       end
 
+      # A menu entry that goes somewhere else: another part of the site ("/shop") or another website.
+      def link?
+        has_attribute?(:link_url) && link_url.present?
+      end
+
+      # Where the menu sends a visitor.
+      def menu_href
+        link? ? link_url : url_path
+      end
+
       # The owner's screens find a page by id, because two sub-pages under different parents may share a slug.
       def to_param
         id&.to_s
       end
 
       private
+
+      def link_is_an_address
+        return if link_url.blank?
+        return if link_url.match?(%r{\A/(?!/)[^\s]*\z}) || link_url.match?(%r{\Ahttps://[^\s/]+[^\s]*\z})
+
+        errors.add(:link_url, "must start with / (a page on this site, like /shop) or https:// (another website)")
+      end
 
       def fill_slug
         self.slug = title.to_s.parameterize if slug.blank?

@@ -18,6 +18,8 @@ Object.class_eval(ERB.new(File.read(File.join(engine_root, "lib/generators/paral
 AddBusinessDetailsToParallexCmsPages.new.up
 Object.class_eval(ERB.new(File.read(File.join(engine_root, "lib/generators/parallex_cms/pages/templates/add_identity.rb.tt"))).result)
 AddIdentityToParallexCmsPages.new.up
+Object.class_eval(ERB.new(File.read(File.join(engine_root, "lib/generators/parallex_cms/pages/templates/add_menu_links.rb.tt"))).result)
+AddMenuLinksToParallexCmsPages.new.up
 
 require "action_view"
 require "parallex_cms/pages/coming_soon"
