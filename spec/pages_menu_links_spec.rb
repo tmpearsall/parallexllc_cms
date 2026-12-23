@@ -15,6 +15,11 @@ RSpec.describe "Menu links" do
     expect(make(title: "B", link_url: "https://example.com/x").menu_href).to eq("https://example.com/x")
   end
 
+  it "lets a link be titled like a reserved part of the site" do
+    expect(make(title: "Shop", link_url: "/shop").slug).to eq("shop")
+    expect(page_class.new(title: "Shop", status: "published")).not_to be_valid
+  end
+
   it "rejects other addresses" do
     ["http://example.com", "//evil.test", "javascript:alert(1)", "shop"].each do |bad|
       page = page_class.new(title: "Bad", status: "published", link_url: bad)

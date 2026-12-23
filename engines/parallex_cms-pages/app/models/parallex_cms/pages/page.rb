@@ -32,7 +32,7 @@ module ParallexCms
       validates :slug, presence: true, uniqueness: { scope: :parent_id },
         format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/, message: "can use only lowercase letters, numbers and dashes" }
       validates :slug, exclusion: { in: RESERVED_SLUGS, message: "is used by another part of the site" },
-        if: -> { parent_id.nil? }
+        if: -> { parent_id.nil? && !link? } # a link is never served at its slug, so it may share one
       validates :status, inclusion: { in: STATUSES }
       validates :layout, inclusion: { in: LAYOUTS.keys }
       validate :parent_is_allowed
