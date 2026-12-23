@@ -123,6 +123,18 @@ Size) or none at all -- but every product needs at least one variant row, even a
 bare one. Mounts at `/shop`. Needs `STRIPE_SECRET_KEY` and
 `STRIPE_WEBHOOK_SECRET` in `.env`.
 
+**Paying with PayPal.** Set `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` (the keys of a "REST API app" made at
+developer.paypal.com) and the cart shows a PayPal button beside the card button. With only the PayPal keys set,
+PayPal is the only button. `PAYPAL_MODE=live` takes real money; anything else uses PayPal's test sandbox, so
+try it there first. The buyer approves the payment on PayPal's page and comes back to the shop, which takes the
+money and makes the order. A PayPal order looks like a card order everywhere (order screen, receipt, owner
+email, stock, discount codes) and says which was used. Items ordered from a supplier hold the money instead of
+taking it, and the owner charges it with Confirm, as with a card; PayPal keeps such a hold for 29 days but only
+promises the funds for the first 3, so confirm early. Refunds and cancelling a hold work the same way. Optional:
+add a webhook in the PayPal app pointing at `/shop/webhooks/paypal` for "Payment authorization voided" and set
+`PAYPAL_WEBHOOK_ID` to its id, so a hold PayPal let lapse shows as cancelled. Amounts are in US dollars. Shops
+installed earlier run `bin/rails generate parallex_cms:commerce:upgrade` then `bin/rails db:migrate`.
+
 What a buyer can add to an item is set with `personalization`: `none`, `text`
 (a box they type in, labelled with `personalization_prompt`, such as "Name for
 the coaster"), `choices` (they pick one value from each list the shop sets up,
@@ -176,8 +188,8 @@ tracking number`). It shows what it will do first, then marks the orders shipped
 customer a tracking link. Pirate Ship's own export format is not confirmed, so the importer finds its
 columns by heading (Order ID, Tracking Number, Carrier) and the pasted-lines route always works.
 
-**Refunds.** The order page refunds part or all of a payment through Stripe, records it, and can put
-the items back in stock for a full refund. Nothing is recorded unless Stripe accepts the refund.
+**Refunds.** The order page refunds part or all of a payment through Stripe or PayPal (whichever took it), records it, and can put
+the items back in stock for a full refund. Nothing is recorded unless the service accepts the refund.
 
 **Product types.** A product is something shipped, a **download** (a file the buyer reaches through a
 signed link that lasts 30 days, shown after paying), or **sold elsewhere** (the page links out and there is

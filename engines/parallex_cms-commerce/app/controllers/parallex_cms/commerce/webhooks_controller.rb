@@ -24,6 +24,26 @@ module ParallexCms
       rescue JSON::ParserError, Stripe::SignatureVerificationError
         head :bad_request
       end
+
+      # PayPal calls this too, once PAYPAL_WEBHOOK_ID is set. PayPal itself is asked whether the call is genuine.
+      # Only one thing is needed from it: a held payment that PayPal let lapse shows as cancelled.
+      def paypal
+        body = request.body.read
+        webhook_id = ENV.fetch("PAYPAL_WEBHOOK_ID", "").strip
+        return head(:bad_request) if webhook_id.empty?
+
+        headers = %w[PAYPAL-AUTH-ALGO PAYPAL-CERT-URL PAYPAL-TRANSMISSION-ID PAYPAL-TRANSMISSION-SIG PAYPAL-TRANSMISSION-TIME]
+                  .to_h { |name| [name, request.headers[name]] }
+        return head(:bad_request) unless PaypalClient.new.verify_webhook(headers: headers, body: body, webhook_id: webhook_id)
+
+        event = JSON.parse(body)
+        Order.hold_released_by_paypal(event.dig("resource", "id")) if event["event_type"] == "PAYMENT.AUTHORIZATION.VOIDED"
+        head :ok
+      rescue JSON::ParserError
+        head :bad_request
+      rescue PaypalClient::Error
+        head :service_unavailable # PayPal tries again later
+      end
     end
   end
 end

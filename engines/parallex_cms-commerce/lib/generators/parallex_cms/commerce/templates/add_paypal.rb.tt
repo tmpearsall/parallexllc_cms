@@ -1,0 +1,26 @@
+# Upgrade for shops installed before PayPal could be used to pay. Safe to run twice. New shops get it with the install.
+# An order records which service took the money (payment_provider: "paypal", or blank for Stripe) and PayPal's own
+# ids, so the owner can charge a held payment, release it, and refund it later.
+class AddPaypalToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    orders = :parallex_cms_commerce_orders
+    add_missing orders, :payment_provider, :string
+    add_missing orders, :paypal_order_id, :string
+    add_missing orders, :paypal_authorization_id, :string
+    add_missing orders, :paypal_capture_id, :string
+    add_index orders, :paypal_order_id unless index_exists?(orders, :paypal_order_id)
+    add_index orders, :paypal_authorization_id unless index_exists?(orders, :paypal_authorization_id)
+
+    # Money given back is recorded with the id of the service that gave it.
+    add_missing :parallex_cms_commerce_refunds, :paypal_refund_id, :string if table_exists?(:parallex_cms_commerce_refunds)
+  end
+
+  # Nothing to undo: these are additions only.
+  def down; end
+
+  private
+
+  def add_missing(table, column, type)
+    add_column table, column, type unless column_exists?(table, column)
+  end
+end

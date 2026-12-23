@@ -48,6 +48,8 @@ Object.class_eval(ERB.new(File.read(File.join(templates, "add_materials_and_quot
 AddMaterialsAndQuoteContactToParallexCmsCommerce.new.up
 Object.class_eval(ERB.new(File.read(File.join(templates, "add_choice_and_quote_settings.rb.tt"))).result)
 AddChoiceAndQuoteSettingsToParallexCmsCommerce.new.up
+Object.class_eval(ERB.new(File.read(File.join(templates, "add_paypal.rb.tt"))).result)
+AddPaypalToParallexCmsCommerce.new.up
 
 models = File.join(engine_root, "app/models/parallex_cms/commerce")
 require File.join(models, "application_record.rb")
@@ -55,6 +57,7 @@ require File.join(engine_root, "app/services/parallex_cms/commerce/pricing.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/product_seo.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/pirate_ship_export.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/tracking_import.rb")
+require File.join(engine_root, "app/services/parallex_cms/commerce/paypal_client.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/refunder.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/importers.rb")
 require File.join(engine_root, "app/services/parallex_cms/commerce/catalog_import.rb")

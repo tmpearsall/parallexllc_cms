@@ -2,8 +2,8 @@
 
 module ParallexCms
   module Commerce
-    # Gives money back through Stripe and records it. Returns the Refund, or nil with a plain sentence in
-    # `error`. Nothing is recorded unless Stripe accepted the refund.
+    # Gives money back through Stripe or PayPal (whichever took the payment) and records it. Returns the
+    # Refund, or nil with a plain sentence in `error`. Nothing is recorded unless the service accepted the refund.
     class Refunder
       attr_reader :error
 
@@ -23,21 +23,36 @@ module ParallexCms
           return fail_with("You can refund at most #{format('$%.2f', @order.refundable_cents / 100.0)} on this order.")
         end
 
+        return refund_through_paypal if @order.paypal?
+
         payment_intent = payment_intent_id
         return fail_with("Stripe has no payment for this order. If it was paid another way, refund it there.") unless payment_intent
 
         stripe = Stripe::Refund.create({ payment_intent: payment_intent, amount: @amount })
-        record(stripe)
-      rescue Stripe::StripeError => e
-        fail_with("Stripe could not refund this payment: #{e.message} Nothing was changed.")
+        record(stripe_refund_id: stripe.id)
+      rescue Stripe::StripeError, PaypalClient::Error => e
+        fail_with("#{@order.payment_service} could not refund this payment: #{e.message} Nothing was changed.")
       end
 
       private
 
-      def record(stripe)
+      def refund_through_paypal
+        capture_id = @order.paypal_capture_id
+        return fail_with("PayPal has no payment for this order yet. If it was paid another way, refund it there.") if capture_id.blank?
+
+        paypal = PaypalClient.new.refund_capture(capture_id, @amount)
+        unless %w[COMPLETED PENDING].include?(paypal["status"])
+          return fail_with("PayPal did not accept the refund (#{paypal['status']}). Nothing was changed.")
+        end
+
+        record(paypal_refund_id: paypal["id"])
+      end
+
+      # reference: the id the paying service gave the refund, under the column for that service.
+      def record(reference)
         refund = nil
         Order.transaction do
-          refund = @order.refunds.create!(amount_cents: @amount, reason: @reason, stripe_refund_id: stripe.id, restocked: restock!)
+          refund = @order.refunds.create!({ amount_cents: @amount, reason: @reason, restocked: restock! }.merge(reference))
           @order.refunded_cents += @amount
           @order.status = :refunded if @order.refunded_cents >= @order.amount_paid_cents
           @order.save!

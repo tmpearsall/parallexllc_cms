@@ -74,7 +74,7 @@ module ParallexCms
     # Secrets each engine reads from ENV. They go into render.yaml as empty `sync: false` slots so
     # Render asks for the value at setup; the value is never written to any file.
     ENGINE_SECRETS = {
-      "commerce" => %w[STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET],
+      "commerce" => %w[STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET PAYPAL_CLIENT_ID PAYPAL_CLIENT_SECRET PAYPAL_MODE PAYPAL_WEBHOOK_ID],
       "try-on" => %w[GEMINI_API_KEY],
       "posts" => %w[ANTHROPIC_API_KEY]
     }.freeze

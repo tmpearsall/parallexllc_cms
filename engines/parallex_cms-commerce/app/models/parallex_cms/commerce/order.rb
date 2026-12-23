@@ -38,9 +38,28 @@ module ParallexCms
       # Stripe keeps a card hold for about seven days; the warning starts on day five.
       HOLD_DAYS = 7
       HOLD_WARNING_DAYS = 5
+      # PayPal keeps an authorization good for 29 days (it only promises the money for the first 3).
+      PAYPAL_HOLD_DAYS = 29
+      PAYPAL_HOLD_WARNING_DAYS = 25
 
       def self.hold_released_by_stripe(payment_intent_id)
         find_by(stripe_payment_intent_id: payment_intent_id, status: :held)&.update(status: :cancelled)
+      end
+
+      def self.hold_released_by_paypal(authorization_id)
+        return unless column_names.include?("paypal_authorization_id") && authorization_id.present?
+
+        find_by(paypal_authorization_id: authorization_id, status: :held)&.update(status: :cancelled)
+      end
+
+      # Paid through PayPal. A shop that has not run the upgrade has no such column, and every order is Stripe's.
+      def paypal?
+        has_attribute?(:payment_provider) && payment_provider == "paypal"
+      end
+
+      # Where the owner goes to see this payment.
+      def payment_service
+        paypal? ? "PayPal" : "Stripe"
       end
 
       def phone_order?
@@ -131,22 +150,22 @@ module ParallexCms
       end
 
       # Only changes the order's step. It does not refund the customer or put stock back: refunds are
-      # made in Stripe, and stock is set by hand on the product.
+      # made in Stripe or PayPal, and stock is set by hand on the product.
       def cancel
         return release_hold if held?
         return refuse("This order is already cancelled.") if cancelled?
-        return refuse("A shipped order cannot be cancelled here. Refund it in Stripe.") if fulfilled?
+        return refuse("A shipped order cannot be cancelled here. Refund it in #{payment_service}.") if fulfilled?
 
         update(status: :cancelled)
       end
 
       # When the held card payment stops being good.
       def hold_expires_at
-        created_at + HOLD_DAYS.days
+        created_at + (paypal? ? PAYPAL_HOLD_DAYS : HOLD_DAYS).days
       end
 
       def hold_ending_soon?
-        held? && Time.current >= created_at + HOLD_WARNING_DAYS.days
+        held? && Time.current >= created_at + (paypal? ? PAYPAL_HOLD_WARNING_DAYS : HOLD_WARNING_DAYS).days
       end
 
       # What will be charged: the total, less any line the supplier cannot supply.
@@ -161,10 +180,19 @@ module ParallexCms
         return refuse("Nothing is left to charge. Cancel the hold instead.") unless amount_to_charge_cents.positive?
 
         amount = amount_to_charge_cents
-        Stripe::PaymentIntent.capture(stripe_payment_intent_id, { amount_to_capture: amount })
-        update({ status: :paid, captured_cents: amount }.merge(has_attribute?(:paid_at) ? { paid_at: Time.current } : {}))
-      rescue Stripe::StripeError => e
-        refuse("Stripe could not charge this payment: #{e.message} The order is still on hold.")
+        changes = { status: :paid, captured_cents: amount }
+        changes[:paid_at] = Time.current if has_attribute?(:paid_at)
+        if paypal?
+          capture = PaypalClient.new.capture_authorization(paypal_authorization_id, amount)
+          return refuse("PayPal did not complete the charge (#{capture['status']}). The order is still on hold.") unless capture["status"] == "COMPLETED"
+
+          changes[:paypal_capture_id] = capture["id"]
+        else
+          Stripe::PaymentIntent.capture(stripe_payment_intent_id, { amount_to_capture: amount })
+        end
+        update(changes)
+      rescue Stripe::StripeError, PaypalClient::Error => e
+        refuse("#{payment_service} could not charge this payment: #{e.message} The order is still on hold.")
       end
 
       # A shop that has not yet run `parallex_cms:commerce:upgrade` has no address columns.
@@ -200,10 +228,14 @@ module ParallexCms
 
       # Gives the customer's held money back: the card is never charged.
       def release_hold
-        Stripe::PaymentIntent.cancel(stripe_payment_intent_id) if stripe_payment_intent_id.present?
+        if paypal?
+          PaypalClient.new.void_authorization(paypal_authorization_id) if paypal_authorization_id.present?
+        elsif stripe_payment_intent_id.present?
+          Stripe::PaymentIntent.cancel(stripe_payment_intent_id)
+        end
         update(status: :cancelled)
-      rescue Stripe::StripeError => e
-        refuse("Stripe could not release the hold: #{e.message} The order is still on hold.")
+      rescue Stripe::StripeError, PaypalClient::Error => e
+        refuse("#{payment_service} could not release the hold: #{e.message} The order is still on hold.")
       end
 
       def refuse(message)

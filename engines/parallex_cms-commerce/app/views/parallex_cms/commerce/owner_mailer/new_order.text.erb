@@ -1,4 +1,4 @@
-<%= @order.held? ? "A new order came in. The customer's card is on hold, not charged yet." : "A new order was paid." %>
+<%= @order.held? ? "A new order came in. The customer's #{@order.paypal? ? 'PayPal payment' : 'card'} is on hold, not charged yet." : "A new order was paid." %>
 
 Order #<%= @order.id %> -- <%= ActiveSupport::NumberHelper.number_to_currency(@order.total_cents / 100.0) %>
 Customer: <%= [@order.customer_name, @order.customer_email].compact.join(" ") %>
@@ -12,7 +12,7 @@ Ship to:
 <% if @order.ship_to_lines.any? %>
 <%= @order.ship_to_lines.join("\n") %>
 <% else %>
-No address was saved. Look it up in Stripe.
+No address was saved. Look it up in <%= @order.payment_service %>.
 <% end %>
 
 Start production or mark it shipped here:

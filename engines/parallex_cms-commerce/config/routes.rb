@@ -9,9 +9,12 @@ ParallexCms::Commerce::Engine.routes.draw do
   resource :cart, only: %i[show update]
   resources :cart_items, only: %i[create update destroy]
   resource :checkout, only: %i[create]
+  # Where PayPal sends the buyer back after they approve a payment (it is started from the cart's checkout form).
+  get "checkout/paypal/return", to: "checkouts#paypal_return", as: :paypal_return
   # Shopper accounts (needs the customer_accounts generator; a 404 otherwise).
   resource :account, only: %i[show update]
   post "webhooks/stripe", to: "webhooks#stripe"
+  post "webhooks/paypal", to: "webhooks#paypal"
   get "checkout/success", to: "checkouts#success", as: :checkout_success
 
   # "Request a quote" for custom and bulk jobs: no cart, no payment.

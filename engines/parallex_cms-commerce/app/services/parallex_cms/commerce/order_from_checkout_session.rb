@@ -8,8 +8,10 @@ module ParallexCms
     # webhook, not the success redirect, since only the webhook is guaranteed to fire
     # (a customer can close the tab right after paying and never hit the success page).
     class OrderFromCheckoutSession
-      def initialize(stripe_session)
+      # extra: attributes that replace the Stripe ones, for a payment made another way (PayPal).
+      def initialize(stripe_session, extra: {})
         @stripe_session = stripe_session
+        @extra = extra
       end
 
       def call
@@ -62,7 +64,7 @@ module ParallexCms
           customer_phone: @cart_phone,
           payment_method: "Card (Stripe)",
           stripe_payment_intent_id: read(@stripe_session, :payment_intent)
-        }.merge(shipping_attributes).merge(price_attributes)
+        }.merge(shipping_attributes).merge(price_attributes).merge(@extra)
 
         # The customer has already paid by the time this runs, so an order must never fail to save
         # because a shop has not yet run the upgrade that adds a column. Skip what it cannot hold.
