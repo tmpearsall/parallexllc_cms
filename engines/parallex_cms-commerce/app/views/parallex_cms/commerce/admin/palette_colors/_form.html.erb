@@ -3,6 +3,9 @@
   <p><%= f.label :name, "Name buyers see, such as Navy or Walnut" %><br><%= f.text_field :name %></p>
   <p><%= f.label :hex, "Color for the swatch" %><br><%= f.color_field :hex, value: record.hex.presence || "#cccccc" %></p>
   <p><%= f.label :group_name, "Group, such as Colors or Woods" %><br><%= f.text_field :group_name, value: record.group_name.presence || "Colors" %></p>
+  <% if record.has_attribute?(:materials) %>
+    <p><%= f.label :materials, "Comes in these materials, such as PLA, PETG (leave empty if it comes in every material)" %><br><%= f.text_field :materials %></p>
+  <% end %>
   <p><%= f.label :position, "Order in the list (smaller comes first)" %><br><%= f.number_field :position, value: record.position || 0 %></p>
   <p><label><%= f.check_box :active %> In use (untick when it runs out)</label></p>
   <p><%= f.submit "Save" %> <%= link_to "Cancel", admin_palette_colors_path %></p>

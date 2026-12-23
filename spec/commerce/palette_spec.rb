@@ -71,6 +71,50 @@ RSpec.describe "the shop's color palette" do
     end
   end
 
+  describe "which materials a color comes in" do
+    before do
+      commerce::PaletteColor.find_by!(name: "Walnut").update!(materials: "PLA")
+      commerce::PaletteColor.find_by!(name: "Oak").update!(materials: "pla")
+      commerce::PaletteColor.find_by!(name: "Pink").update!(materials: " PLA , PETG ")
+      commerce::PaletteColor.find_by!(name: "Navy").update!(materials: "PLA | PETG | ABS | ASA")
+    end
+
+    it "tidies what was typed into a plain list" do
+      expect(commerce::PaletteColor.find_by!(name: "Pink").materials_list).to eq(%w[PLA PETG])
+      expect(commerce::PaletteColor.find_by!(name: "Navy").materials).to eq("PLA, PETG, ABS, ASA")
+    end
+
+    it "comes in every material when none is given" do
+      black = commerce::PaletteColor.find_by!(name: "Black")
+      expect(black.materials_list).to eq([])
+      expect(%w[PLA PETG ABS ASA].all? { |m| black.available_in?(m) }).to be(true)
+    end
+
+    it "offers only the colors that come in the material the list names" do
+      names = make("Base color: @palette/PETG").personalization_choice_lists.first["values"]
+      expect(names).to eq(%w[Black Navy Pink])
+    end
+
+    it "ignores capitals in the material" do
+      expect(make("Base color: @palette/abs").personalization_choice_lists.first["values"]).to eq(%w[Black Navy])
+    end
+
+    it "combines a group and a material" do
+      expect(make("Base color: @palette:Woods/PLA").personalization_choice_lists.first["values"]).to eq(%w[Walnut Oak])
+      expect(make("Base color: @palette:Woods/PETG", name: "Woods in PETG").personalization_choice_lists.first["values"]).to eq([])
+    end
+
+    it "still offers every color in use when no material is named" do
+      expect(make("Base color: @palette").personalization_choice_lists.first["values"].size).to eq(5)
+    end
+
+    it "refuses a color that does not come in the product's material" do
+      product = make("Base color: @palette/PETG")
+      expect(line(product, { "Base color" => "Pink" })).to be_valid
+      expect(line(product, { "Base color" => "Walnut" })).not_to be_valid
+    end
+  end
+
   describe "what a buyer may pick" do
     it "accepts a color from the palette and refuses one that is not" do
       product = make("Base color: @palette")

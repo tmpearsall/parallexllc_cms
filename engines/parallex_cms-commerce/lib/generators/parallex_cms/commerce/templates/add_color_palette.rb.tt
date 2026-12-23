@@ -4,8 +4,17 @@ class AddColorPaletteToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveR
   TABLE = :parallex_cms_commerce_palette_colors
 
   def up
-    return if table_exists?(TABLE)
+    create_palette unless table_exists?(TABLE)
+    # Which materials a color comes in, such as "PLA, PETG". Blank means every material.
+    add_column TABLE, :materials, :string unless column_exists?(TABLE, :materials)
+  end
 
+  # Nothing to undo: this is an addition only.
+  def down; end
+
+  private
+
+  def create_palette
     create_table TABLE do |t|
       t.string :name, null: false
       # "#a24b2a". Shown as a swatch next to the name.
@@ -20,7 +29,4 @@ class AddColorPaletteToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveR
     end
     add_index TABLE, :name, unique: true
   end
-
-  # Nothing to undo: this is an addition only.
-  def down; end
 end

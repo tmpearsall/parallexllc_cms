@@ -10,8 +10,8 @@ module ParallexCms
 
       DEFAULT_GROUP = "Colors"
       HEX = /\A#\h{6}\z/
-      # "@palette" or "@palette:Woods"
-      TOKEN = /\A@palette(?::(.+))?\z/i
+      # "@palette", "@palette:Woods", "@palette/PETG" or "@palette:Woods/PLA": the group and the material are both optional.
+      TOKEN = %r{\A@palette(?::([^/]+))?(?:/(.+))?\z}i
 
       validates :name, presence: true, length: { maximum: 60 }, uniqueness: { case_sensitive: false }
       validates :hex, format: { with: HEX, message: "must be a color such as #1f6bff" }
@@ -30,9 +30,21 @@ module ParallexCms
       def self.for_token(token)
         return [] unless table_exists?
 
-        group = TOKEN.match(token.to_s.strip)&.captures&.first&.squish.presence
+        group, material = TOKEN.match(token.to_s.strip)&.captures&.map { |part| part&.squish.presence }
         colors = active.in_order.to_a
-        group ? colors.select { |color| color.group_name.casecmp?(group) } : colors
+        colors = colors.select { |color| color.group_name.casecmp?(group) } if group
+        colors = colors.select { |color| color.available_in?(material) } if material
+        colors
+      end
+
+      # The materials this color comes in: ["PLA", "PETG"]. Empty means it comes in every material.
+      def materials_list
+        has_attribute?(:materials) ? materials.to_s.split(/[,|;]/).map(&:squish).reject(&:empty?).uniq : []
+      end
+
+      def available_in?(material)
+        list = materials_list
+        list.empty? || list.any? { |known| known.casecmp?(material.to_s.squish) }
       end
 
       private
@@ -43,6 +55,7 @@ module ParallexCms
         text = hex.to_s.strip.downcase
         text = "##{text}" if text.match?(/\A\h{6}\z/)
         self.hex = text
+        self.materials = materials_list.join(", ").presence if has_attribute?(:materials)
       end
     end
   end

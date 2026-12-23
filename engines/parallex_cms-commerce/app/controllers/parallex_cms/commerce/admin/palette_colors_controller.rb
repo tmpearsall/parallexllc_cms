@@ -10,7 +10,7 @@ module ParallexCms
 
         def model = PaletteColor
         def param_key = :palette_color
-        def permitted = %i[name hex group_name position active]
+        def permitted = %i[name hex group_name materials position active]
         def list_path = admin_palette_colors_path
         def scope = PaletteColor.in_order
       end
