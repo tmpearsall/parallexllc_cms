@@ -27,6 +27,9 @@
   links << ["Team", "/admin/team", :team] if has_auth
   shown = links.select { |_, _, area| allowed.call(area) }
 %>
+<% if commerce::ShopSetting.shipping_unset? && allowed.call(:shop_setup) %>
+  <p role="alert"><strong>Shipping is not set up.</strong> Buyers cannot check out items that ship until you add a shipping zone or say you ship free. <%= link_to "Set up shipping", admin_shipping_zones_path %></p>
+<% end %>
 <p>
   <% shown.each_with_index do |(label, path, _), i| %><%= " | " if i.positive? %><%= link_to label, path %><% end %>
 </p>

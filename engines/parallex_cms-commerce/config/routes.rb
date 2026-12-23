@@ -47,6 +47,7 @@ ParallexCms::Commerce::Engine.routes.draw do
     end
     resources :quote_requests, only: %i[index show update]
     resources :shipping_zones, except: :show do
+      patch :free, on: :collection
       resources :shipping_rates, only: %i[create update destroy]
     end
     resource :pirate_ship, only: :show, controller: "pirate_ship" do

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Shipping: a shop with things to ship and no shipping zone no longer ships free by accident. Admin shows a warning, checkout holds ("shipping is not set up"), and the owner can say "we ship everything free" on the Shipping screen. A shop that already has products when it upgrades keeps working as before. Upgrade: `parallex_cms:commerce:upgrade`, then `db:migrate`.
 - Site identity: a switch, "Show the business name next to the logo", for a logo with no words in it. Off by default. Upgrade: `parallex_cms:pages:upgrade`, then `db:migrate`.
 - Site header: a site with a business name but no logo and no tagline now shows its name at the top, linked home.
 - Materials that join: an owner setting on the Color map screen lists which materials can be joined in one piece (Wood with PLA). Later color parts of a piece then offer the colors of every material that joins with the chosen one. Run the upgrade generator, then db:migrate.

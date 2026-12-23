@@ -61,6 +61,10 @@ module ParallexCms
           redirect_to cart_path, alert: "Your cart is empty." and return
         end
 
+        if !ShopSetting.shipping_decided? && current_cart.physical_items?
+          redirect_to cart_path, alert: "Shipping is not set up for this shop yet, so we cannot take this order online. Please call us and we will help." and return
+        end
+
         if Cart.contact_columns? && !current_cart.save_email(params[:email])
           redirect_to cart_path, alert: "Enter a valid email address so we can send your receipt." and return
         end

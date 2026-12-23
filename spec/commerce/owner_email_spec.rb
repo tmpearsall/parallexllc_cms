@@ -111,6 +111,7 @@ RSpec.describe "Emails to the shop owner" do
       2.times { AddShopSettingsToParallexCmsCommerce.new.up }
       2.times { AddChoiceAndQuoteSettingsToParallexCmsCommerce.new.up }
       2.times { AddShopWordingToParallexCmsCommerce.new.up }
+      2.times { AddShippingChoiceToParallexCmsCommerce.new.up }
       described_class.reset_column_information
 
       expect(columns.call(:parallex_cms_commerce_shop_settings)).to eq(installed)

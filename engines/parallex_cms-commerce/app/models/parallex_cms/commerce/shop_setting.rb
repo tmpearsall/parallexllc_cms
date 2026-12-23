@@ -101,6 +101,22 @@ module ParallexCms
         (row.lead_time_unit if row&.has_attribute?(:lead_time_unit)).presence || "days"
       end
 
+      # Has the owner said how shipping is charged? Yes once there is a shipping zone, or once they have said "we ship
+      # free". A shop from before this switch existed (no column) is treated as decided, so nothing changes for it.
+      def self.shipping_decided?
+        return true unless table_exists? && column_names.include?("free_shipping_ok")
+
+        ShippingZone.configured? || order(:id).first&.free_shipping_ok? || false
+      end
+
+      # True when the shop has something to ship but no way to charge for it: the owner needs to set shipping up.
+      def self.shipping_unset?
+        return false if shipping_decided?
+        return false unless Product.table_exists?
+
+        Product.where(product_type: "physical", active: true).exists?
+      end
+
       # The row to show and save. Not saved until the owner saves it.
       def self.current
         order(:id).first || new

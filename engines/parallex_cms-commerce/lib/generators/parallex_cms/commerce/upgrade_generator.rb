@@ -41,7 +41,8 @@ module ParallexCms
             "add_paypal" => "add_paypal_to_parallex_cms_commerce",
             "add_return_rules" => "add_return_rules_to_parallex_cms_commerce",
             "add_shop_wording" => "add_shop_wording_to_parallex_cms_commerce",
-            "add_material_joins" => "add_material_joins_to_parallex_cms_commerce"
+            "add_material_joins" => "add_material_joins_to_parallex_cms_commerce",
+            "add_shipping_choice" => "add_shipping_choice_to_parallex_cms_commerce"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end

@@ -33,6 +33,7 @@ module ParallexCms
           migration_template "add_return_rules.rb.tt", "db/migrate/add_return_rules_to_parallex_cms_commerce.rb"
           migration_template "add_shop_wording.rb.tt", "db/migrate/add_shop_wording_to_parallex_cms_commerce.rb"
           migration_template "add_material_joins.rb.tt", "db/migrate/add_material_joins_to_parallex_cms_commerce.rb"
+          migration_template "add_shipping_choice.rb.tt", "db/migrate/add_shipping_choice_to_parallex_cms_commerce.rb"
         end
 
         def copy_stripe_initializer

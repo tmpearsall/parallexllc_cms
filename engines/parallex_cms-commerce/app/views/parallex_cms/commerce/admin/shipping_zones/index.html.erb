@@ -4,7 +4,17 @@
   <%= render "parallex_cms/commerce/admin/shared/nav" %>
   <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
   <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
-  <p>Make a zone for each place you ship, then add the ways to ship inside it. With no zones, shoppers are not charged for shipping and Stripe asks for the address. If you ship with Pirate Ship, set the price you want shoppers to pay here and buy the label there.</p>
+  <p>Make a zone for each place you ship, then add the ways to ship inside it. Rates go by the total weight of the order, so a single item can ship in a mailer and several in a box: name each rate for the package it covers. If you ship with Pirate Ship, set the price you want shoppers to pay here and buy the label there.</p>
+  <% if ParallexCms::Commerce::ShopSetting.column_names.include?("free_shipping_ok") %>
+    <% if ParallexCms::Commerce::ShopSetting.shipping_unset? %>
+      <p role="alert"><strong>Shipping is not set up.</strong> Add a zone below, or say that you ship everything free. Until then buyers cannot check out items that ship.</p>
+    <% end %>
+    <%= form_with url: free_admin_shipping_zones_path, method: :patch do %>
+      <p><%= check_box_tag :free_shipping_ok, "1", ParallexCms::Commerce::ShopSetting.order(:id).first&.free_shipping_ok? %>
+         <%= label_tag :free_shipping_ok, "We ship everything free, with no shipping charge (used only when there are no zones)" %>
+         <%= submit_tag "Save" %></p>
+    <% end %>
+  <% end %>
   <p><%= link_to "Add a zone", new_admin_shipping_zone_path %></p>
   <% if @records.empty? %><p>No zones yet.</p><% else %>
   <table><thead><tr><th>Zone</th><th>Countries</th><th>States</th><th>Ways to ship</th><th>On</th><th></th></tr></thead><tbody>

@@ -26,6 +26,10 @@
     <% end %>
   </table>
 
+  <% if @cart.physical_items? && !ParallexCms::Commerce::ShopSetting.shipping_decided? %>
+    <p role="alert">Shipping is not set up for this shop yet, so we cannot take this order online. Please call us and we will help.</p>
+  <% end %>
+
   <% if ParallexCms::Commerce::Cart.address_mode? %>
     <%= form_with url: cart_path, method: :patch do %>
       <h2>Where should we send it?</h2>

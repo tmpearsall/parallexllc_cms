@@ -1,0 +1,29 @@
+# The shop owner's answer to "how do you charge for shipping?" With no shipping zones and no answer, a shop that sells
+# things to ship would silently ship them free, so checkout holds until the owner sets up zones or says "we ship free".
+# A shop that already has products when it upgrades keeps working as it did (the answer is saved as "free").
+# Safe to run twice.
+class AddShippingChoiceToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  SETTINGS = :parallex_cms_commerce_shop_settings
+  PRODUCTS = :parallex_cms_commerce_products
+
+  def up
+    return unless table_exists?(SETTINGS)
+    return if column_exists?(SETTINGS, :free_shipping_ok)
+
+    add_column SETTINGS, :free_shipping_ok, :boolean, default: false, null: false
+    return unless table_exists?(PRODUCTS)
+
+    settings = Class.new(ActiveRecord::Base) { self.table_name = SETTINGS.to_s }
+    products = Class.new(ActiveRecord::Base) { self.table_name = PRODUCTS.to_s }
+    settings.reset_column_information
+    return unless products.exists?
+
+    row = settings.order(:id).first || settings.new
+    row.free_shipping_ok = true
+    row.save!(validate: false)
+  end
+
+  def down
+    raise ActiveRecord::IrreversibleMigration
+  end
+end
