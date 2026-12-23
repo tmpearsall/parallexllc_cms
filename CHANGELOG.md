@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Site header: a site with a business name but no logo and no tagline now shows its name at the top, linked home.
 - Materials that join: an owner setting on the Color map screen lists which materials can be joined in one piece (Wood with PLA). Later color parts of a piece then offer the colors of every material that joins with the chosen one. Run the upgrade generator, then db:migrate.
 - Menu links: a page in the menu can be a link to another part of the site (/shop) or an https:// address (`link_url`). Links stay out of the sitemap.
 - Shop wording settings: the quote line, the options dropdown label and days-or-weeks lead times are now owner settings. The dropdown is hidden when a product has one unnamed option. Shops that upgrade keep their old quote line. Run the upgrade generator, then db:migrate.

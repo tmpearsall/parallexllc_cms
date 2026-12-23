@@ -38,6 +38,13 @@ RSpec.describe "Site identity" do
     with_file(pages::Medium.create!(title: name, alt_text: alt), name)
   end
 
+  it "shows the business name at the top when there is no logo and no tagline" do
+    setting.update!(business_name: "Parallex Prints")
+    html = view.parallex_site_header
+    expect(html).to include("<strong>Parallex Prints</strong>")
+    expect(html).not_to include("site-tagline")
+  end
+
   it "draws nothing until the owner sets something" do
     setting
     expect(view.parallex_site_header).to eq("")
