@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these details."
+title: "parallex_cms"
+type: software
+authors:
+  - family-names: Pearsall
+    given-names: Troy M.
+  - family-names: Pearsall
+    given-names: Hawthorne Hughes
+license: MIT
+repository-code: "https://github.com/tmpearsall/parallexllc_cms"
+abstract: "A command-line tool that generates a standalone Rails site with a page builder, a shop (Stripe and PayPal), a blog, an owner admin and optional virtual try-on. Everything is set up from admin screens, with no code edits."
+keywords:
+  - rails
+  - cms
+  - e-commerce
+  - page-builder
+  - open-source
+  - small-business
+# When you tag a release, add `version:` and `date-released:` here so the citation points at that release.
