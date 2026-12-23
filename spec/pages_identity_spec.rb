@@ -64,6 +64,27 @@ RSpec.describe "Site identity" do
     expect(html).to include("<strong>Your Wig Shop</strong>", 'href="/"')
   end
 
+  it "shows the name next to the logo when the owner switches that on, and not otherwise" do
+    logo = medium("logo.jpg", alt: "Mark")
+    setting.update!(business_name: "Parallex Prints", logo_id: logo.id)
+    allow(setting).to receive(:logo).and_return(logo)
+    allow(pages::Setting).to receive(:first).and_return(setting)
+    expect(view.parallex_site_header).not_to include("Parallex Prints</strong>")
+    expect(view.parallex_site_header).to include('alt="Mark"')
+    setting.update!(show_name_with_logo: true)
+    html = view.parallex_site_header
+    expect(html).to include('src="/files/logo.jpg"', '<strong class="site-name">Parallex Prints</strong>', 'href="/"')
+    expect(html).to include('alt=""')
+  end
+
+  it "adds the switch with an upgrade that is safe to run twice, off by default" do
+    expect(pages::Setting.new.show_name_with_logo).to be(false)
+    expect { 2.times { AddNameBesideLogoToParallexCmsPages.new.up } }.not_to raise_error
+    root = File.expand_path("../engines/parallex_cms-pages/lib/generators/parallex_cms/pages", __dir__)
+    expect(File.read(File.join(root, "install_generator.rb"))).to include("add_name_beside_logo.rb.tt")
+    expect(File.read(File.join(root, "upgrade_generator.rb"))).to include('"add_name_beside_logo"')
+  end
+
   it "shows the logo linked home, with the words a screen reader says" do
     logo = medium("logo.jpg", alt: "Your Wig Shop")
     setting.update!(logo_id: logo.id, tagline: "For the Diva in You")

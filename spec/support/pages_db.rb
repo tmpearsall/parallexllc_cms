@@ -20,6 +20,8 @@ Object.class_eval(ERB.new(File.read(File.join(engine_root, "lib/generators/paral
 AddIdentityToParallexCmsPages.new.up
 Object.class_eval(ERB.new(File.read(File.join(engine_root, "lib/generators/parallex_cms/pages/templates/add_menu_links.rb.tt"))).result)
 AddMenuLinksToParallexCmsPages.new.up
+Object.class_eval(ERB.new(File.read(File.join(engine_root, "lib/generators/parallex_cms/pages/templates/add_name_beside_logo.rb.tt"))).result)
+AddNameBesideLogoToParallexCmsPages.new.up
 
 require "action_view"
 require "parallex_cms/pages/coming_soon"

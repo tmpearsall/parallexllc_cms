@@ -1,0 +1,12 @@
+# Upgrade for sites installed before the "show the name beside the logo" switch. Safe to run twice.
+# New sites get it with the install.
+class AddNameBesideLogoToParallexCmsPages < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    settings = :parallex_cms_pages_settings
+    add_column settings, :show_name_with_logo, :boolean, default: false, null: false unless column_exists?(settings, :show_name_with_logo)
+  end
+
+  def down
+    raise ActiveRecord::IrreversibleMigration
+  end
+end

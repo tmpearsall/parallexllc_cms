@@ -39,8 +39,14 @@ module ParallexCms
         logo = parallex_identity_file(setting.logo)
         return "".html_safe unless logo || setting.tagline.present? || name.present?
 
+        beside = logo && name.present? && setting.has_attribute?(:show_name_with_logo) && setting.show_name_with_logo?
         mark = if logo
-          image_tag(main_app.url_for(logo), alt: setting.logo.alt_text.presence || name || "Home", style: "max-height:5rem;width:auto;display:block")
+          picture = image_tag(main_app.url_for(logo), alt: (beside ? "" : setting.logo.alt_text.presence || name || "Home"), style: "max-height:5rem;width:auto;display:block")
+          if beside
+            tag.span(safe_join([picture, tag.strong(name, class: "site-name")]), style: "display:inline-flex;align-items:center;gap:.75rem")
+          else
+            picture
+          end
         else
           tag.strong(name)
         end

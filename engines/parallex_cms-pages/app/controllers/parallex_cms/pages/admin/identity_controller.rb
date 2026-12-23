@@ -14,6 +14,9 @@ module ParallexCms
         def update
           problems = []
           @setting.tagline = params.dig(:setting, :tagline)
+          if @setting.has_attribute?(:show_name_with_logo)
+            @setting.show_name_with_logo = params.dig(:setting, :show_name_with_logo) == "1"
+          end
           { logo: "Logo", favicon: "Favicon" }.each do |kind, label|
             if params[:"remove_#{kind}"] == "1"
               @setting.public_send(:"#{kind}_id=", nil)

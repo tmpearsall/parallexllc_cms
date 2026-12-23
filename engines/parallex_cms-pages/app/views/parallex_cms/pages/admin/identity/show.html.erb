@@ -12,6 +12,11 @@
     <p><%= f.label :tagline, "Tagline (a short line under the logo, for example: For the Diva in You)" %><br>
        <%= f.text_field :tagline, size: 50, maxlength: 120 %></p>
 
+    <% if @setting.has_attribute?(:show_name_with_logo) %>
+      <p><%= f.check_box :show_name_with_logo %>
+         <%= f.label :show_name_with_logo, "Show the business name next to the logo (for a logo that has no words in it)" %></p>
+    <% end %>
+
     <h2>Logo</h2>
     <% if @setting.logo&.file&.attached? %>
       <p><%= image_tag main_app.url_for(@setting.logo.file), alt: "Current logo", style: "max-height:6rem;width:auto" %></p>
