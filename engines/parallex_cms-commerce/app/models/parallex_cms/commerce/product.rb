@@ -258,7 +258,11 @@ module ParallexCms
         return list unless values.size == 1 && PaletteColor.token?(values.first)
 
         colors = PaletteColor.for_token(values.first)
-        list.merge("values" => colors.map(&:name), "swatches" => colors.to_h { |color| [color.name, color.hex] })
+        _group, source = PaletteColor.token_parts(values.first)
+        expanded = list.merge("values" => colors.map(&:name),
+                              "swatches" => colors.to_h { |color| [color.name, source ? color.shade_for(source) : color.hex] })
+        special = source ? colors.select { |color| color.availability_in(source) == "special" }.map(&:name) : []
+        special.any? ? expanded.merge("special" => special) : expanded
       end
 
       def check_choice_lists(lists)

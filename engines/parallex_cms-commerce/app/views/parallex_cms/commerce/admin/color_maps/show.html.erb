@@ -4,8 +4,10 @@
   <%= render "parallex_cms/commerce/admin/shared/nav" %>
   <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
   <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
-  <p>Not every color comes from every maker. Tick the colors each material, brand or supplier sells. On a product, write
-     <code>Color: @palette/Gabor</code> (using that name) and buyers see only the colors ticked for it. A color with no ticks is left out of those lists.</p>
+  <p>Not every color comes from every maker, and a blue from one maker is not the blue from another. A column is a material, a brand or a supplier, such as
+     PLA, Bambu PETG or Gabor. In each box choose <strong>In stock</strong> (on your shelf), <strong>Special order</strong> (you order it in, so it takes longer) or leave it
+     <strong>Not offered</strong>. Add a shade if the real color there differs from the color's own. On a product, write <code>Color: @palette/PETG</code>
+     (using the column's name) and buyers see only the colors offered there. A color with nothing chosen is left out of those lists.</p>
 
   <%= form_with url: admin_color_map_path, method: :get do %>
     <p><label>Add a column, such as PETG or Envy <%= text_field_tag :add, nil, size: 14 %></label> <%= submit_tag "Add column", name: nil %></p>
@@ -18,6 +20,7 @@
   <% else %>
     <%= form_with url: admin_color_map_path, method: :patch do %>
       <% @sources.each do |source| %><%= hidden_field_tag "sources[]", source, id: nil %><% end %>
+      <div style="overflow-x:auto">
       <table>
         <thead><tr><th>Color</th><% @sources.each do |source| %><th><%= source %></th><% end %></tr></thead>
         <tbody>
@@ -25,14 +28,21 @@
             <tr>
               <td><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="<%= color.hex %>" stroke="#888" stroke-width="1"/></svg>
                   <%= color.name %><%= " (switched off)" unless color.active %></td>
-              <% @sources.each do |source| %>
-                <td><%= check_box_tag "map[#{color.id}][]", source, color.available_in?(source),
-                                      id: "map_#{color.id}_#{source.parameterize}", "aria-label": "#{color.name} in #{source}" %></td>
+              <% @sources.each_with_index do |source, index| %>
+                <% entry = color.entry_for(source) %>
+                <td>
+                  <%= select_tag "map[#{color.id}][#{index}][state]",
+                                 options_for_select([["Not offered", ""], ["In stock", "stock"], ["Special order", "special"]], entry&.availability),
+                                 id: "map_#{color.id}_#{index}_state", "aria-label": "#{color.name} in #{source}" %>
+                  <%= text_field_tag "map[#{color.id}][#{index}][hex]", entry&.hex, size: 7, maxlength: 7, placeholder: color.hex,
+                                     id: "map_#{color.id}_#{index}_hex", "aria-label": "Shade of #{color.name} in #{source}" %>
+                </td>
               <% end %>
             </tr>
           <% end %>
         </tbody>
       </table>
+      </div>
       <p><%= submit_tag "Save the map" %> <%= link_to "Back to colors", admin_palette_colors_path %></p>
     <% end %>
   <% end %>

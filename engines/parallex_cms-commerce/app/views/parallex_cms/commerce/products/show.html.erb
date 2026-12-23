@@ -58,7 +58,7 @@
             <label class="color-choice__option">
               <%= radio_button_tag "cart_item[personalization_choices][#{list['name']}]", value, false, required: true %>
               <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="<%= list['swatches'][value] %>" stroke="#888" stroke-width="1"/></svg>
-              <%= value %>
+              <%= value %><%= " (special order, takes longer)" if Array(list["special"]).include?(value) %>
             </label>
           <% end %>
         </fieldset>

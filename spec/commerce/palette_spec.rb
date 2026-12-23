@@ -72,17 +72,17 @@ RSpec.describe "the shop's color palette" do
   end
 
   describe "which materials a color comes in" do
-    before do
-      commerce::PaletteColor.find_by!(name: "Black").update!(materials: "PLA, PETG, ABS, ASA")
-      commerce::PaletteColor.find_by!(name: "Walnut").update!(materials: "PLA")
-      commerce::PaletteColor.find_by!(name: "Oak").update!(materials: "pla")
-      commerce::PaletteColor.find_by!(name: "Pink").update!(materials: " PLA , PETG ")
-      commerce::PaletteColor.find_by!(name: "Navy").update!(materials: "PLA | PETG | ABS | ASA")
+    def map!(name, *sources, state: "stock", hex: nil)
+      color = commerce::PaletteColor.find_by!(name: name)
+      sources.each { |source| expect(color.set_source(source, state, hex)).to be_nil }
     end
 
-    it "tidies what was typed into a plain list" do
-      expect(commerce::PaletteColor.find_by!(name: "Pink").materials_list).to eq(%w[PLA PETG])
-      expect(commerce::PaletteColor.find_by!(name: "Navy").materials).to eq("PLA, PETG, ABS, ASA")
+    before do
+      map!("Black", "PLA", "PETG", "ABS", "ASA")
+      map!("Walnut", "PLA")
+      map!("Oak", "PLA")
+      map!("Pink", "PLA", "PETG")
+      map!("Navy", "PLA", "PETG", "ABS", "ASA")
     end
 
     it "is left out of a filtered list until it is mapped, but still shows in an unfiltered one" do
@@ -93,40 +93,24 @@ RSpec.describe "the shop's color palette" do
     end
 
     it "works with a maker's name as well as a material" do
-      commerce::PaletteColor.find_by!(name: "Pink").update!(materials: "Gabor, Envy")
-      commerce::PaletteColor.find_by!(name: "Navy").update!(materials: "Envy")
+      commerce::PaletteColor.find_by!(name: "Pink").set_source("Gabor")
+      commerce::PaletteColor.find_by!(name: "Pink").set_source("Envy")
+      commerce::PaletteColor.find_by!(name: "Navy").set_source("Envy")
       expect(make("Color: @palette/Gabor").personalization_choice_lists.first["values"]).to eq(%w[Pink])
       expect(make("Color: @palette/Envy", name: "Envy wig").personalization_choice_lists.first["values"]).to eq(%w[Navy Pink])
     end
 
-    it "lists every material or maker the shop has mapped, once, in the order first seen" do
+    it "ignores capitals and stray spaces in the name of the column" do
+      expect(make("Base color: @palette/abs").personalization_choice_lists.first["values"]).to eq(%w[Black Navy])
+      expect(commerce::PaletteColor.find_by!(name: "Pink").available_in?("  pla ")).to be(true)
+    end
+
+    it "lists every material or maker the shop has mapped, once, in the order first used" do
       expect(commerce::PaletteColor.sources).to eq(%w[PLA PETG ABS ASA])
     end
 
-    it "saves the owner's map: ticks set a source, unticks clear it, and only shown columns change" do
-      ids = commerce::PaletteColor.pluck(:name, :id).to_h
-      map = { ids["Black"].to_s => %w[PLA PETG], ids["Navy"].to_s => %w[abs], ids["Pink"].to_s => [] }
-      commerce::PaletteColor.apply_map(map, %w[PLA PETG ABS ASA])
-      expect(commerce::PaletteColor.find_by!(name: "Black").materials_list).to eq(%w[PLA PETG])
-      expect(commerce::PaletteColor.find_by!(name: "Navy").materials_list).to eq(%w[ABS])
-      expect(commerce::PaletteColor.find_by!(name: "Pink").materials_list).to eq([])
-      expect(commerce::PaletteColor.find_by!(name: "Walnut").materials_list).to eq([])
-    end
-
-    it "adds a new column from the map" do
-      id = commerce::PaletteColor.find_by!(name: "Pink").id.to_s
-      commerce::PaletteColor.apply_map({ id => %w[PLA Gabor] }, %w[PLA Gabor])
-      expect(commerce::PaletteColor.find_by!(name: "Pink").materials_list).to eq(%w[PLA Gabor])
-      expect(commerce::PaletteColor.sources).to include("Gabor")
-    end
-
     it "offers only the colors that come in the material the list names" do
-      names = make("Base color: @palette/PETG").personalization_choice_lists.first["values"]
-      expect(names).to eq(%w[Black Navy Pink])
-    end
-
-    it "ignores capitals in the material" do
-      expect(make("Base color: @palette/abs").personalization_choice_lists.first["values"]).to eq(%w[Black Navy])
+      expect(make("Base color: @palette/PETG").personalization_choice_lists.first["values"]).to eq(%w[Black Navy Pink])
     end
 
     it "combines a group and a material" do
@@ -142,6 +126,106 @@ RSpec.describe "the shop's color palette" do
       product = make("Base color: @palette/PETG")
       expect(line(product, { "Base color" => "Pink" })).to be_valid
       expect(line(product, { "Base color" => "Walnut" })).not_to be_valid
+    end
+
+    describe "in stock or special order" do
+      before { map!("Navy", "ASA", state: "special") }
+
+      it "keeps a special-order color on offer and says which ones they are" do
+        list = make("Color: @palette/ASA").personalization_choice_lists.first
+        expect(list["values"]).to eq(%w[Black Navy])
+        expect(list["special"]).to eq(%w[Navy])
+        expect(commerce::PaletteColor.find_by!(name: "Navy").availability_in("ASA")).to eq("special")
+        expect(commerce::PaletteColor.find_by!(name: "Black").availability_in("ASA")).to eq("stock")
+        expect(commerce::PaletteColor.find_by!(name: "Pink").availability_in("ASA")).to be_nil
+      end
+
+      it "says nothing about special orders when every color in the list is on the shelf" do
+        expect(make("Color: @palette/PLA", name: "On the shelf").personalization_choice_lists.first).not_to have_key("special")
+      end
+
+      it "lets a buyer pick a special-order color" do
+        expect(line(make("Color: @palette/ASA"), { "Color" => "Navy" })).to be_valid
+      end
+    end
+
+    describe "the shade a color really is" do
+      it "uses the color's own shade unless the source gives its own" do
+        navy = commerce::PaletteColor.find_by!(name: "Navy")
+        navy.set_source("PETG", "stock", "#1a2a6c")
+        navy.reload
+        expect(navy.shade_for("PETG")).to eq("#1a2a6c")
+        expect(navy.shade_for("PLA")).to eq("#21305c")
+        expect(navy.shade_for("Unknown")).to eq("#21305c")
+      end
+
+      it "paints a filtered list's swatches with that source's shade, and an unfiltered list with the color's own" do
+        commerce::PaletteColor.find_by!(name: "Navy").set_source("PETG", "stock", "#1a2a6c")
+        expect(make("Color: @palette/PETG").personalization_choice_lists.first["swatches"]["Navy"]).to eq("#1a2a6c")
+        expect(make("Color: @palette/PLA", name: "PLA coaster").personalization_choice_lists.first["swatches"]["Navy"]).to eq("#21305c")
+        expect(make("Color: @palette", name: "Any").personalization_choice_lists.first["swatches"]["Navy"]).to eq("#21305c")
+      end
+
+      it "tidies a shade typed without the hash and refuses one that is not a color" do
+        pink = commerce::PaletteColor.find_by!(name: "Pink")
+        expect(pink.set_source("PLA", "stock", "FF66AA")).to be_nil
+        expect(pink.reload.shade_for("PLA")).to eq("#ff66aa")
+        expect(pink.set_source("PLA", "stock", "pinkish")).to include("Hex")
+        expect(pink.reload.shade_for("PLA")).to eq("#ff66aa")
+      end
+    end
+
+    describe "saving the owner's map" do
+      def cell(state, hex = "")
+        { "state" => state, "hex" => hex }
+      end
+
+      let(:ids) { commerce::PaletteColor.pluck(:name, :id).to_h }
+
+      it "sets a state per box, clears the blank ones, and leaves columns that were not shown alone" do
+        cells = {
+          ids["Black"].to_s => { "0" => cell("stock"), "1" => cell("special", "#111111"), "2" => cell("") },
+          ids["Navy"].to_s => { "0" => cell(""), "1" => cell("stock"), "2" => cell("special") }
+        }
+        expect(commerce::PaletteColor.apply_map(cells, %w[PLA PETG ABS])).to eq([])
+        black = commerce::PaletteColor.find_by!(name: "Black")
+        expect(black.availability_in("PLA")).to eq("stock")
+        expect(black.availability_in("PETG")).to eq("special")
+        expect(black.shade_for("PETG")).to eq("#111111")
+        expect(black.available_in?("ABS")).to be(false)
+        expect(black.availability_in("ASA")).to eq("stock")
+        navy = commerce::PaletteColor.find_by!(name: "Navy")
+        expect(navy.available_in?("PLA")).to be(false)
+        expect(navy.availability_in("ABS")).to eq("special")
+      end
+
+      it "treats a color with no cells as not offered in the columns shown" do
+        commerce::PaletteColor.apply_map({}, %w[PLA])
+        expect(commerce::PaletteColor.find_by!(name: "Pink").available_in?("PLA")).to be(false)
+        expect(commerce::PaletteColor.find_by!(name: "Pink").available_in?("PETG")).to be(true)
+      end
+
+      it "adds a new column" do
+        cells = { ids["Pink"].to_s => { "0" => cell("stock"), "1" => cell("stock", "#ff99cc") } }
+        commerce::PaletteColor.apply_map(cells, %w[PLA Gabor])
+        expect(commerce::PaletteColor.find_by!(name: "Pink").availability_in("Gabor")).to eq("stock")
+        expect(commerce::PaletteColor.sources).to include("Gabor")
+      end
+
+      it "keeps going when one shade is wrong and says which one" do
+        cells = { ids["Pink"].to_s => { "0" => cell("stock", "nope") }, ids["Oak"].to_s => { "0" => cell("special") } }
+        problems = commerce::PaletteColor.apply_map(cells, %w[Envy])
+        expect(problems.size).to eq(1)
+        expect(problems.first).to start_with("Pink in Envy:")
+        expect(commerce::PaletteColor.find_by!(name: "Pink").available_in?("Envy")).to be(false)
+        expect(commerce::PaletteColor.find_by!(name: "Oak").availability_in("Envy")).to eq("special")
+      end
+
+      it "removes a color's map with the color" do
+        count = commerce::PaletteEntry.count
+        commerce::PaletteColor.find_by!(name: "Walnut").destroy
+        expect(commerce::PaletteEntry.count).to eq(count - 1)
+      end
     end
   end
 

@@ -1,12 +1,13 @@
-# The shop's color palette: the colors a buyer can pick from, defined once and used by any product.
+# The shop's color palette: the colors a buyer can pick from, defined once and used by any product, and a map of
+# which colors come in which material, maker or supplier (in stock or special order, and the shade it really is there).
 # Safe to run twice. New shops get it with the install; older shops get it from the upgrade.
 class AddColorPaletteToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
-  TABLE = :parallex_cms_commerce_palette_colors
+  COLORS = :parallex_cms_commerce_palette_colors
+  ENTRIES = :parallex_cms_commerce_palette_entries
 
   def up
-    create_palette unless table_exists?(TABLE)
-    # Which materials a color comes in, such as "PLA, PETG". Blank means every material.
-    add_column TABLE, :materials, :string unless column_exists?(TABLE, :materials)
+    create_colors unless table_exists?(COLORS)
+    create_entries unless table_exists?(ENTRIES)
   end
 
   # Nothing to undo: this is an addition only.
@@ -14,10 +15,10 @@ class AddColorPaletteToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveR
 
   private
 
-  def create_palette
-    create_table TABLE do |t|
+  def create_colors
+    create_table COLORS do |t|
       t.string :name, null: false
-      # "#a24b2a". Shown as a swatch next to the name.
+      # "#a24b2a". The default shade, shown as a swatch next to the name.
       t.string :hex, null: false, default: "#cccccc"
       # Colors can be grouped ("Colors", "Woods") so a product can offer just one group.
       t.string :group_name, null: false, default: "Colors"
@@ -27,6 +28,22 @@ class AddColorPaletteToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveR
 
       t.timestamps
     end
-    add_index TABLE, :name, unique: true
+    add_index COLORS, :name, unique: true
+  end
+
+  # One row for each place a color comes from: "Navy" in "PETG" (or "Gabor"). No row means it does not come in that one.
+  def create_entries
+    create_table ENTRIES do |t|
+      t.integer :palette_color_id, null: false
+      # A material, a maker or a supplier, in the shop's own words: "PLA", "Bambu PETG", "Gabor".
+      t.string :source, null: false
+      # "stock" (on the shelf) or "special" (ordered in, so it takes longer).
+      t.string :availability, null: false, default: "stock"
+      # The shade this color really is from this source. Blank means use the color's own shade.
+      t.string :hex
+
+      t.timestamps
+    end
+    add_index ENTRIES, %i[palette_color_id source], unique: true
   end
 end

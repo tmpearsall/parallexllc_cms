@@ -13,7 +13,7 @@
       <tr>
         <td><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="<%= color.hex %>" stroke="#888" stroke-width="1"/></svg>
             <%= color.name %> <small><%= color.hex %></small></td>
-        <td><%= color.group_name %></td><td><%= color.materials_list.presence&.join(', ') || 'Not mapped' %></td><td><%= color.position %></td><td><%= color.active ? "Yes" : "No" %></td>
+        <td><%= color.group_name %></td><td><%= color.entries.map { |entry| entry.special? ? "#{entry.source} (special order)" : entry.source }.presence&.join(', ') || 'Not mapped' %></td><td><%= color.position %></td><td><%= color.active ? "Yes" : "No" %></td>
         <td><%= link_to "Change", edit_admin_palette_color_path(color) %>
             <%= button_to "Remove", admin_palette_color_path(color), method: :delete, form: { data: { turbo_confirm: "Remove this color? Products that offer the palette will no longer show it." } } %></td>
       </tr>
