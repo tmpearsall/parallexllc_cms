@@ -9,13 +9,14 @@ module ParallexCms
   # requested engine by adding it to the generated app's Gemfile and running that
   # engine's own install generator.
   class AppGenerator
-    def initialize(app_name:, engines:, path:, domain:, host: "other", admin_email: nil, palette: nil, customer_accounts: false,
+    def initialize(app_name:, engines:, path:, domain:, host: "other", database: "sqlite3", admin_email: nil, palette: nil, customer_accounts: false,
                    coming_soon: false)
       @app_name = app_name
       @engines = engines
       @app_path = File.expand_path(File.join(path, app_name))
       @domain = domain.to_s.strip
       @host = ParallexCms::Hosts.normalize(host)
+      @database = ParallexCms::Databases.normalize(database)
       @admin_email = admin_email
       @palette = palette
       @customer_accounts = customer_accounts
@@ -26,6 +27,7 @@ module ParallexCms
       unknown = @engines - ParallexCms::ENGINES.keys
       raise ParallexCms::Error, "Unknown engine(s): #{unknown.join(', ')}. Run `parallex_cms engines` to list available ones." if unknown.any?
       raise ParallexCms::Error, "Unknown host \"#{@host}\". Choose one of: #{ParallexCms::Hosts::NAMES.join(', ')}." unless ParallexCms::Hosts.valid?(@host)
+      raise ParallexCms::Error, "Unknown database \"#{@database}\". Choose one of: #{ParallexCms::Databases::NAMES.join(', ')}." unless ParallexCms::Databases.valid?(@database)
       raise ParallexCms::Error, "Missing --domain -- every generated app needs to know where it's actually deployed " \
         "(production's host-authorization allowlist, and every _url helper: mailers, Stripe redirect URLs, canonical links)." if @domain.empty?
 
@@ -33,6 +35,7 @@ module ParallexCms
       raise ParallexCms::Error, "--coming-soon needs the pages engine (--with pages)." if @coming_soon && !@engines.include?("pages")
 
       run_rails_new
+      configure_database
       configure_domain
       generate_seo_layout
       @engines.each { |name| mount_engine(name) }
@@ -43,7 +46,7 @@ module ParallexCms
       puts "\nDone. #{@app_name} is a real Rails app -- cd into it and run it like any other:"
       puts "  cd #{@app_name} && bin/rails server"
       puts "\n#{ParallexCms::Hosts.final_steps(@host, domain: @domain, app_name: @app_name,
-        secrets: @engines.flat_map { |name| ENGINE_SECRETS.fetch(name, []) }.uniq)}"
+        secrets: (database_secret + @engines.flat_map { |name| ENGINE_SECRETS.fetch(name, []) }).uniq, database: @database)}"
     end
 
     private
@@ -86,8 +89,107 @@ module ParallexCms
       "      - key: SOLID_QUEUE_IN_PUMA\n        value: \"true\""
     end
 
+    # The connection string (username and password included) is a setting, never a file. Render's own
+    # Postgres fills it in by itself; every other non-SQLite database is set by the owner.
+    def database_secret
+      return [] if ParallexCms::Databases.sqlite?(@database)
+      return [] if @host == "render" && @database == "postgresql"
+
+      ["DATABASE_URL"]
+    end
+
+    def sqlite?
+      ParallexCms::Databases.sqlite?(@database)
+    end
+
+    def render_db_name
+      "#{@app_name.tr('_', '-')}-db"
+    end
+
+    def render_disk_block
+      return "" unless sqlite?
+
+      "    disk:\n      name: #{@app_name}-data\n      mountPath: /opt/render/project/src/storage   # verify against Render's actual runtime path\n      sizeGB: 1"
+    end
+
+    def render_databases_block
+      return "" unless @database == "postgresql"
+
+      "databases:\n  - name: #{render_db_name}\n    plan: basic-256mb\n    region: oregon           # keep in the same region as the site"
+    end
+
+    def render_database_env
+      return "" unless @database == "postgresql"
+
+      "      - key: DATABASE_URL\n        fromDatabase:\n          name: #{render_db_name}\n          property: connectionString"
+    end
+
+    # Rails reads one database per role (main, cache, queue, cable). For a server database the site is
+    # given one connection string and all four roles share it, so one setting is all the owner supplies.
+    def configure_database
+      return if sqlite?
+
+      path = File.join(@app_path, "config", "database.yml")
+      content = File.read(path)
+      index = content.index(/^production:/)
+      raise ParallexCms::Error, "Couldn't find the production section in config/database.yml -- Rails' generated file shape may have changed." unless index
+
+      production = <<~YAML
+        production:
+          primary: &primary_production
+            <<: *default
+            url: <%= ENV["DATABASE_URL"] %>
+          cache:
+            <<: *primary_production
+            migrations_paths: db/cache_migrate
+          queue:
+            <<: *primary_production
+            migrations_paths: db/queue_migrate
+          cable:
+            <<: *primary_production
+            migrations_paths: db/cable_migrate
+      YAML
+      write_solid_tables_migration
+      File.write(path, content[0...index] + "# In production the site reads ONE setting, DATABASE_URL, with the username and password in it\n" \
+        "# (nothing secret is kept in this file). Main, cache, queue and cable share that database.\n" + production)
+    end
+
+    def render_database_comment
+      case @database
+      when "postgresql" then "A Render Postgres database holds the data; the site reads its connection string from DATABASE_URL, filled in by Render."
+      when "mysql" then "Render has no managed MySQL: set DATABASE_URL (your MySQL connection string, with username and password) in the dashboard."
+      else "Rails' SQLite3 default, no external DB service needed -- a persistent disk keeps the data across deploys."
+      end
+    end
+
+    # Main, cache, queue and cable share one database, and Rails' db:prepare skips a role whose database
+    # already has tables. So the job queue, cache and cable tables are made by an ordinary migration in the
+    # main database instead, only if they are missing, so running it twice is safe.
+    def write_solid_tables_migration
+      FileUtils.mkdir_p(File.join(@app_path, "db", "migrate"))
+      stamp = Time.now.utc.strftime("%Y%m%d%H%M%S")
+      File.write(File.join(@app_path, "db", "migrate", "#{stamp}_create_solid_tables_in_the_main_database.rb"), <<~RUBY)
+        # Made by parallex_cms. The site uses one database, so the job queue, cache and cable tables live
+        # beside the site's own. Skips any that already exist.
+        class CreateSolidTablesInTheMainDatabase < ActiveRecord::Migration[8.0]
+          TABLES = { "queue" => "solid_queue_jobs", "cache" => "solid_cache_entries", "cable" => "solid_cable_messages" }.freeze
+
+          def up
+            TABLES.each do |name, table|
+              next if table_exists?(table)
+
+              file = Rails.root.join("db", "\#{name}_schema.rb")
+              load file if File.exist?(file)
+            end
+          end
+
+          def down; end
+        end
+      RUBY
+    end
+
     def engine_secret_env_vars
-      @engines.flat_map { |name| ENGINE_SECRETS.fetch(name, []) }.uniq.map do |key|
+      (database_secret + @engines.flat_map { |name| ENGINE_SECRETS.fetch(name, []) }).uniq.map do |key|
         "      - key: #{key}\n        sync: false           # set in the Render dashboard"
       end.join("\n")
     end
@@ -95,10 +197,9 @@ module ParallexCms
     def generate_render_blueprint
       puts "Writing render.yaml"
       File.write(File.join(@app_path, "render.yaml"), <<~YAML)
-        # Render Blueprint for #{@domain} -- generated by parallex_cms. Rails' own SQLite3 default
-        # (Solid Queue/Cache/Cable), no external DB service needed -- a persistent disk keeps the
-        # data across deploys. Review before using: the disk mountPath is Render's own runtime path
-        # and may need adjusting; this is a starting point, not a guaranteed-correct unattended deploy.
+        # Render Blueprint for #{@domain} -- generated by parallex_cms. #{render_database_comment}
+        # Review before using: names, regions and plan sizes may need adjusting
+        # (and the disk mountPath, if there is a disk); this is a starting point, not a guaranteed-correct unattended deploy.
         #
         # To use: push this app to a GitHub repo, then Render -> New -> Blueprint -> point at it.
         # After it deploys, add the CNAME Render shows you at #{@domain}'s registrar -- that step is
@@ -117,10 +218,7 @@ module ParallexCms
             healthCheckPath: /up
             buildCommand: "bundle install && bundle exec rails assets:precompile && bundle exec rails db:prepare"
             startCommand: "bundle exec puma -C config/puma.rb"
-            disk:
-              name: #{@app_name}-data
-              mountPath: /opt/render/project/src/storage   # verify against Render's actual runtime path
-              sizeGB: 1
+        #{render_disk_block}
             envVars:
               - key: RAILS_ENV
                 value: production
@@ -135,7 +233,9 @@ module ParallexCms
               - key: RAILS_MASTER_KEY
                 sync: false           # value = local config/master.key, set in the Render dashboard
         #{queue_env_var}
+        #{render_database_env}
         #{engine_secret_env_vars}
+        #{render_databases_block}
       YAML
     end
 
@@ -230,7 +330,7 @@ module ParallexCms
 
     def run_rails_new
       puts "Generating Rails app: #{@app_name}"
-      system("rails", "new", @app_path, exception: true)
+      system("rails", "new", @app_path, "-d", @database, exception: true)
     end
 
     # Devise gives shoppers sign-up, email confirmation, sign-in and password reset. The generator

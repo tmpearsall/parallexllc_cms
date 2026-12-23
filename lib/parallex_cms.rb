@@ -19,6 +19,7 @@ module ParallexCms
 end
 
 require_relative "parallex_cms/palette"
+require_relative "parallex_cms/databases"
 require_relative "parallex_cms/hosts"
 require_relative "parallex_cms/app_generator"
 require_relative "parallex_cms/site_spec"

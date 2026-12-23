@@ -79,7 +79,7 @@ module ParallexCms
         secure_equal?(params["token"].to_s, @token)
 
       spec = ParallexCms::SiteSpec.new(
-        name: params["name"], domain: params["domain"], host: params["host"],
+        name: params["name"], domain: params["domain"], host: params["host"], database: params["database"],
         engines: Array(params["engines"]), admin_email: params["admin_email"], palette: params["palette"],
         path: params["path"].to_s.strip.empty? ? @default_path : params["path"],
         customer_accounts: params["customer_accounts"] == "1", coming_soon: params["coming_soon"] == "1"
@@ -125,7 +125,7 @@ bin/rails server</pre>
 
     def preset_values(key)
       preset = PRESETS[key.to_s]
-      base = { "host" => "render", "engines" => %w[auth pages], "path" => @default_path }
+      base = { "host" => "render", "database" => "sqlite3", "engines" => %w[auth pages], "path" => @default_path }
       preset ? base.merge("engines" => preset[:engines], "preset" => key) : base
     end
 
@@ -150,6 +150,11 @@ bin/rails server</pre>
       ParallexCms::Hosts::NAMES.each do |name|
         out << "<label class=\"row\"><input type=\"radio\" name=\"host\" value=\"#{h(name)}\"#{values['host'] == name ? ' checked' : ''}> <span>#{h(ParallexCms::Hosts::LABELS.fetch(name))}</span></label>"
       end
+      out << "</fieldset><fieldset><legend>Which database?</legend>"
+      ParallexCms::Databases::NAMES.each do |name|
+        out << "<label class=\"row\"><input type=\"radio\" name=\"database\" value=\"#{h(name)}\"#{ParallexCms::Databases.normalize(values['database']) == name ? ' checked' : ''}> <span>#{h(ParallexCms::Databases::LABELS.fetch(name))}</span></label>"
+      end
+      out << "<p class=\"hint\">For PostgreSQL or MySQL you give the finished site one setting, DATABASE_URL, such as postgres://user:password@host:5432/name. It is never saved in a file. The site builds its own tables the first time it starts.</p>" 
       out << "</fieldset>"
       out << field("admin_email", "Your email (the owner's sign-in)", "Optional. Needed to sign in to the editing screens.", values["admin_email"])
       out << field("palette", "Main color", "Optional. Like #4169ff. The site gets a matching set of colors.", values["palette"])

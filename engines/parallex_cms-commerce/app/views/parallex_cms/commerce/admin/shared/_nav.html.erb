@@ -20,6 +20,7 @@
     links << ["Discount codes", admin_coupons_path, :support]
   end
   links << ["Colors", admin_palette_colors_path, :catalog] if commerce::PaletteColor.table_exists?
+  links << ["Color map", admin_color_map_path, :catalog] if commerce::PaletteColor.table_exists?
   links << ["Settings", admin_settings_path, :shop_setup] if commerce::ShopSetting.table_exists?
   links << ["API keys", admin_api_keys_path, :shop_setup] if commerce::ApiKey.table_exists?
   links << ["Team", "/admin/team", :team] if has_auth

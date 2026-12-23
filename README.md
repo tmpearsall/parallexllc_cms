@@ -80,6 +80,28 @@ bin/rails db:migrate
 bin/rails server
 ```
 
+## Which database
+
+`--database sqlite3` (the default), `postgresql` or `mysql`. The site makes no assumption: it uses
+whichever one you pick, and the site's own tables are built the same way on all of them.
+
+- **SQLite**: a file in the site's `storage` folder. Nothing to set up. Keep that folder between restarts.
+- **PostgreSQL or MySQL**: you give the site one setting, `DATABASE_URL`, a connection string with the
+  username and password in it, for example `postgres://USER:PASSWORD@HOST:5432/DATABASE` or
+  `mysql2://USER:PASSWORD@HOST:3306/DATABASE`. It is read when the site starts and is never written to a
+  file. Set it where your host keeps settings, or in the `.env` file on your own machine.
+- **Building the tables**: `bin/rails db:prepare` creates the database if it is missing and builds every
+  table the site needs (its own, the job queue, the cache). It is safe to run again. The Render blueprint and
+  the Docker image already run it on start. The site's main, cache, queue and cable parts share the one database.
+- **Render**: with PostgreSQL, `render.yaml` also creates a Render Postgres database and connects it for you.
+  Render has no managed MySQL, so for MySQL set `DATABASE_URL` to your own server.
+
+An existing site can be pointed at another database the same way: add the `pg` or `mysql2` gem, set
+`DATABASE_URL`, run `bin/rails db:prepare`.
+
+Checked: the whole engine test suite on SQLite and on PostgreSQL 18, and a generated PostgreSQL site that built
+all its tables from a username-and-password connection string. Not yet checked on MySQL.
+
 ## Available engines
 
 ### try-on (`parallex_cms-try_on`)

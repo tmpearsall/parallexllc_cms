@@ -10,13 +10,14 @@ module ParallexCms
     EMAIL_FORMAT = /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/
     HEX_FORMAT = /\A#?([0-9a-f]{3}|[0-9a-f]{6})\z/i
 
-    attr_reader :name, :domain, :host, :engines, :admin_email, :palette, :path, :customer_accounts, :coming_soon
+    attr_reader :name, :domain, :host, :database, :engines, :admin_email, :palette, :path, :customer_accounts, :coming_soon
 
-    def initialize(name:, domain:, host:, engines: [], admin_email: nil, palette: nil, path: ".", customer_accounts: false,
+    def initialize(name:, domain:, host:, database: "sqlite3", engines: [], admin_email: nil, palette: nil, path: ".", customer_accounts: false,
                    coming_soon: false)
       @name = name.to_s.strip
       @domain = domain.to_s.strip.downcase
       @host = ParallexCms::Hosts.normalize(host)
+      @database = ParallexCms::Databases.normalize(database)
       @engines = Array(engines).map { |e| e.to_s.strip }.reject(&:empty?).uniq
       @admin_email = admin_email.to_s.strip
       @palette = palette.to_s.strip
@@ -31,6 +32,7 @@ module ParallexCms
       list << "Give the site a name, using lowercase letters, numbers and underscores (for example my_site)." unless name.match?(NAME_FORMAT)
       list << "Enter the domain the site will live at (for example mysite.com)." unless domain.match?(DOMAIN_FORMAT)
       list << "Pick where the site will run: #{ParallexCms::Hosts::NAMES.join(', ')}." unless ParallexCms::Hosts.valid?(host)
+      list << "Pick a database: #{ParallexCms::Databases::NAMES.join(', ')}." unless ParallexCms::Databases.valid?(database)
       unknown = engines - ParallexCms::ENGINES.keys
       list << "Unknown feature(s): #{unknown.join(', ')}. Available: #{ParallexCms::ENGINES.keys.join(', ')}." if unknown.any?
       list << "The posts feature needs the auth feature, so the owner can sign in to write." if engines.include?("posts") && !engines.include?("auth")
@@ -55,6 +57,7 @@ module ParallexCms
     # The arguments to `parallex_cms new`, so the spec and the command line can never disagree.
     def to_argv
       argv = ["new", name, "--domain", domain, "--host", host, "--path", path]
+      argv += ["--database", database] unless ParallexCms::Databases.sqlite?(database)
       argv += ["--with", *engines] if engines.any?
       argv << "--customer-accounts" if customer_accounts
       argv << "--coming-soon" if coming_soon

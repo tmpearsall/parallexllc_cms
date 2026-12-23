@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Choose the database.** `--database sqlite3|postgresql|mysql` (also a choice in the page builder). For PostgreSQL and MySQL the site reads one setting, `DATABASE_URL` (username and password inside it, never written to a file), and builds all its tables with `bin/rails db:prepare`. `render.yaml` and the Docker and other-host steps no longer assume SQLite. The engine specs can run on PostgreSQL with `SPEC_DATABASE_URL`. MySQL not yet checked.
+- **commerce: "Color map" link in the admin menu.**
 - **commerce: PayPal.** A PayPal button beside the card button when `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` are set. Money is taken (or held, for supplier items) and the order is made as for a card; confirm, cancel a hold and refund all work through PayPal. Run the commerce upgrade and `db:migrate`.
 - **commerce: color palette and color map.** The shop's own colors, grouped, and a screen to say which are offered in which source (a maker, a material): in stock, special order or not offered, with a shade per source. A product's choice list can use `@palette`, `@palette:Group`, `@palette/Source` or both.
 - **commerce: spreadsheet import and export of colors and the color map** (CSV, one row per color, one column per material, maker or supplier), with a check before anything is saved.

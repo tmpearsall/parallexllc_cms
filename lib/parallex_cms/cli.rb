@@ -20,6 +20,9 @@ module ParallexCms
     method_option :host, type: :string,
       desc: "Where the site will run: #{ParallexCms::Hosts::NAMES.join(', ')}. Only render gets a host file " \
         "(render.yaml); the others get plain steps. Asked for if left out."
+    method_option :database, type: :string, default: "sqlite3",
+      desc: "The database: #{ParallexCms::Databases::NAMES.join(', ')}. SQLite is a file and needs nothing. For the others the " \
+        "site reads its connection string (with username and password) from the DATABASE_URL setting; nothing is written to a file."
     method_option :admin_email, type: :string, default: nil,
       desc: "Seeds the site operator's account with this email (only used if --with auth)."
     method_option :customer_accounts, type: :boolean, default: false,
@@ -39,7 +42,7 @@ module ParallexCms
       raise ParallexCms::Error, "Missing --host. Choose one of: #{ParallexCms::Hosts::NAMES.join(', ')}." if host.empty?
 
       AppGenerator.new(app_name: app_name, engines: options[:with], path: options[:path],
-        domain: domain, host: host, admin_email: options[:admin_email], palette: options[:palette],
+        domain: domain, host: host, database: options[:database], admin_email: options[:admin_email], palette: options[:palette],
         customer_accounts: options[:customer_accounts], coming_soon: options[:coming_soon]).call
     end
 

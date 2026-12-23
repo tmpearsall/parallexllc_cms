@@ -11,7 +11,7 @@ require "active_record"
 engine_root = File.expand_path("../../engines/parallex_cms-booking", __dir__)
 $LOAD_PATH.unshift(File.join(engine_root, "lib"))
 
-ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:") unless ActiveRecord::Base.connected?
+require_relative "spec_database"
 ActiveRecord::Migration.verbose = false
 
 module ParallexCms

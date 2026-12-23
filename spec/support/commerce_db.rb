@@ -15,7 +15,7 @@ engine_root = File.expand_path("../../engines/parallex_cms-commerce", __dir__)
 $LOAD_PATH.unshift(File.join(engine_root, "lib"))
 require "parallex_cms/commerce"
 
-ActiveRecord::Base.establish_connection(adapter: "sqlite3", database: ":memory:") unless ActiveRecord::Base.connected?
+require_relative "spec_database"
 ActiveRecord::Migration.verbose = false
 
 ActiveRecord::Base.singleton_class.class_eval do
