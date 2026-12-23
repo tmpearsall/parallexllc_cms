@@ -1,0 +1,36 @@
+<% content_for(:title) { "Check the sheet" } %>
+<main class="shop-admin">
+  <h1>Check the sheet</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+
+  <% if @result.fatal %>
+    <p role="alert"><%= @result.fatal %></p>
+    <p><%= link_to "Back", new_admin_palette_import_path %></p>
+  <% else %>
+    <% counts = @result.counts %>
+    <p><%= counts.fetch(:create, 0) %> new colors, <%= counts.fetch(:update, 0) %> to update,
+       <strong><%= counts.fetch(:error, 0) %> with problems</strong>. Nothing is saved yet.</p>
+    <% if @result.sources.any? %><p>Columns: <%= @result.sources.join(", ") %>.</p><% else %><p>This sheet has no material, maker or supplier columns, so the map is not touched.</p><% end %>
+    <% if @result.errors? %><p role="alert">Rows with problems will be left out. Fix them in your sheet and check it again, or load the rest now.</p><% end %>
+
+    <table>
+      <thead><tr><th>Line</th><th>Color</th><th>What happens</th></tr></thead>
+      <tbody>
+        <% @result.rows.each do |row| %>
+          <tr>
+            <td><%= row.line %></td><td><%= row.name %></td>
+            <td><%= { create: "Add", update: "Update", error: "Problem" }[row.action] %>: <%= row.message %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+    <% if counts.fetch(:create, 0) + counts.fetch(:update, 0) > 0 %>
+      <%= form_with url: admin_palette_import_path, method: :post do %>
+        <%= hidden_field_tag :csv_text, @text %>
+        <%= submit_tag "Save these to the shop" %>
+      <% end %>
+    <% end %>
+    <p><%= link_to "Start over", new_admin_palette_import_path %></p>
+  <% end %>
+</main>

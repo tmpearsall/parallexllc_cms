@@ -4,6 +4,7 @@
 
 - **commerce: PayPal.** A PayPal button beside the card button when `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` are set. Money is taken (or held, for supplier items) and the order is made as for a card; confirm, cancel a hold and refund all work through PayPal. Run the commerce upgrade and `db:migrate`.
 - **commerce: color palette and color map.** The shop's own colors, grouped, and a screen to say which are offered in which source (a maker, a material): in stock, special order or not offered, with a shade per source. A product's choice list can use `@palette`, `@palette:Group`, `@palette/Source` or both.
+- **commerce: spreadsheet import and export of colors and the color map** (CSV, one row per color, one column per material, maker or supplier), with a check before anything is saved.
 - **commerce: materials per product** with a note each. A buyer picks one; the colors offered narrow to it. A special-order choice goes to a prefilled quote request, not the cart.
 - **commerce: quote requests** take a phone number (required unless the owner turns that off), a material and the product.
 - **commerce: owner settings** for the name of the first choice ("Material", "Maker"), whether a phone is required on a quote, and the most colors a quote can name.

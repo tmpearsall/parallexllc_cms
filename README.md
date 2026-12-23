@@ -135,6 +135,28 @@ add a webhook in the PayPal app pointing at `/shop/webhooks/paypal` for "Payment
 `PAYPAL_WEBHOOK_ID` to its id, so a hold PayPal let lapse shows as cancelled. Amounts are in US dollars. Shops
 installed earlier run `bin/rails generate parallex_cms:commerce:upgrade` then `bin/rails db:migrate`.
 
+**Colors, materials and the color map.** For shops where what you can pick depends on where it comes from (a filament
+material, a wig maker, a supplier). All of it is set up from the admin screens, with no code:
+
+1. *Colors* holds the shop's colors: a name, a shade, an optional group (Woods) and whether it is in use.
+2. *Color map* has the colors down the side and the places they come from across the top (PLA, PETG, Gabor). Each box is
+   *In stock*, *Special order* or *Not offered*, and can carry the shade that color really is from that source. A blue
+   from one maker is not the blue from another, so the shade is per box.
+3. On a product, write a choice list as `Color: @palette` (every color), `@palette:Woods` (one group), `@palette/PETG`
+   (only what comes in PETG) or `@palette:Woods/PLA`. A color with nothing set in a source is left out of that source's lists.
+4. A product can also list the *materials* it comes in, one per line as `Name: note`. One material means no choice (it is
+   recorded on the order). Several means the buyer picks one, and the colors offered narrow to that choice. What the
+   first choice is called ("Material", "Maker") is set on the Settings screen.
+5. A special-order material or color does not go to the cart. It opens a quote request with the item, material and colors
+   filled in; the quote needs the buyer's name, email and phone (the phone can be made optional in Settings), and the price
+   and lead time are settled in a conversation.
+
+Many colors? *Colors > Load colors and the map from a spreadsheet* takes a CSV with one row per color: `color`, `hex`, `group`,
+then one column per material, maker or supplier whose boxes say `stock`, `special` or nothing (add a shade as `stock #1f3a93`).
+*Take out what the shop has now* writes the same sheet, so the whole map can be edited in a spreadsheet and loaded back. You see
+what will change before anything is saved. A column in the sheet is made to match it; colors and columns not in the sheet are
+left alone, and nothing is deleted.
+
 What a buyer can add to an item is set with `personalization`: `none`, `text`
 (a box they type in, labelled with `personalization_prompt`, such as "Name for
 the coaster"), `choices` (they pick one value from each list the shop sets up,

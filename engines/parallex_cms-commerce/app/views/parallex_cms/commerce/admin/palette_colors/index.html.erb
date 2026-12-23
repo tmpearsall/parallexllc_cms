@@ -6,7 +6,7 @@
   <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
   <p>The colors buyers can pick from. Set them up once, then on a product write <code>Base color: @palette</code> in its lists to offer all of them,
      or <code>Base color: @palette:Woods</code> to offer just one group, or <code>Base color: @palette/PETG</code> for the colors that come in PETG. Switch a color off when it runs out and it disappears from every product.</p>
-  <p><%= link_to "Add a color", new_admin_palette_color_path %> | <%= link_to "Color map: which colors come in which material or brand", admin_color_map_path %></p>
+  <p><%= link_to "Add a color", new_admin_palette_color_path %> | <%= link_to "Color map: which colors come in which material or brand", admin_color_map_path %> | <%= link_to "Load colors and the map from a spreadsheet", new_admin_palette_import_path %></p>
   <% if @records.empty? %><p>No colors yet.</p><% else %>
   <table><thead><tr><th>Color</th><th>Group</th><th>Comes in</th><th>Order</th><th>In use</th><th></th></tr></thead><tbody>
     <% @records.each do |color| %>
