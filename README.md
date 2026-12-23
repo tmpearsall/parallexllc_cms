@@ -94,9 +94,21 @@ ParallexCms::TryOn::Item.create!(name: "...").photo.attach(io: File.open("..."),
 
 ### booking (`parallex_cms-booking`)
 
-A single-resource calendar -- one chair, one room, one consultant. Services
-with durations, weekly recurring open hours, appointments that can't overlap.
-Mounts at `/booking`.
+Mounts at `/booking`. It has two modes, chosen with the `BOOKING_MODE` setting.
+
+**Visit requests (the default).** For a shop whose owner would rather call people back than manage a
+calendar. A visitor leaves a name and a phone number or an email, plus optional best times and a note.
+There is nothing to click through and no JavaScript is needed. The owner gets an email with the contact
+details; the visitor's note is not in the email (it only says a note exists), so private things stay in
+the admin. The owner works through the requests at `/booking/admin/visit_requests`, a list that opens on
+what is still open, and marks each one New, Called back, Visit booked, Done or Cancelled, with a private
+note. The form allows five requests an hour per visitor and has a hidden box that turns scripts away. The
+page shows the shop's phone number large enough to tap when one is set (shop settings under commerce, or
+`SHOP_PHONE`). The owner's address comes from the shop settings or `SHOP_OWNER_EMAIL`. Older sites:
+`bin/rails generate parallex_cms:booking:upgrade` then `bin/rails db:migrate`.
+
+**Time slots (`BOOKING_MODE=slots`).** A single-resource calendar -- one chair, one room, one consultant.
+Services with durations, weekly recurring open hours, appointments that can't overlap.
 
 ```ruby
 svc = ParallexCms::Booking::Service.create!(name: "In-Person Fitting", duration_minutes: 60)
@@ -172,6 +184,14 @@ signed link that lasts 30 days, shown after paying), or **sold elsewhere** (the 
 no cart). Categories can sit inside one group ("Wigs > Short wigs"), products can carry tags, and
 shoppers can leave reviews that show only after the owner approves them (with a "bought it here" mark
 when the email matches an order, and star ratings in the page's structured data).
+
+**Search and sharing for products.** Each product has an optional search title, search description and
+photo text (under "How it looks in search results" on the product form). Left blank, the page builds them:
+"Name by Brand | Shop name", the start of the description (or the name, brand and price), and the product
+name for photos. The product page fills the layout's title, description and share-picture slots and writes
+Product data for search engines: brand, one price or a price range in dollars, in stock or out of stock,
+a code when there is only one variant, and star ratings when there are approved reviews. A shop installed
+earlier runs the commerce upgrade generator and `db:migrate`.
 
 The owner sees orders at `/shop/admin/orders` (behind the auth engine's login, like the product
 screens): a list that opens on what still needs doing, and a page for each order with what to make,
@@ -316,13 +336,6 @@ in posts and pages. Running it twice does not duplicate anything.
 
 Existing sites: `bin/rails generate parallex_cms:posts:upgrade && bin/rails db:migrate`.
 
-## Pages
-
-There's no "pages" engine on purpose. Home, About, Contact -- these are just
-ordinary views in the app `rails new` already generated for you
-(`app/views/...`). Write them directly. Don't reach for an abstraction until a
-second real site actually needs one.
-
 ## How an engine is built, if you're adding one
 
 Each engine in `engines/` is a real Rails Engine gem:
@@ -368,6 +381,15 @@ Pictures live at `/manage/media` (JPEG, PNG, GIF or WebP up to 10 MB; SVG is ref
 script). Each has a name and the words a screen reader says. On a page's form, click a picture to put it
 in the text. The pictures are kept by Active Storage, which the installer sets up. A site installed before
 these features runs `bin/rails generate parallex_cms:pages:upgrade`, then `bin/rails db:migrate`.
+
+Business details are at `/manage/business`: name, kind of business (store, health and beauty and so on),
+phone, street address, area served, hours for each day and a free line such as "Fittings by appointment".
+A day with only one time is refused. When filled in, every page shows a large tap-to-call number at the top
+and a footer with the address, hours and area, and the page tells search engines it is a local business
+with its address, phone and opening hours (new sites use this in place of the plain organization data). Until the owner
+fills in a name or phone, a shop with commerce uses its shop name and phone. A site installed before this
+runs `bin/rails generate parallex_cms:pages:upgrade`, then `bin/rails db:migrate`; that adds the header and
+footer to the layout, but an older layout keeps its plain organization data.
 
 Coming soon is at `/manage/settings`. While it is on, visitors get the announcement (HTTP 503, so
 search engines know it is temporary). The owner's screens, health checks, files and the Stripe webhook
