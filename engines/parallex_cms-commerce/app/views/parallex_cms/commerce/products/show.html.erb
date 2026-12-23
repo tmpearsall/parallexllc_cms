@@ -23,6 +23,7 @@
 
   <p><%= @product.description %></p>
   <% if @product.lead_time_text %><p><strong><%= @product.lead_time_text %></strong></p><% end %>
+  <% if @product.return_summary %><p><small><%= @product.return_summary %> <%= link_to "Return policy", returns_path %></small></p><% end %>
 
   <% if @product.digital? %><p>This is a download. You get a link as soon as you have paid.</p><% end %>
 

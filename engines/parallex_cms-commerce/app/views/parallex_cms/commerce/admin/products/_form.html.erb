@@ -22,6 +22,14 @@
       <p><%= f.label :photo_alt, "Say what the photo shows, for people who cannot see it and for search (for example: Short gray wig on a model, front view)" %><br><%= f.text_field :photo_alt, size: 60, maxlength: 160 %></p>
     </details>
   <% end %>
+  <% if product.has_attribute?(:return_rule_id) && ParallexCms::Commerce::ReturnRule.table_exists? %>
+    <fieldset>
+      <legend>Returns</legend>
+      <p><%= f.label :return_rule_id, "Return rule" %><br>
+        <%= f.collection_select :return_rule_id, ParallexCms::Commerce::ReturnRule.order(:position, :id), :id, :name, { include_blank: "The shop's default" } %>
+        <%= link_to "Add or change return rules", admin_return_rules_path %></p>
+    </fieldset>
+  <% end %>
   <% if product.has_attribute?(:package_profile_id) %>
     <fieldset>
       <legend>Shipping</legend>

@@ -1,0 +1,30 @@
+<%= form_with model: record, url: (record.persisted? ? admin_return_rule_path(record) : admin_return_rules_path), scope: :return_rule do |f| %>
+  <% if f.object.errors.any? %><div role="alert"><ul><% f.object.errors.full_messages.each do |m| %><li><%= m %></li><% end %></ul></div><% end %>
+  <p><%= f.label :name, "Name (only you see it), for example: Custom items, or Off the shelf" %><br><%= f.text_field :name, size: 40, maxlength: 80 %></p>
+
+  <fieldset>
+    <legend>Returns</legend>
+    <p><label><%= f.check_box :returns_accepted %> We take returns</label></p>
+    <p><%= f.label :return_days, "How many days after delivery" %><br><%= f.number_field :return_days, min: 1 %></p>
+    <p><%= f.label :condition_text, "Condition, if you have one (for example: in unused condition)" %><br><%= f.text_field :condition_text, size: 40, maxlength: 120 %></p>
+    <p><%= f.label :return_shipping_paid_by, "Who pays the shipping on a return" %><br><%= f.select :return_shipping_paid_by, [["The buyer", "buyer"], ["The shop", "shop"]] %></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Defective or damaged items</legend>
+    <p><%= f.label :defect_days, "How many days after delivery to report it (leave empty to say nothing about defects)" %><br><%= f.number_field :defect_days, min: 1 %></p>
+    <p><%= f.label :remedy, "What you do" %><br><%= f.select :remedy, [["Replace it", "replacement"], ["Refund it", "refund"], ["Replace or refund it", "either"]] %></p>
+    <p><%= f.label :replacement_shipping_paid_by, "Who pays the shipping on a replacement" %><br><%= f.select :replacement_shipping_paid_by, [["The shop", "shop"], ["The buyer", "buyer"]] %></p>
+  </fieldset>
+
+  <fieldset>
+    <legend>Wording (optional)</legend>
+    <p>Leave these empty and a plain sentence is written from the choices above. You can see it on the list after you save.</p>
+    <p><%= f.label :short_text, "One line for the product page, cart and receipt" %><br><%= f.text_field :short_text, size: 70, maxlength: 300 %></p>
+    <p><%= f.label :long_text, "Full wording for the returns page" %><br><%= f.text_area :long_text, rows: 6, cols: 70 %></p>
+  </fieldset>
+
+  <p><label><%= f.check_box :is_default %> Use this rule for products where none is picked</label></p>
+  <% if record.persisted? %><p>Buyers now read: <em><%= record.summary %></em></p><% end %>
+  <p><%= f.submit "Save" %> <%= link_to "Cancel", admin_return_rules_path %></p>
+<% end %>

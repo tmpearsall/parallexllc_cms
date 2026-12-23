@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **commerce: return rules.** Name your own terms once ("Custom: final sale, defects replaced within 7 days", "Off the shelf: 30 days, in unused condition, buyer pays return shipping"), mark one as the shop's default and pick another on any product. Buyers read the terms on the product page, in the cart and on a Returns page; each order line keeps the wording the buyer saw, and the receipt prints it. Write the sentence yourself or let the screen write it from the numbers. Run the commerce upgrade and `db:migrate`.
 - **Choose the database.** `--database sqlite3|postgresql|mysql` (also a choice in the page builder). For PostgreSQL and MySQL the site reads one setting, `DATABASE_URL` (username and password inside it, never written to a file), and builds all its tables with `bin/rails db:prepare`. `render.yaml` and the Docker and other-host steps no longer assume SQLite. The engine specs can run on PostgreSQL with `SPEC_DATABASE_URL`. MySQL not yet checked.
 - **commerce: "Color map" link in the admin menu.**
 - **commerce: PayPal.** A PayPal button beside the card button when `PAYPAL_CLIENT_ID` and `PAYPAL_CLIENT_SECRET` are set. Money is taken (or held, for supplier items) and the order is made as for a card; confirm, cancel a hold and refund all work through PayPal. Run the commerce upgrade and `db:migrate`.

@@ -314,6 +314,16 @@ cents, weight in ounces, size in inches. Over 120 requests a minute from one add
 
 Upgrade an older shop with `bin/rails generate parallex_cms:commerce:upgrade` and `bin/rails db:migrate`.
 
+#### Return rules
+
+Under Catalog, **Return rules**. A rule is a named set of terms:
+
+- returns accepted or not; if accepted, how many days after delivery, the condition in your words ("in unused condition"), and who pays return shipping
+- how many days a buyer has to report a defect, whether you replace, refund or either, and who pays that shipping
+- optional wording of your own, short (product page, cart, receipt) and long (the Returns page); leave them blank and the screen writes the sentence from the numbers
+
+Mark one rule as the shop's default. On a product, **Returns** picks a different rule. A shop with one policy needs one rule ("Final sale"); a shop that mixes custom and stock items needs two. Each order line keeps the wording the buyer was shown, so changing a rule later never rewrites an earlier sale. A shop with no rules says nothing about returns.
+
 ### auth (`parallex_cms-auth`)
 
 The *site's own operator* signing in -- the shop owner, for

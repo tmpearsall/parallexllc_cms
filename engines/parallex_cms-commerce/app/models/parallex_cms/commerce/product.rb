@@ -23,6 +23,7 @@ module ParallexCms
       has_many :variants, dependent: :destroy
       has_many :reviews, dependent: :destroy
       belongs_to :package_profile, class_name: "ParallexCms::Commerce::PackageProfile", optional: true
+      belongs_to :return_rule, class_name: "ParallexCms::Commerce::ReturnRule", optional: true
       # The old free-text category stays in the category column; this is the nested group.
       belongs_to :shop_category, class_name: "ParallexCms::Commerce::Category", foreign_key: :category_id, optional: true
       has_many_attached :photos
@@ -240,6 +241,18 @@ module ParallexCms
           separator = values.to_s.include?("|") ? "|" : ","
           { "name" => name.to_s.squish, "values" => values.to_s.split(separator).map(&:squish).reject(&:empty?).uniq }
         end
+      end
+
+      # The rule that applies to this product: the one picked on it, else the shop's default. Nil when the
+      # shop has not set any up (or has not run the upgrade), and then nothing is said about returns.
+      def effective_return_rule
+        return nil unless has_attribute?(:return_rule_id)
+
+        return_rule || ReturnRule.default_rule
+      end
+
+      def return_summary
+        effective_return_rule&.summary
       end
 
       # "Ships in 3 to 5 days", "Ready the same day". Nil when the shop does not give a lead time.

@@ -47,6 +47,13 @@
     </tfoot>
   </table>
   <p>Paid in full.</p>
+  <% terms = @order.receipt_items.select { |i| i.try(:return_summary).present? }.group_by(&:return_summary) %>
+  <% if terms.any? %>
+    <h3>Returns</h3>
+    <% terms.each do |text, items| %>
+      <p><% if terms.size > 1 %><strong><%= items.map(&:product_name).uniq.to_sentence %>:</strong> <% end %><%= text %></p>
+    <% end %>
+  <% end %>
   <% note = ParallexCms::Commerce::ShopSetting.receipt_note %>
   <% if note.present? %><p><%= note %></p><% end %>
 </main>

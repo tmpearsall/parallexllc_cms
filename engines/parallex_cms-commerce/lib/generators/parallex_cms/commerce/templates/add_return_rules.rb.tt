@@ -1,0 +1,37 @@
+# Upgrade for shops installed before return rules. Safe to run twice. New shops get it with the install.
+# A return rule is a named set of terms the owner writes once ("Custom: final sale", "Off the shelf: 30 days") and
+# picks on each product. An order line keeps a copy of the wording the buyer was shown, so a later change to a
+# rule never rewrites what an earlier buyer agreed to.
+class AddReturnRulesToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  def up
+    unless table_exists?(:parallex_cms_commerce_return_rules)
+      create_table :parallex_cms_commerce_return_rules do |t|
+        t.string :name, null: false
+        t.boolean :returns_accepted, null: false, default: false
+        t.integer :return_days
+        t.string :condition_text
+        t.integer :defect_days
+        t.string :remedy, null: false, default: "replacement"
+        t.string :return_shipping_paid_by, null: false, default: "buyer"
+        t.string :replacement_shipping_paid_by, null: false, default: "shop"
+        t.string :short_text
+        t.text :long_text
+        t.boolean :is_default, null: false, default: false
+        t.integer :position, null: false, default: 0
+        t.timestamps
+      end
+    end
+
+    if table_exists?(:parallex_cms_commerce_products) && !column_exists?(:parallex_cms_commerce_products, :return_rule_id)
+      add_column :parallex_cms_commerce_products, :return_rule_id, :bigint
+      add_index :parallex_cms_commerce_products, :return_rule_id
+    end
+
+    if table_exists?(:parallex_cms_commerce_order_items) && !column_exists?(:parallex_cms_commerce_order_items, :return_summary)
+      add_column :parallex_cms_commerce_order_items, :return_summary, :text
+    end
+  end
+
+  # Nothing to undo: these are additions only.
+  def down; end
+end

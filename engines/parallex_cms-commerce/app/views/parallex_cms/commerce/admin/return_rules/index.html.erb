@@ -1,0 +1,20 @@
+<% content_for(:title) { "Return rules" } %>
+<main class="shop-admin">
+  <h1>Return rules</h1>
+  <%= render "parallex_cms/commerce/admin/shared/nav" %>
+  <% if flash[:notice] %><p><%= flash[:notice] %></p><% end %>
+  <% if flash[:alert] %><p role="alert"><%= flash[:alert] %></p><% end %>
+  <p>Say once what you do about returns, then pick a rule on each product. A shop with one kind of item needs one rule. A shop that sells custom and ready-made items can have one for each. Buyers see the rule on the product, in the cart and on the receipt, and a page that lists them all.</p>
+  <p><%= link_to "Add a return rule", new_admin_return_rule_path %> | <%= link_to "See what buyers see", returns_path %></p>
+  <% if @records.empty? %><p>No return rules yet. Until you add one, the shop says nothing about returns.</p><% else %>
+  <table><thead><tr><th>Name</th><th>What buyers read</th><th>Products</th><th></th></tr></thead><tbody>
+    <% @records.each do |rule| %>
+      <tr>
+        <td><%= rule.name %><%= " (used when none is picked)" if rule == ParallexCms::Commerce::ReturnRule.default_rule %></td>
+        <td><%= rule.summary %></td>
+        <td><%= rule.products.count %></td>
+        <td><%= link_to "Change", edit_admin_return_rule_path(rule) %> <%= button_to "Remove", admin_return_rule_path(rule), method: :delete, form: { data: { turbo_confirm: "Remove this rule? Products using it fall back to the shop's default rule. Orders already placed keep the wording the buyer saw." } } %></td>
+      </tr>
+    <% end %>
+  </tbody></table><% end %>
+</main>

@@ -38,7 +38,8 @@ module ParallexCms
             "add_color_palette" => "add_color_palette_to_parallex_cms_commerce",
             "add_materials_and_quote_contact" => "add_materials_and_quote_contact_to_parallex_cms_commerce",
             "add_choice_and_quote_settings" => "add_choice_and_quote_settings_to_parallex_cms_commerce",
-            "add_paypal" => "add_paypal_to_parallex_cms_commerce"
+            "add_paypal" => "add_paypal_to_parallex_cms_commerce",
+            "add_return_rules" => "add_return_rules_to_parallex_cms_commerce"
           }.each do |template, file|
             migration_template "#{template}.rb.tt", "db/migrate/#{file}.rb"
           end

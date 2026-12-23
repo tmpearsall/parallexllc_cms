@@ -17,7 +17,8 @@ module ParallexCms
           quantity: item.quantity,
           unit_price_cents: item.unit_price_cents,
           product_id: product.id,
-          weight_oz: product.shipping_weight_oz
+          weight_oz: product.shipping_weight_oz,
+          return_summary: product.return_summary
         }.merge(product.shipping_dimensions)
         if product.supplier_ordered?
           attributes[:supplier] = product.supplier

@@ -7,6 +7,8 @@ ParallexCms::Commerce::Engine.routes.draw do
   get "downloads/:token", to: "downloads#show", as: :downloads
   get "downloads/:token/:product_id", to: "downloads#file", as: :download_file
   resource :cart, only: %i[show update]
+  # The shop's return rules, in the owner's words.
+  get "returns", to: "returns#show", as: :returns
   resources :cart_items, only: %i[create update destroy]
   resource :checkout, only: %i[create]
   # Where PayPal sends the buyer back after they approve a payment (it is started from the cart's checkout form).
@@ -55,6 +57,7 @@ ParallexCms::Commerce::Engine.routes.draw do
     resources :reviews, only: %i[index update destroy]
     resources :package_profiles, except: :show
     resources :tax_rates, except: :show
+    resources :return_rules, except: :show
     resources :palette_colors, except: :show
     resource :color_map, only: %i[show update]
     resource :palette_import, only: %i[new create] do

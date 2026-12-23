@@ -1,0 +1,20 @@
+<% content_for(:title) { "Returns" } %>
+<main class="shop-returns">
+  <h1>Returns</h1>
+  <% if @rules.empty? %>
+    <p>This shop has not published its return terms yet. Please contact us before you order.</p>
+  <% else %>
+    <% @rules.each do |rule| %>
+      <% names = (@products_by_rule[rule] || []).map(&:name) %>
+      <% next if names.empty? && @rules.size > 1 %>
+      <section>
+        <h2><%= rule.name %></h2>
+        <% rule.policy_text.to_s.split(/\n{2,}/).each do |paragraph| %><p><%= paragraph %></p><% end %>
+        <% if names.any? && @rules.size > 1 %>
+          <p><small>Applies to: <%= names.first(30).to_sentence %><%= " and more" if names.size > 30 %>.</small></p>
+        <% end %>
+      </section>
+    <% end %>
+  <% end %>
+  <p><%= link_to "Back to the shop", products_path %></p>
+</main>

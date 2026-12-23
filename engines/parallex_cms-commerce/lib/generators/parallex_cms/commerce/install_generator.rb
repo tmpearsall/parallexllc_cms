@@ -30,6 +30,7 @@ module ParallexCms
           migration_template "add_materials_and_quote_contact.rb.tt", "db/migrate/add_materials_and_quote_contact_to_parallex_cms_commerce.rb"
           migration_template "add_choice_and_quote_settings.rb.tt", "db/migrate/add_choice_and_quote_settings_to_parallex_cms_commerce.rb"
           migration_template "add_paypal.rb.tt", "db/migrate/add_paypal_to_parallex_cms_commerce.rb"
+          migration_template "add_return_rules.rb.tt", "db/migrate/add_return_rules_to_parallex_cms_commerce.rb"
         end
 
         def copy_stripe_initializer
