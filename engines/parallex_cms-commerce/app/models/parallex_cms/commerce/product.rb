@@ -160,7 +160,7 @@ module ParallexCms
       def personalization_choice_lists(material: nil)
         return [] unless %w[choices both].include?(personalization) && has_attribute?(:personalization_choices)
 
-        Array(personalization_choices).map { |list| with_palette(list, material) }
+        Array(personalization_choices).each_with_index.map { |list, index| with_palette(list, material, joined: index.positive?) }
       end
 
       # The materials this product is offered in, as the owner set them: [{"name" => "PETG", "note" => "..."}].
@@ -339,17 +339,39 @@ module ParallexCms
       # A list that says `@palette` (or `@palette:Woods`) stands for the shop's colors. Its values are looked up
       # when the buyer sees it, so a color added or switched off in the palette shows on every product at once.
       # The swatches are the color for each name, so the page can draw them.
-      def with_palette(list, material = nil)
+      def with_palette(list, material = nil, joined: false)
         values = Array(list["values"])
         return list unless values.size == 1 && PaletteColor.token?(values.first)
 
         group, source = PaletteColor.token_parts(values.first)
+        partners = source.nil? && joined ? joinable_materials(material) : []
+        return with_joined_palette(list, group, [material, *partners]) if partners.any?
+
         source ||= material.presence
         token = "@palette#{":#{group}" if group}#{"/#{source}" if source}"
         colors = PaletteColor.for_token(token)
         expanded = list.merge("values" => colors.map(&:name),
                               "swatches" => colors.to_h { |color| [color.name, source ? color.shade_for(source) : color.hex] })
         special = source ? colors.select { |color| color.availability_in(source) == "special" }.map(&:name) : []
+        special.any? ? expanded.merge("special" => special) : expanded
+      end
+
+      # The materials this product offers that join with the chosen one, as the owner set under "Materials that join".
+      def joinable_materials(material)
+        return [] if material.blank? || !defined?(MaterialJoin)
+
+        MaterialJoin.partners(material).filter_map { |name| material_names.find { |offered| offered.casecmp?(name) } }
+      end
+
+      # The later parts of a piece (a trim, a top) may use any material that joins with the one chosen first, so the
+      # list holds the colors of the chosen material and of its partners. A swatch is the shade from the first source
+      # the color is mapped to, the chosen material first.
+      def with_joined_palette(list, group, sources)
+        colors = PaletteColor.for_token("@palette#{":#{group}" if group}").select { |color| sources.any? { |name| color.available_in?(name) } }
+        source_of = ->(color) { sources.find { |name| color.available_in?(name) } }
+        expanded = list.merge("values" => colors.map(&:name),
+                              "swatches" => colors.to_h { |color| [color.name, color.shade_for(source_of.call(color))] })
+        special = colors.select { |color| color.availability_in(source_of.call(color)) == "special" }.map(&:name)
         special.any? ? expanded.merge("special" => special) : expanded
       end
 

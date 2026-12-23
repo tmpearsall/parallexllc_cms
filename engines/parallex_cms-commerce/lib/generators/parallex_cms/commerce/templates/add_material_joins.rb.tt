@@ -1,0 +1,20 @@
+# Which materials can be joined in one piece. Each material joins only with itself unless the owner lists a pair
+# here, such as Wood with PLA (wood filament is PLA based). Safe to run twice.
+class AddMaterialJoinsToParallexCmsCommerce < ActiveRecord::Migration[<%= ActiveRecord::Migration.current_version %>]
+  JOINS = :parallex_cms_commerce_material_joins
+
+  def up
+    return if table_exists?(JOINS)
+
+    create_table JOINS do |t|
+      t.string :source, null: false
+      t.string :joins_with, null: false
+      t.timestamps
+    end
+    add_index JOINS, %i[source joins_with], unique: true
+  end
+
+  def down
+    drop_table JOINS if table_exists?(JOINS)
+  end
+end

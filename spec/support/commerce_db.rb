@@ -54,6 +54,8 @@ Object.class_eval(ERB.new(File.read(File.join(templates, "add_return_rules.rb.tt
 AddReturnRulesToParallexCmsCommerce.new.up
 Object.class_eval(ERB.new(File.read(File.join(templates, "add_shop_wording.rb.tt"))).result)
 AddShopWordingToParallexCmsCommerce.new.up
+Object.class_eval(ERB.new(File.read(File.join(templates, "add_material_joins.rb.tt"))).result)
+AddMaterialJoinsToParallexCmsCommerce.new.up
 
 models = File.join(engine_root, "app/models/parallex_cms/commerce")
 require File.join(models, "application_record.rb")

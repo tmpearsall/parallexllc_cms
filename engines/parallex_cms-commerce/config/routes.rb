@@ -60,6 +60,7 @@ ParallexCms::Commerce::Engine.routes.draw do
     resources :return_rules, except: :show
     resources :palette_colors, except: :show
     resource :color_map, only: %i[show update]
+    resources :material_joins, only: %i[create destroy]
     resource :palette_import, only: %i[new create] do
       get :export
       get :sample

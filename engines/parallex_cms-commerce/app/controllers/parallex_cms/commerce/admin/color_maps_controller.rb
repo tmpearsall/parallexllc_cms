@@ -10,6 +10,7 @@ module ParallexCms
         def show
           @colors = PaletteColor.in_order.includes(:entries)
           @sources = PaletteColor.sources
+          @joins = MaterialJoin.table_exists? ? MaterialJoin.order(:id).to_a : nil
           extra = params[:add].to_s.squish
           @sources += [extra] if extra.present? && @sources.none? { |name| name.casecmp?(extra) }
         end

@@ -9,6 +9,28 @@
      <strong>Not offered</strong>. Add a shade if the real color there differs from the color's own. On a product, write <code>Color: @palette/PETG</code>
      (using the column's name) and buyers see only the colors offered there. A color with nothing chosen is left out of those lists.</p>
 
+  <% unless @joins.nil? %>
+    <h2>Materials that join</h2>
+    <p>Some materials bond in one piece and some do not. A material joins only with itself unless you list a pair here, such as Wood with PLA.
+       On a piece with more than one color, the buyer picks the material for the first part. Later parts, such as a trim or a top,
+       can then use any material that joins with it, if the product offers that material too.</p>
+    <% if @joins.any? %>
+      <ul>
+        <% @joins.each do |join| %>
+          <li><%= join %> <%= button_to "Remove", admin_material_join_path(join), method: :delete, form: { style: "display:inline" } %></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p>None yet. Every material joins only with itself.</p>
+    <% end %>
+    <%= form_with model: ParallexCms::Commerce::MaterialJoin.new, scope: :material_join, url: admin_material_joins_path do |f| %>
+      <p><%= f.label :source, "Material" %> <%= f.text_field :source, size: 12, list: "join_sources", maxlength: 60 %>
+         <%= f.label :joins_with, "joins with" %> <%= f.text_field :joins_with, size: 12, list: "join_sources", maxlength: 60 %>
+         <datalist id="join_sources"><% @sources.each do |name| %><option value="<%= name %>"><% end %></datalist>
+         <%= f.submit "Add pair" %></p>
+    <% end %>
+  <% end %>
+
   <p>Many colors? <%= link_to "Load or edit the whole map as a spreadsheet", new_admin_palette_import_path %>.</p>
 
   <%= form_with url: admin_color_map_path, method: :get do %>

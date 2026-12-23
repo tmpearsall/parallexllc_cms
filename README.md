@@ -173,7 +173,11 @@ material, a wig maker, a supplier). All of it is set up from the admin screens, 
 4. A product can also list the *materials* it comes in, one per line as `Name: note`. One material means no choice (it is
    recorded on the order). Several means the buyer picks one, and the colors offered narrow to that choice. What the
    first choice is called ("Material", "Maker") is set on the Settings screen.
-5. A special-order material or color does not go to the cart. It opens a quote request with the item, material and colors
+5. *Materials that join* (on the Color map screen) lists the pairs that can be joined in one piece, such as Wood with PLA.
+   A material joins only with itself unless you list a pair. On a piece with more than one color, the buyer picks the
+   material for the first part. Later parts (a trim, a top) then offer the colors of that material and of any material
+   that joins with it, if the product offers that material too. The pair works both ways.
+6. A special-order material or color does not go to the cart. It opens a quote request with the item, material and colors
    filled in; the quote needs the buyer's name, email and phone (the phone can be made optional in Settings), and the price
    and lead time are settled in a conversation.
 
