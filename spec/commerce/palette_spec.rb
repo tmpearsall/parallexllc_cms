@@ -73,6 +73,7 @@ RSpec.describe "the shop's color palette" do
 
   describe "which materials a color comes in" do
     before do
+      commerce::PaletteColor.find_by!(name: "Black").update!(materials: "PLA, PETG, ABS, ASA")
       commerce::PaletteColor.find_by!(name: "Walnut").update!(materials: "PLA")
       commerce::PaletteColor.find_by!(name: "Oak").update!(materials: "pla")
       commerce::PaletteColor.find_by!(name: "Pink").update!(materials: " PLA , PETG ")
@@ -84,10 +85,39 @@ RSpec.describe "the shop's color palette" do
       expect(commerce::PaletteColor.find_by!(name: "Navy").materials).to eq("PLA, PETG, ABS, ASA")
     end
 
-    it "comes in every material when none is given" do
-      black = commerce::PaletteColor.find_by!(name: "Black")
-      expect(black.materials_list).to eq([])
-      expect(%w[PLA PETG ABS ASA].all? { |m| black.available_in?(m) }).to be(true)
+    it "is left out of a filtered list until it is mapped, but still shows in an unfiltered one" do
+      commerce::PaletteColor.create!(name: "Teal", hex: "#008080", position: 20)
+      expect(commerce::PaletteColor.find_by!(name: "Teal").available_in?("PLA")).to be(false)
+      expect(make("Base color: @palette/PLA").personalization_choice_lists.first["values"]).not_to include("Teal")
+      expect(make("Base color: @palette", name: "All colors").personalization_choice_lists.first["values"]).to include("Teal")
+    end
+
+    it "works with a maker's name as well as a material" do
+      commerce::PaletteColor.find_by!(name: "Pink").update!(materials: "Gabor, Envy")
+      commerce::PaletteColor.find_by!(name: "Navy").update!(materials: "Envy")
+      expect(make("Color: @palette/Gabor").personalization_choice_lists.first["values"]).to eq(%w[Pink])
+      expect(make("Color: @palette/Envy", name: "Envy wig").personalization_choice_lists.first["values"]).to eq(%w[Navy Pink])
+    end
+
+    it "lists every material or maker the shop has mapped, once, in the order first seen" do
+      expect(commerce::PaletteColor.sources).to eq(%w[PLA PETG ABS ASA])
+    end
+
+    it "saves the owner's map: ticks set a source, unticks clear it, and only shown columns change" do
+      ids = commerce::PaletteColor.pluck(:name, :id).to_h
+      map = { ids["Black"].to_s => %w[PLA PETG], ids["Navy"].to_s => %w[abs], ids["Pink"].to_s => [] }
+      commerce::PaletteColor.apply_map(map, %w[PLA PETG ABS ASA])
+      expect(commerce::PaletteColor.find_by!(name: "Black").materials_list).to eq(%w[PLA PETG])
+      expect(commerce::PaletteColor.find_by!(name: "Navy").materials_list).to eq(%w[ABS])
+      expect(commerce::PaletteColor.find_by!(name: "Pink").materials_list).to eq([])
+      expect(commerce::PaletteColor.find_by!(name: "Walnut").materials_list).to eq([])
+    end
+
+    it "adds a new column from the map" do
+      id = commerce::PaletteColor.find_by!(name: "Pink").id.to_s
+      commerce::PaletteColor.apply_map({ id => %w[PLA Gabor] }, %w[PLA Gabor])
+      expect(commerce::PaletteColor.find_by!(name: "Pink").materials_list).to eq(%w[PLA Gabor])
+      expect(commerce::PaletteColor.sources).to include("Gabor")
     end
 
     it "offers only the colors that come in the material the list names" do

@@ -22,6 +22,23 @@ module ParallexCms
       scope :active, -> { where(active: true) }
       scope :in_order, -> { order(:position, :id) }
 
+      # Every material, brand or supplier the shop has mapped colors to, in the order first seen.
+      def self.sources
+        return [] unless table_exists? && column_names.include?("materials")
+
+        in_order.flat_map(&:materials_list).uniq { |name| name.downcase }
+      end
+
+      # Saves the owner's color map. `map` is { color id => [the sources ticked] }, and `sources` is every column that was
+      # shown, so a source is only ever set or cleared when its column was on the screen.
+      def self.apply_map(map, sources)
+        shown = Array(sources).map { |name| name.to_s.squish }.reject(&:empty?)
+        find_each do |color|
+          ticked = Array(map[color.id.to_s]).map { |name| name.to_s.squish }
+          color.update!(materials: shown.select { |name| ticked.any? { |t| t.casecmp?(name) } }.join(", "))
+        end
+      end
+
       def self.token?(value)
         TOKEN.match?(value.to_s.strip)
       end
@@ -37,14 +54,14 @@ module ParallexCms
         colors
       end
 
-      # The materials this color comes in: ["PLA", "PETG"]. Empty means it comes in every material.
+      # Where this color comes in: ["PLA", "PETG"], or ["Gabor", "Envy"]. The shop chooses the words (a material, a maker,
+      # a supplier). Empty means nothing has been mapped yet, and the color is left out of any list filtered to one of them.
       def materials_list
         has_attribute?(:materials) ? materials.to_s.split(/[,|;]/).map(&:squish).reject(&:empty?).uniq : []
       end
 
       def available_in?(material)
-        list = materials_list
-        list.empty? || list.any? { |known| known.casecmp?(material.to_s.squish) }
+        materials_list.any? { |known| known.casecmp?(material.to_s.squish) }
       end
 
       private

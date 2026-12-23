@@ -53,6 +53,7 @@ ParallexCms::Commerce::Engine.routes.draw do
     resources :package_profiles, except: :show
     resources :tax_rates, except: :show
     resources :palette_colors, except: :show
+    resource :color_map, only: %i[show update]
     resources :coupons, except: :show
     resources :api_keys, only: %i[index new create destroy]
     resources :abandoned_carts, only: %i[index update]
