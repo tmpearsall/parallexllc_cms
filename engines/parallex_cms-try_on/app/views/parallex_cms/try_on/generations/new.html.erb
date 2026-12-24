@@ -5,6 +5,15 @@
     Upload your photo
     <input type="file" id="photoInput" accept="image/*" />
   </label>
+  <%# Shown by the script only when the browser has a camera API (needs https or localhost). %>
+  <button type="button" id="cameraBtn" hidden>Use my camera</button>
+  <div id="cameraBox" hidden>
+    <video id="cameraVideo" autoplay playsinline muted style="max-width:320px;transform:scaleX(-1);"></video>
+    <div>
+      <button type="button" id="snapBtn">Take photo</button>
+      <button type="button" id="cameraCancel">Cancel</button>
+    </div>
+  </div>
   <img id="photoPreview" hidden style="max-width:240px;" />
 
   <div id="itemGrid">
@@ -55,6 +64,55 @@
       hasPhoto = true;
       updateGenerateEnabled();
     });
+
+    // Camera: take a photo with the computer's or phone's camera. The picture is
+    // handed to the same file input as an uploaded photo, so the rest is unchanged.
+    var cameraBtn = document.getElementById("cameraBtn");
+    var cameraBox = document.getElementById("cameraBox");
+    var cameraVideo = document.getElementById("cameraVideo");
+    var cameraStream = null;
+
+    function stopCamera() {
+      if (cameraStream) cameraStream.getTracks().forEach(function (t) { t.stop(); });
+      cameraStream = null;
+      cameraVideo.srcObject = null;
+      cameraBox.hidden = true;
+    }
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.DataTransfer) {
+      cameraBtn.hidden = false;
+
+      cameraBtn.addEventListener("click", function () {
+        statusEl.textContent = "";
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false })
+          .then(function (stream) {
+            cameraStream = stream;
+            cameraVideo.srcObject = stream;
+            cameraBox.hidden = false;
+          })
+          .catch(function () {
+            statusEl.textContent = "Could not open the camera. Allow camera access, or upload a photo instead.";
+          });
+      });
+
+      document.getElementById("cameraCancel").addEventListener("click", stopCamera);
+
+      document.getElementById("snapBtn").addEventListener("click", function () {
+        if (!cameraVideo.videoWidth) return;
+        var canvas = document.createElement("canvas");
+        canvas.width = cameraVideo.videoWidth;
+        canvas.height = cameraVideo.videoHeight;
+        canvas.getContext("2d").drawImage(cameraVideo, 0, 0);
+        canvas.toBlob(function (blob) {
+          if (!blob) return;
+          var transfer = new DataTransfer();
+          transfer.items.add(new File([blob], "camera.jpg", { type: "image/jpeg" }));
+          photoInput.files = transfer.files;
+          photoInput.dispatchEvent(new Event("change"));
+          stopCamera();
+        }, "image/jpeg", 0.92);
+      });
+    }
 
     document.querySelectorAll(".try-on-item").forEach(function (el) {
       el.addEventListener("click", function () {
